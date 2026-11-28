@@ -1,0 +1,35 @@
+name: Deploy café Worker
+
+# Cloudflare Workers Builds cannot deploy this Worker: the build token saved in
+# the dashboard was deleted on 2026-11-06 and the build fails before deployment.
+# This workflow deploys the same Wrangler build with a dedicated API token that
+# is limited to Workers Scripts Write and stored only as a repository secret.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-l
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Deploy to Cloudflare
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "13616fd19abf85a67f4bbb5d70a1ca5e"
