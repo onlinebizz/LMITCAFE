@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#082519">
+<title>Menu sheet | لميت</title>
+<link rel="icon" href="/brand/favicon.ico">
+<link rel="stylesheet" href="/sheet/css/studio.css">
+<link rel="stylesheet" href="/sheet/css/sheets.css">
+<link rel="stylesheet" href="/sheet/css/print-a4.css" media="print">
+<link rel="stylesheet" href="/sheet/css/print-phone.css" media="print not all" id="phoneRule">
+</head>
+<body>
+
+<header class="bar">
+  <div class="mark">
+    <span class="mark__word">LMIT</span>
+    <span class="mark__sub">Menu sheet</span>
+  </div>
+
+  <div class="bar__mid" id="barTitle">House</div>
+
+  <div class="bar__actions">
+    <button class="btn" id="compareBtn">Compare</button>
+    <button class="btn" id="printBtn">Print</button>
+    <button class="btn btn--solid" id="approveBtn">Approve design</button>
+  </div>
+</header>
+
+<div class="shell">
+
+  <aside class="panel" aria-label="Design controls">
+    <div class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="design" role="tab">Design</button>
+      <button class="tab" data-tab="content" role="tab">Content</button>
+    </div>
+
+    <div class="tabpanel is-active" data-panel="design">
+
+      <section class="group">
+        <h2 class="group__title">Direction</h2>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Paper</h2>
+        <div class="seg" data-opt="paper">
+          <button data-value="a4">A4</button>
+          <button data-value="phone">Phone</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Ground</h2>
+        <div class="seg" data-opt="ground">
+          <button data-value="cream">Cream</button>
+          <button data-value="white">White</button>
+          <button data-value="dark">Forest</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Type scale</h2>
+        <div class="seg" data-opt="scale">
+          <button data-value="s">Small</button>
+          <button data-value="m">Standard</button>
+          <button data-value="l">Large</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Density</h2>
+        <div class="seg" data-opt="density">
+          <button data-value="airy">Airy</button>
+          <button data-value="std">Standard</button>
+          <button data-value="tight">Compact</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Language</h2>
+        <div class="seg" data-opt="lang">
+          <button data-value="en">English</button>
+          <button data-value="ar">عربي</button>
+          <button data-value="both">Both</button>
+        </div>
+      </section>
+
+      <section class="group group--row">
+        <h2 class="group__title">Hot drinks in white and grey</h2>
+        <label class="switch">
+          <input type="checkbox" id="hotMode" checked>
+          <span></span>
+        </label>
+      </section>
+
+      <p class="note" id="emptyNote"></p>
+    </div>
+
+    <div class="tabpanel" data-panel="content">
+
+      <section class="group">
+        <h2 class="group__title">Foot of the page</h2>
+        <p class="note">The address sits on the left and the social handles close the sheet on the right. The phone number has been taken out of the sheet.</p>
+
+        <label class="field">
+          <span>Instagram</span>
+          <input id="igHandle" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="lmit_cafe">
+        </label>
+        <label class="field">
+          <span>TikTok</span>
+          <input id="ttHandle" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="lmit_cafe">
+        </label>
+
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show Instagram</h3>
+          <label class="switch"><input type="checkbox" id="showIG" checked><span></span></label>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show TikTok</h3>
+          <label class="switch"><input type="checkbox" id="showTT" checked><span></span></label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Masthead line</h2>
+        <label class="field field--stack">
+          <span>Tagline under the logo</span>
+          <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show tagline</h3>
+          <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Menu items</h2>
+        <p class="note" id="srcNote"></p>
+        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. Edits apply live to the sheet; reloading returns to the catalog.</p>
+        <div id="itemsEditor"></div>
+        <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
+      </section>
+
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage__bar">
+      <div class="stage__meta" id="stageMeta">A4 · 4 pages</div>
+      <div class="zoom">
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">Fit</span>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+    <div class="stage__scroll" id="canvas"></div>
+  </main>
+</div>
+
+<div class="compare" id="compare" hidden>
+  <div class="compare__inner">
+    <div class="compare__head">
+      <h2>Compare directions</h2>
+      <div class="compare__picks" id="picks"></div>
+      <button class="btn" id="closeCompare">Close</button>
+    </div>
+    <div class="compare__grid" id="compareGrid"></div>
+  </div>
+</div>
+
+<div class="probe" id="probe" aria-hidden="true"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/sheet/js/data.js"></script>
+<script src="/sheet/js/app.js"></script>
+</body>
+</html>

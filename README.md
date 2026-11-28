@@ -26,6 +26,19 @@ database-backed page renderer and static assets update together. The singleton
 object name stays `lmit-primary`; never rename it to force a deployment.
 See [Durable Objects code updates](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/).
 
+## Menu sheet
+
+- `/sheet` is the print and phone designer for the menu. It reads `/api/menu`,
+  so a price changed in the dashboard shows up on the sheet, and it prints one
+  A4 page (three columns) or one phone page. The two Italiano drinks are added
+  in front of the hot list because the owner specified them and they are not
+  catalog products.
+- The page lives in `final1/lmit/public/sheet/` and is served by the Worker, so
+  it uses the site's own headers and needs no separate host. Nothing is stored:
+  edits last for the session and a reset returns to the catalog.
+- Reach it from the owner dashboard side bar (`Print the menu sheet`) or by
+  opening `/sheet` directly.
+
 ## Counter screen, customer menu and owner account
 
 - `/screen` is the Arabic counter display; `/en/screen` is its English version.

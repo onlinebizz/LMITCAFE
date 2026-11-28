@@ -91,6 +91,14 @@ export class Cafe extends DurableObject {
       // This remains closed even if an old backup contains enabled orders.
       if (url.pathname === '/api/orders' && request.method === 'POST') throw new HttpError(403, 'orders_closed', 'Online orders are not open right now.');
       if (url.pathname.startsWith('/media/')) return await this.media(request, res);
+      // The menu sheet is a static page. Serve it from the asset binding so the
+      // same headers apply, and let /sheet and /sheet/ both resolve.
+      if (url.pathname === '/sheet' || url.pathname === '/sheet/') {
+        const asset = await this.env.ASSETS.fetch(new URL('/sheet/index.html', url.origin).toString());
+        const out = new Response(asset.body, asset);
+        for (const [key, value] of Object.entries(headers)) out.headers.set(key, value);
+        return out;
+      }
       const method = request.method === 'HEAD' ? 'GET' : request.method;
       for (const route of routes) {
         if (route.method !== method) continue;

@@ -36,6 +36,7 @@ let route = { name: 'products', parts: [], query: new URLSearchParams() };
 
 const siteHref = () => (lang() === 'ar' ? '/menu' : '/en/menu');
 const screenHref = () => (lang() === 'ar' ? '/screen' : '/en/screen');
+const sheetHref = () => '/sheet';
 
 // ---------- routing ----------
 function parseHash() {
@@ -168,6 +169,7 @@ function openMore() {
     body: h('div', { class: 'more-list' }, links,
       item('site', t('open_screen'), null, screenHref()),
       item('external', t('open_customer_menu'), null, siteHref()),
+      item('menu_items', t('open_sheet'), null, sheetHref()),
       item('globe', t('lang_other'), () => { d.close(); switchLang(); }),
       item('logout', t('sign_out'), () => { d.close(); signOut(); })),
   });
@@ -185,6 +187,7 @@ function buildShell() {
     h('div', { class: 'side-foot' },
       h('a', { class: 'side-link', href: screenHref(), target: '_blank', rel: 'noopener' }, ic('site'), h('span', { class: 'nl-text' }, t('open_screen'))),
       h('a', { class: 'side-link', href: siteHref(), target: '_blank', rel: 'noopener' }, ic('external'), h('span', { class: 'nl-text' }, t('open_customer_menu'))),
+      h('a', { class: 'side-link', href: sheetHref(), target: '_blank', rel: 'noopener' }, ic('menu_items'), h('span', { class: 'nl-text' }, t('open_sheet'))),
       h('button', { type: 'button', class: 'side-link', on: { click: switchLang } }, ic('globe'), h('span', { class: 'nl-text' }, t('lang_other'))),
       h('button', { type: 'button', class: 'side-link', on: { click: signOut } }, ic('logout'), h('span', { class: 'nl-text' }, t('sign_out')))));
   const top = h('header', { class: 'topbar' },
