@@ -265,43 +265,11 @@ function renderPresets() {
 
 /* ---------------- content editing ---------------- */
 
-function saveEdits() {
-  try {
-    localStorage.setItem(
-      "lmit-studio-edits",
-      JSON.stringify({
-        social: SOCIAL,
-        taglineText: state.taglineText || "",
-        tagline: state.tagline,
-        socialIG: state.socialIG,
-        socialTT: state.socialTT,
-        categories: CATEGORIES
-      })
-    );
-  } catch (e) {
-    /* storage can be blocked; the sheet still updates in this session */
-  }
-}
+/* Edits live in memory for this session. The preview sandbox blocks browser
+   storage, so nothing is written to disk and a reload returns to the catalog. */
+function saveEdits() {}
 
-function loadEdits() {
-  try {
-    const raw = localStorage.getItem("lmit-studio-edits");
-    if (!raw) return;
-    const d = JSON.parse(raw);
-    if (d.social) Object.assign(SOCIAL, d.social);
-    if (typeof d.taglineText === "string") state.taglineText = d.taglineText;
-    if (typeof d.tagline === "boolean") state.tagline = d.tagline;
-    if (typeof d.socialIG === "boolean") state.socialIG = d.socialIG;
-    if (typeof d.socialTT === "boolean") state.socialTT = d.socialTT;
-    if (Array.isArray(d.categories) && d.categories.length) {
-      d.categories.forEach((c, i) => {
-        if (CATEGORIES[i] && Array.isArray(c.items)) CATEGORIES[i].items = c.items;
-      });
-    }
-  } catch (e) {
-    /* ignore a corrupt saved draft */
-  }
-}
+function loadEdits() {}
 
 let renderTimer;
 function rerenderSheet() {
