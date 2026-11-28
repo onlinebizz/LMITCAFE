@@ -8,6 +8,9 @@ const state = {
   density: "std",
   lang: "both",
   hotMode: true,
+  tagline: true,
+  socialIG: true,
+  socialTT: true,
   approved: false,
   zoom: null,
   compare: ["classic", "price", "night"]
@@ -19,7 +22,10 @@ const PAPER_LABEL = { a4: "A4 portrait", phone: "Phone" };
 
 const byId = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const priceHTML = (v) => `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
+const priceHTML = (v) =>
+  v === "" || v === null || v === undefined
+    ? ""
+    : `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
 const itemHTML = (it) =>
   `<span class="s-name">${esc(it.en)}</span><span class="s-ar">${esc(it.ar)}</span>${priceHTML(it.price)}`;
 const columnsFor = (paper) => (paper === "phone" ? 1 : 3);
@@ -30,27 +36,56 @@ function attrs(ground) {
     data-hot="${state.hotMode ? "on" : "off"}"`;
 }
 
+/* ---------- custom mark set: monoline, drawn to the weight of the sheet rules ---------- */
+
+const ICON = {
+  instagram: `<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+    <rect x="3.4" y="3.4" width="17.2" height="17.2" rx="5.1"/>
+    <circle cx="12" cy="12" r="4.15"/>
+    <circle cx="17.05" cy="6.95" r="0.95" fill="currentColor" stroke="none"/>
+  </svg>`,
+  tiktok: `<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M14.9 3.4v11.2"/>
+    <path d="M14.9 3.4c.7 2.5 2.5 3.9 4.9 4"/>
+    <circle cx="11.3" cy="17.1" r="3.6"/>
+  </svg>`,
+  pin: `<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 21.2c-.5 0-6.2-5.2-6.2-9.6a6.2 6.2 0 0 1 12.4 0c0 4.4-5.7 9.6-6.2 9.6z"/>
+    <circle cx="12" cy="11.4" r="2.15"/>
+  </svg>`
+};
+
 function masthead() {
   const dark = state.preset === "night" || state.ground === "dark";
   const logo = dark ? "lockup-cream" : "lockup-forest";
   return `<header class="s-top">
     <div>
       <img class="s-logo" src="assets/brand/${logo}.png" alt="LMIT">
-      <small class="s-tag">Light Moments · Inspiration · Taste</small>
+      ${state.tagline ? `<small class="s-tag">${esc(state.taglineText || TAGLINE)}</small>` : ""}
     </div>
     <div class="s-kicker">
       <strong><span class="s-ar-inline">القائمة</span> Menu</strong>
       <span>${esc(BRAND.place)}</span>
       <span class="s-ar-inline">${esc(BRAND.placeAr)}</span>
-      <span>${esc(BRAND.phone)}</span>
     </div>
   </header>`;
 }
 
+function socialHTML() {
+  const items = [];
+  if (state.socialIG && SOCIAL.instagram) {
+    items.push(`<span class="s-soc">${ICON.instagram}<span class="s-soc-handle">${esc(SOCIAL.instagram)}</span></span>`);
+  }
+  if (state.socialTT && SOCIAL.tiktok) {
+    items.push(`<span class="s-soc">${ICON.tiktok}<span class="s-soc-handle">${esc(SOCIAL.tiktok)}</span></span>`);
+  }
+  return items.length ? `<span class="s-soc-row">${items.join("")}</span>` : "";
+}
+
 function footer() {
   return `<footer class="s-foot">
-    <span class="s-foot-place">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span>
-    <span>${esc(BRAND.phone)}</span>
+    <span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>
+    ${socialHTML()}
   </footer>`;
 }
 
@@ -119,7 +154,9 @@ function buildPages(fit = 1) {
     target.appendChild(sec);
     page.section = { cat, sec };
 
-    cat.items.forEach((it) => {
+    cat.items
+      .filter((it) => String(it.en || "").trim() || String(it.ar || "").trim())
+      .forEach((it) => {
       const el = document.createElement("div");
       el.className = "s-item";
       if (it.variant) el.dataset.variant = "true";
@@ -226,12 +263,166 @@ function renderPresets() {
   );
 }
 
-function renderCats() {
-  byId("catList").innerHTML = CATEGORIES.map(
-    (c, i) => `<div class="cat">
-      <div class="cat__head"><span class="cat__name">${String(i + 1).padStart(2, "0")} ${esc(c.en)}</span><span class="cat__count">${c.items.length}</span></div>
-    </div>`
+/* ---------------- content editing ---------------- */
+
+function saveEdits() {
+  try {
+    localStorage.setItem(
+      "lmit-studio-edits",
+      JSON.stringify({
+        social: SOCIAL,
+        taglineText: state.taglineText || "",
+        tagline: state.tagline,
+        socialIG: state.socialIG,
+        socialTT: state.socialTT,
+        categories: CATEGORIES
+      })
+    );
+  } catch (e) {
+    /* storage can be blocked; the sheet still updates in this session */
+  }
+}
+
+function loadEdits() {
+  try {
+    const raw = localStorage.getItem("lmit-studio-edits");
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.social) Object.assign(SOCIAL, d.social);
+    if (typeof d.taglineText === "string") state.taglineText = d.taglineText;
+    if (typeof d.tagline === "boolean") state.tagline = d.tagline;
+    if (typeof d.socialIG === "boolean") state.socialIG = d.socialIG;
+    if (typeof d.socialTT === "boolean") state.socialTT = d.socialTT;
+    if (Array.isArray(d.categories) && d.categories.length) {
+      d.categories.forEach((c, i) => {
+        if (CATEGORIES[i] && Array.isArray(c.items)) CATEGORIES[i].items = c.items;
+      });
+    }
+  } catch (e) {
+    /* ignore a corrupt saved draft */
+  }
+}
+
+let renderTimer;
+function rerenderSheet() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(() => renderCanvas(), 220);
+}
+
+function renderSocialFields() {
+  byId("igHandle").value = SOCIAL.instagram;
+  byId("ttHandle").value = SOCIAL.tiktok;
+  byId("taglineText").value = state.taglineText || TAGLINE;
+  byId("showIG").checked = state.socialIG;
+  byId("showTT").checked = state.socialTT;
+  byId("showTagline").checked = state.tagline;
+}
+
+function renderItemsEditor() {
+  byId("itemsEditor").innerHTML = CATEGORIES.map(
+    (c, ci) => `<details class="ed" ${ci === 0 ? "open" : ""}>
+      <summary class="ed__head"><span>${esc(c.en)}</span><span class="ed__count">${c.items.length}</span></summary>
+      <div class="ed__rows">
+        ${c.items
+          .map(
+            (it, ii) => `<div class="ed__row">
+              <input class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
+              <input class="ed__in ed__in--ar" data-ci="${ci}" data-ii="${ii}" data-k="ar" value="${esc(it.ar)}" placeholder="الاسم" aria-label="Arabic name">
+              <input class="ed__in ed__in--p" data-ci="${ci}" data-ii="${ii}" data-k="price" value="${it.price === "" ? "" : it.price}" inputmode="decimal" placeholder="0" aria-label="Price">
+              <button class="ed__btn" data-move="-1" data-ci="${ci}" data-ii="${ii}" aria-label="Move up">↑</button>
+              <button class="ed__btn" data-move="1" data-ci="${ci}" data-ii="${ii}" aria-label="Move down">↓</button>
+              <button class="ed__btn ed__btn--del" data-del="1" data-ci="${ci}" data-ii="${ii}" aria-label="Remove">×</button>
+            </div>`
+          )
+          .join("")}
+        <button class="ed__add" data-add="${ci}">+ Add item</button>
+      </div>
+    </details>`
   ).join("");
+}
+
+function wireContent() {
+  byId("itemsEditor").addEventListener("input", (e) => {
+    const el = e.target.closest(".ed__in");
+    if (!el) return;
+    const it = CATEGORIES[+el.dataset.ci].items[+el.dataset.ii];
+    if (!it) return;
+    const k = el.dataset.k;
+    it[k] = k === "price" ? (el.value.trim() === "" ? "" : Number(el.value) || 0) : el.value;
+    saveEdits();
+    rerenderSheet();
+  });
+
+  byId("itemsEditor").addEventListener("click", (e) => {
+    const add = e.target.closest("[data-add]");
+    const del = e.target.closest("[data-del]");
+    const mv = e.target.closest("[data-move]");
+
+    if (add) {
+      const list = CATEGORIES[+add.dataset.add].items;
+      list.push({ en: "", ar: "", price: "" });
+      saveEdits();
+      renderItemsEditor();
+      renderCanvas();
+      return;
+    }
+    if (del) {
+      const list = CATEGORIES[+del.dataset.ci].items;
+      list.splice(+del.dataset.ii, 1);
+      saveEdits();
+      renderItemsEditor();
+      renderCanvas();
+      return;
+    }
+    if (mv) {
+      const list = CATEGORIES[+mv.dataset.ci].items;
+      const i = +mv.dataset.ii;
+      const j = i + (+mv.dataset.move);
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      saveEdits();
+      renderItemsEditor();
+      renderCanvas();
+    }
+  });
+
+  ["igHandle", "ttHandle", "taglineText"].forEach((id) =>
+    byId(id).addEventListener("input", (e) => {
+      if (id === "igHandle") SOCIAL.instagram = e.target.value.trim();
+      else if (id === "ttHandle") SOCIAL.tiktok = e.target.value.trim();
+      else state.taglineText = e.target.value;
+      saveEdits();
+      rerenderSheet();
+    })
+  );
+
+  [
+    ["showIG", "socialIG"],
+    ["showTT", "socialTT"],
+    ["showTagline", "tagline"]
+  ].forEach(([id, key]) =>
+    byId(id).addEventListener("change", (e) => {
+      state[key] = e.target.checked;
+      saveEdits();
+      renderCanvas();
+    })
+  );
+
+  byId("resetContent").addEventListener("click", () => {
+    CATEGORIES.forEach((c, i) => {
+      c.items = ORIGINAL_CATS[i].items.map((it) => ({ ...it }));
+    });
+    Object.assign(SOCIAL, ORIGINAL_SOCIAL);
+    state.taglineText = "";
+    state.tagline = true;
+    state.socialIG = true;
+    state.socialTT = true;
+    saveEdits();
+    renderSocialFields();
+    renderItemsEditor();
+    renderCanvas();
+    toast("Back to the catalog as it was supplied.");
+  });
 }
 
 function syncSegments() {
@@ -243,10 +434,20 @@ function syncSegments() {
   });
 }
 
+function syncSocialSwitches() {
+  const ig = byId("showIG");
+  const tt = byId("showTT");
+  const tg = byId("showTagline");
+  if (ig) ig.checked = state.socialIG;
+  if (tt) tt.checked = state.socialTT;
+  if (tg) tg.checked = state.tagline;
+}
+
 function syncUI() {
   renderPresets();
   syncSegments();
   byId("hotMode").checked = state.hotMode;
+  syncSocialSwitches();
   byId("barTitle").textContent = PRESETS.find((p) => p.id === state.preset).name;
   byId("approveBtn").textContent = state.approved ? "Approved" : "Approve design";
   byId("approveBtn").classList.toggle("is-approved", state.approved);
@@ -353,6 +554,12 @@ function toast(msg) {
 
 byId("emptyNote").textContent =
   "V60 Drinks and Espresso exist in the catalog with no products yet, so they are held back rather than printed empty.";
+const ORIGINAL_CATS = CATEGORIES.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it })) }));
+const ORIGINAL_SOCIAL = { ...SOCIAL };
+
+loadEdits();
 wire();
-renderCats();
+wireContent();
+renderSocialFields();
+renderItemsEditor();
 syncUI();

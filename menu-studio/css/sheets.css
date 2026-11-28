@@ -202,6 +202,7 @@
   padding-top: 3mm;
   border-top: 1px solid var(--rule);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 6mm;
   font-size: 0.58em;
@@ -209,6 +210,36 @@
   text-transform: uppercase;
   color: var(--soft);
 }
+
+.s-foot-place,
+.s-soc {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5mm;
+  white-space: nowrap;
+}
+
+.s-soc-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6mm;
+}
+
+.s-ico {
+  width: 1.45em;
+  height: 1.45em;
+  flex: none;
+  vertical-align: -0.12em;
+  color: var(--accent);
+}
+
+.s-soc-handle {
+  font-size: 1em;
+  letter-spacing: 0.12em;
+  text-transform: none;
+}
+
+.s-foot .s-ar-inline { letter-spacing: 0; }
 
 /* ---------- language ---------- */
 

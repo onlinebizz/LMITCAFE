@@ -9,6 +9,16 @@ const BRAND = {
   phone: "0590206880"
 };
 
+
+/* Contact block used at the foot of every sheet. Handles are editable in the
+   studio and stored in this browser only. */
+const SOCIAL = {
+  instagram: "lmit_cafe",
+  tiktok: "lmit_cafe"
+};
+
+const TAGLINE = "Light Moments · Inspiration · Taste";
+
 const CATEGORIES = [
   {
     id: "hot",

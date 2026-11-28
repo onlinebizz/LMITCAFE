@@ -96,15 +96,49 @@
     </div>
 
     <div class="tabpanel" data-panel="content">
+
       <section class="group">
-        <h2 class="group__title">Categories</h2>
-        <p class="note">Catalog order, one column group per category. V60 Drinks and Espresso have no products yet, so they are held back.</p>
-        <div id="catList"></div>
+        <h2 class="group__title">Foot of the page</h2>
+        <p class="note">The address sits on the left and the social handles close the sheet on the right. The phone number has been taken out of the sheet.</p>
+
+        <label class="field">
+          <span>Instagram</span>
+          <input id="igHandle" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="lmit_cafe">
+        </label>
+        <label class="field">
+          <span>TikTok</span>
+          <input id="ttHandle" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="lmit_cafe">
+        </label>
+
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show Instagram</h3>
+          <label class="switch"><input type="checkbox" id="showIG" checked><span></span></label>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show TikTok</h3>
+          <label class="switch"><input type="checkbox" id="showTT" checked><span></span></label>
+        </div>
       </section>
+
       <section class="group">
-        <h2 class="group__title">Content source</h2>
-        <p class="note">Names and prices come from the live LMIT catalog plus the two Italiano items you specified. Nothing is invented, and no product descriptions are added.</p>
+        <h2 class="group__title">Masthead line</h2>
+        <label class="field field--stack">
+          <span>Tagline under the logo</span>
+          <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show tagline</h3>
+          <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
+        </div>
       </section>
+
+      <section class="group">
+        <h2 class="group__title">Menu items</h2>
+        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. Your edits are kept in this browser, so a reload brings them back.</p>
+        <div id="itemsEditor"></div>
+        <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
+      </section>
+
     </div>
   </aside>
 
