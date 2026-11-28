@@ -1,0 +1,286 @@
+/* The menu sheets. One skeleton, three treatments, no photographs. */
+
+.sheet {
+  --paper: #faf5ea;
+  --ink: #12241b;
+  --soft: #5c6b61;
+  --rule: rgba(18, 36, 27, 0.18);
+  --accent: #8a6730;
+  --gap: 3.2mm;
+  --fs: 9.2pt;
+
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  padding: 14mm 14mm 12mm;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Jost", "Helvetica Neue", sans-serif;
+  font-size: calc(var(--fs) * var(--fit, 1));
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sheet[data-ground="white"] {
+  --paper: #ffffff;
+  --ink: #151917;
+  --soft: #6c7470;
+  --rule: #dcdcd5;
+  --accent: #2b332e;
+}
+
+.sheet[data-ground="dark"] {
+  --paper: #071c12;
+  --ink: #efe3ce;
+  --soft: #a9beaf;
+  --rule: rgba(226, 194, 127, 0.3);
+  --accent: #d9b978;
+}
+
+.sheet[data-scale="s"] { --fs: 8.5pt; }
+.sheet[data-scale="l"] { --fs: 10.1pt; }
+
+.sheet[data-density="airy"] { --gap: 4.6mm; }
+.sheet[data-density="tight"] { --gap: 2.2mm; }
+
+.sheet[data-paper="phone"] { width: 118mm; height: 236mm; padding: 10mm 9mm 9mm; }
+
+/* ---------- masthead ---------- */
+
+.s-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8mm;
+  padding-bottom: 3.5mm;
+  border-bottom: 1px solid var(--ink);
+  flex: none;
+}
+
+.s-logo { display: block; height: 14mm; width: auto; }
+.s-tag {
+  display: block;
+  font-size: 0.62em;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--soft);
+  margin-top: 2.4mm;
+}
+.sheet[data-paper="phone"] .s-logo { height: 10mm; }
+
+.s-kicker {
+  font-size: 0.6em;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--soft);
+  text-align: right;
+  line-height: 1.9;
+}
+.s-kicker strong { display: block; color: var(--accent); font-weight: 500; margin-bottom: 0.8mm; }
+.s-kicker span { display: block; }
+.s-kicker strong .s-ar-inline { display: inline; }
+.s-ar-inline {
+  font-family: "Plex Arabic", "Naskh", serif;
+  font-size: 0.94em;
+  letter-spacing: 0;
+  text-transform: none;
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+.s-dot { font-style: normal; color: var(--rule); }
+
+/* ---------- columns ---------- */
+
+.s-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7mm;
+  margin-top: 8mm;
+}
+
+.sheet[data-paper="phone"] .s-grid { grid-template-columns: 1fr; gap: 0; }
+
+.s-col { display: flex; flex-direction: column; min-height: 0; }
+
+.s-cat { display: flex; flex-direction: column; min-height: 0; }
+.s-cat + .s-cat { margin-top: 7mm; }
+
+.s-cat-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3mm;
+  padding-bottom: 2mm;
+  border-bottom: 1px solid var(--rule);
+}
+.s-cat-head h2 {
+  font-size: 0.66em;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.s-ar-title {
+  font-family: "Plex Arabic", "Naskh", serif;
+  font-size: 0.78em;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.s-cont {
+  font-size: 0.54em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.s-items { margin-top: 2.4mm; display: flex; flex-direction: column; }
+
+.s-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 3mm;
+  align-items: baseline;
+  padding-block: calc(var(--gap) * 0.5);
+}
+
+.s-name { grid-area: 1 / 1; font-size: 0.84em; line-height: 1.35; }
+.s-ar {
+  display: block;
+  grid-area: 2 / 1;
+  font-family: "Plex Arabic", "Naskh", serif;
+  font-size: 0.72em;
+  line-height: 1.6;
+  color: var(--soft);
+  direction: rtl;
+  unicode-bidi: isolate;
+  margin-top: 0.5mm;
+}
+.s-price {
+  grid-area: 1 / 2 / span 2 / 2;
+  justify-self: end;
+  align-self: baseline;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.s-cur {
+  display: inline-block;
+  width: 0.56em;
+  height: 0.68em;
+  margin-inline-end: 0.16em;
+  background: currentColor;
+  -webkit-mask: url("../assets/brand/riyal-symbol.svg") center / contain no-repeat;
+  mask: url("../assets/brand/riyal-symbol.svg") center / contain no-repeat;
+}
+
+.s-price {
+  font-size: 0.84em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+}
+.s-price em {
+  font-style: normal;
+  font-size: 0.62em;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  margin-left: 1mm;
+}
+
+.s-item[data-variant="true"] .s-name { color: var(--soft); }
+
+/* ---------- foot ---------- */
+
+.s-foot {
+  flex: none;
+  margin-top: 6mm;
+  padding-top: 3mm;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+  font-size: 0.58em;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+
+/* ---------- language ---------- */
+
+.sheet[data-lang="ar"] { direction: rtl; }
+.sheet[data-lang="ar"] .s-name { display: none; }
+.sheet[data-lang="ar"] .s-ar { font-size: 0.9em; color: var(--ink); margin-top: 0; }
+.sheet[data-lang="ar"] .s-kicker,
+.sheet[data-lang="ar"] .s-foot,
+.sheet[data-lang="ar"] .s-cat-head h2 { letter-spacing: 0; }
+.sheet[data-lang="ar"] .s-cont { display: none; }
+
+.sheet[data-lang="en"] .s-ar,
+.sheet[data-lang="en"] .s-ar-title { display: none; }
+
+/* ---------- the white and grey hot section ---------- */
+
+.sheet[data-hot="on"] .s-cat[data-card="true"] {
+  background: #ffffff;
+  border: 1px solid #d8d8d2;
+  color: #1a1e1c;
+  padding: 4.5mm 4mm 4mm;
+  --ink: #1a1e1c;
+  --soft: #6e7570;
+  --rule: #d8d8d2;
+  --accent: #454c48;
+}
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-cat-head { border-bottom: 1px solid #c9c9c3; }
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-name { color: #1a1e1c; }
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-price { color: #33383a; }
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-ar { color: #767c78; }
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-ar-title { color: #767c78; }
+.sheet[data-hot="on"] .s-cat[data-card="true"] .s-cont { color: #767c78; }
+
+/* on a white sheet the card takes a pale grey fill so the block still reads */
+.sheet[data-ground="white"] .s-cat[data-card="true"] { background: #f4f4f1; border-color: #cfcfc9; }
+.sheet[data-ground="white"] .s-cat[data-card="true"] .s-cat-head { border-bottom-color: #cfcfc9; }
+
+/* ---------- 2. price led ---------- */
+
+.sheet[data-preset="price"] .s-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: calc(var(--gap) * 0.3);
+  border-bottom: 1px solid var(--rule);
+}
+.sheet[data-preset="price"] .s-item:last-child { border-bottom: 0; }
+.sheet[data-preset="price"] .s-price {
+  font-size: 1.1em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.sheet[data-preset="price"] .s-price em { font-size: 0.5em; letter-spacing: 0.08em; }
+.sheet[data-preset="price"] .s-name {
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+}
+.sheet[data-preset="price"] .s-ar { margin-top: 0.8mm; }
+
+/* ---------- 3. night ---------- */
+
+.sheet[data-preset="night"] {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(226, 194, 127, 0.08), transparent 62%),
+    var(--paper);
+}
+.sheet[data-preset="night"] .s-top { border-bottom-color: var(--rule); }
+.sheet[data-preset="night"] .s-cat-head h2 { color: var(--accent); letter-spacing: 0.24em; }
+.sheet[data-preset="night"] .s-item { border-bottom: 1px solid rgba(226, 194, 127, 0.12); }
+.sheet[data-preset="night"] .s-item:last-child { border-bottom: 0; }
+
+/* ---------- print ---------- */
+
+@media print {
+  .sheet { box-shadow: none; break-inside: avoid; }
+}
