@@ -1,7 +1,7 @@
 /* Quick edits: click anything on the sheet to edit it in place, plus one click
    tools for the whole menu. Loaded after app.js and uses its state. */
 
-const quick = { kind: null, ci: -1, ii: -1 };
+const quick = { kind: null, ci: -1, ii: -1, page: null };
 
 const money = (v) => Math.max(0, Math.round(Number(v) * 100) / 100);
 const hasPrice = (it) => it.price !== "" && it.price !== null && it.price !== undefined;
@@ -17,6 +17,17 @@ function refreshContent() {
 function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
+  const duo = state.menuFormat === "duo";
+  const hasPhoto = duo && isDesserts(CATEGORIES[ci]) && itemPhoto(it);
+  const options = (labels, current) => Object.entries(labels).map(([value, label]) =>
+    `<option value="${value}"${value === current ? " selected" : ""}>${label}</option>`).join("");
+  const photoFields = hasPhoto ? `<div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b" data-q="photoVisibility">${it.photoHidden ? "Show photo" : "Hide photo"}</button>
+      <button class="qbar__b" data-q="resetPhoto">Reset photo</button>
+    </div>${it.photoHidden ? "" : `<div class="qbar__fields qbar__fields--photo">
+      <label>Photo framing<select class="qbar__in" data-qf="photoFrame">${options(PHOTO_FRAME, it.photoFrame || "inherit")}</select></label>
+      <label>Crop focus<select class="qbar__in" data-qf="photoFocus" title="Where to anchor the photo when using Fill frame">${options(PHOTO_FOCUS, it.photoFocus || "center")}</select></label>
+    </div>`}` : "";
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields">
       <input class="qbar__in" data-qf="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
@@ -24,10 +35,15 @@ function qItemHTML(it, ci, ii) {
     </div>
     <div class="qbar__row">
       <button class="qbar__b" data-q="price" data-step="-1" aria-label="Price down one">−1</button>
-      <input class="qbar__in qbar__in--p" data-qf="price" value="${hasPrice(it) ? it.price : ""}" inputmode="decimal" aria-label="Price">
+      <input class="qbar__in qbar__in--p" data-qf="price" value="${hasPrice(it) ? esc(it.price) : ""}" inputmode="decimal" aria-label="Price">
       <button class="qbar__b" data-q="price" data-step="1" aria-label="Price up one">+1</button>
       <button class="qbar__b" data-q="price" data-step="5" aria-label="Price up five">+5</button>
     </div>
+    ${duo ? `<div class="qbar__fields qbar__fields--descriptions">
+      <textarea class="qbar__in" data-qf="descEn" rows="2" maxlength="320" placeholder="Description" aria-label="English description">${esc(it.descEn ?? "")}</textarea>
+      <textarea class="qbar__in qbar__in--ar" data-qf="descAr" rows="2" maxlength="320" placeholder="الوصف" dir="rtl" aria-label="Arabic description">${esc(it.descAr ?? "")}</textarea>
+    </div>` : ""}
+    ${photoFields}
     <div class="qbar__row qbar__row--wrap">
       <button class="qbar__b${it.tag ? " is-on" : ""}" data-q="tag">★ ${esc(tag)}</button>
       <button class="qbar__b${it.variant ? " is-on" : ""}" data-q="variant" title="Shows the name in the softer colour, for an option of the item above">Option</button>
@@ -37,6 +53,20 @@ function qItemHTML(it, ci, ii) {
       <button class="qbar__b" data-q="below">+ Below</button>
       <button class="qbar__b" data-q="hide">Hide</button>
       <button class="qbar__b qbar__b--del" data-q="del">Delete</button>
+    </div>`;
+}
+
+function qPageHTML(page) {
+  const [en, ar] = duoTitleDefaults(page);
+  const desc = state[`${page}Descriptions`];
+  return `<div class="qbar__head"><span>${page === "beverages" ? "Beverages" : "Desserts"} page</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields">
+      <input class="qbar__in" data-qf="pageTitleEn" value="${esc(state[`${page}TitleEn`] || en)}" maxlength="60" aria-label="English page title">
+      <input class="qbar__in qbar__in--ar" data-qf="pageTitleAr" value="${esc(state[`${page}TitleAr`] || ar)}" maxlength="60" dir="rtl" aria-label="Arabic page title">
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b${desc ? " is-on" : ""}" data-q="toggle" data-key="${page}Descriptions" aria-pressed="${desc}">Show descriptions</button>
+      <button class="qbar__b" data-q="resetPageTitles">Reset headings</button>
     </div>`;
 }
 
@@ -124,6 +154,7 @@ function targetEl() {
   if (quick.kind === "top") return c.querySelector(".s-top");
   if (quick.kind === "foot") return c.querySelector(".s-foot") || c.querySelector(".s-note");
   if (quick.kind === "qr") return c.querySelector(".s-qr");
+  if (quick.kind === "page") return c.querySelector(`.sheet[data-duo="${quick.page}"] .s-duo-title`);
   return null;
 }
 
@@ -158,9 +189,10 @@ function renderBar(focusField) {
   } else if (quick.kind === "top") html = qTopHTML();
   else if (quick.kind === "foot") html = qFootHTML();
   else if (quick.kind === "qr" && state.qr) html = qQrHTML();
+  else if (quick.kind === "page" && state.menuFormat === "duo") html = qPageHTML(quick.page);
   else return closeBar();
   // a way from the bar to every related setting in the panel
-  const fold = { item: "cats", cat: "cats", top: "head", foot: "foot", qr: "foot" }[quick.kind];
+  const fold = { item: "cats", cat: "cats", top: "head", foot: "foot", qr: "foot", page: "layout" }[quick.kind];
   html = html.replace('<button class="qbar__x"', `<button class="qbar__more" data-q="more" data-fold="${fold}" title="Open the matching section of the panel">More options</button><button class="qbar__x"`);
   bar.innerHTML = html;
   bar.hidden = false;
@@ -171,8 +203,8 @@ function renderBar(focusField) {
   }
 }
 
-function openBar(kind, ci = -1, ii = -1) {
-  Object.assign(quick, { kind, ci, ii });
+function openBar(kind, ci = -1, ii = -1, page = null) {
+  Object.assign(quick, { kind, ci, ii, page });
   renderBar();
 }
 
@@ -204,6 +236,17 @@ function onBarClick(e) {
   const it = list[quick.ii];
 
   switch (q) {
+    case "resetPageTitles":
+      state[`${quick.page}TitleEn`] = state[`${quick.page}TitleAr`] = "";
+      return afterQuick();
+    case "photoVisibility":
+      it.photoHidden = !it.photoHidden;
+      return afterQuick();
+    case "resetPhoto":
+      delete it.photoHidden;
+      delete it.photoFrame;
+      delete it.photoFocus;
+      return afterQuick();
     case "price": {
       it.price = money((hasPrice(it) ? Number(it.price) : 0) + Number(b.dataset.step));
       return afterQuick();
@@ -315,7 +358,13 @@ function onBarInput(e) {
   const k = f.dataset.qf;
   const cat = CATEGORIES[quick.ci];
   const it = cat && cat.items[quick.ii];
-  if (k === "en" || k === "ar") it[k] = f.value;
+  if (["en", "ar", "descEn", "descAr"].includes(k)) it[k] = f.value;
+  else if (k === "photoFrame" || k === "photoFocus") {
+    if (f.value === "inherit" || f.value === "center") delete it[k];
+    else it[k] = f.value;
+  } else if (k === "pageTitleEn" || k === "pageTitleAr") {
+    state[`${quick.page}${k.slice(4)}`] = f.value;
+  }
   else if (k === "price") it.price = f.value.trim() === "" ? "" : Number(f.value) || 0;
   else if (k === "cen") cat.en = f.value;
   else if (k === "car") cat.ar = f.value;
@@ -343,6 +392,7 @@ function onBarInput(e) {
 const pageCount = () => (buildPages().match(/<article class="sheet"/g) || []).length;
 
 function fitOnePage() {
+  if (state.menuFormat === "duo") return toast("The two-page set keeps beverages and desserts separate.");
   if (pageCount() === 1) return toast("The menu already fits one page.");
   const steps = [
     ["flow", "stack"],
@@ -552,17 +602,27 @@ const QUICK = {
 function wireQuick() {
   const canvas = byId("canvas");
   canvas.addEventListener("click", (e) => {
-    const item = e.target.closest(".s-item[data-ci]");
+    const photo = e.target.closest(".s-duo-photo");
+    const title = e.target.closest(".s-duo-title");
+    const item = e.target.closest(".s-duo-row")?.querySelector(".s-item[data-ci]") ||
+      photo?.closest(".s-duo-card")?.querySelector(".s-item[data-ci]") || e.target.closest(".s-item[data-ci]");
     const head = e.target.closest(".s-cat-head");
     const top = e.target.closest(".s-top");
     const foot = e.target.closest(".s-foot, .s-note");
     const qr = e.target.closest(".s-qr");
     if (qr) openBar("qr");
     else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
+    else if (title) openBar("page", -1, -1, title.closest(".sheet").dataset.duo);
     else if (head) openBar("cat", +head.closest(".s-cat").dataset.ci);
     else if (top) openBar("top");
     else if (foot) openBar("foot");
     else closeBar();
+  });
+  canvas.addEventListener("keydown", (e) => {
+    if (!e.target.matches(".s-duo-title, .s-duo-photo") || !["Enter", " "].includes(e.key)) return;
+    e.preventDefault();
+    e.target.click();
+    byId("qbar").querySelector("input")?.focus();
   });
 
   const bar = byId("qbar");

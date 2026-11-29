@@ -5,6 +5,9 @@
 - Open `/sheet` with a fresh draft. Confirm the original arrangement remains selected.
 - In Design → Page and spacing → Menu arrangement, select Beverages + desserts. Confirm hot and cold drinks share the first A4 page and desserts fill the second. Check product names, descriptions and prices against the original catalog.
 - Switch between Gallery and Tasting list, and Fit photo and Fill frame. Confirm all dessert photos load, both cookie products share their original photo, and Tiramisu appears under its unchanged menu name.
+- Switch Page orientation to Horizontal. Check the hot and cold groups together, the reflowed dessert grid and two landscape A4 print pages. Switch back to Vertical to check portrait printing.
+- Click each page heading and edit alternating English and Arabic titles; verify headings and description visibility are independent. Click a drink and a dessert to edit bilingual descriptions in the draft.
+- Click a dessert photo and change its framing and crop focus. Hide it, then click its item to show or reset it. Verify the original photo is unchanged and edits persist after reloading the draft.
 - Print to PDF with margins set to None. Check for two A4 pages on the supplied catalog, then reload and confirm the selected options persist. Switch back to Original and confirm its prior paper and column settings are restored.
 - For a larger catalog, check that continuation pages keep items visible rather than cutting them off.
 

@@ -182,6 +182,13 @@ share the original cookie photo. The classic tiramisu keeps its catalog name
 files. They are conventional upscales, not native 4K originals. See
 `final1/lmit/tools/crop-dessert-photos.sh` for the crop recipe.
 
+Use **Page orientation** to switch both pages between vertical (portrait) and
+horizontal (landscape). The choice applies to the preview and to A4 printing.
+Click a page heading to edit its Arabic or English title or show/hide the
+descriptions on that page. Click an item to edit its draft name, price or
+description. Click a dessert photo to fit or fill its frame, set the crop
+focus, or hide/reset the photo. None of these draft edits change the live catalog.
+
 In **Content → Words on the page → Brew features**, turn on V60 Pour Over,
 Espresso or both. Edit each title and note in Arabic and English, choose Fine
 rules, Soft panels or Tasting strip, and show or hide the line illustrations.

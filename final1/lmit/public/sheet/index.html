@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/sheet/css/sheets.css">
 <link rel="stylesheet" href="/sheet/css/print-common.css" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
+<link rel="stylesheet" href="/sheet/css/print-a4-landscape.css" media="print not all" id="a4LandscapeRule">
 <link rel="stylesheet" href="/sheet/css/print-a5.css" media="print not all" id="a5Rule">
 <link rel="stylesheet" href="/sheet/css/print-phone.css" media="print not all" id="phoneRule">
 </head>
@@ -109,6 +110,23 @@
         </div>
       </section>
       <div id="duoOptions" hidden>
+        <section class="group">
+          <h2 class="group__title">Page orientation</h2>
+          <div class="seg" data-opt="duoOrientation" role="group" aria-label="Page orientation">
+            <button data-value="portrait">Vertical (portrait)</button>
+            <button data-value="landscape">Horizontal (landscape)</button>
+          </div>
+          <p class="group__hint">Applies to both A4 pages. In the preview, click a page heading, product or dessert photo to edit it. Edits only affect this draft.</p>
+        </section>
+        <section class="group">
+          <h2 class="group__title">Beverage name layout</h2>
+          <div class="seg" data-opt="beverageNames" role="group" aria-label="Beverage name layout">
+            <button data-value="auto">Auto</button>
+            <button data-value="stacked">Stacked</button>
+            <button data-value="inline">Side by side</button>
+          </div>
+          <p class="group__hint">Auto stacks English and Arabic in portrait and puts them side by side in landscape.</p>
+        </section>
         <section class="group">
           <h2 class="group__title">Dessert layout</h2>
           <p class="group__hint">Gallery gives each photo space above the names. Tasting list places photos beside the names.</p>

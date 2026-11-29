@@ -1,7 +1,14 @@
 /* Menu Studio: state, renderers, controls. */
 
 const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
-const DUO_DEFAULTS = { menuFormat: "classic", dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview" };
+const DUO_DEFAULTS = {
+  menuFormat: "classic", duoOrientation: "portrait", beverageNames: "auto",
+  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview",
+  beveragesTitleEn: "", beveragesTitleAr: "", dessertsTitleEn: "", dessertsTitleAr: "",
+  beveragesDescriptions: true, dessertsDescriptions: true
+};
+const PHOTO_FOCUS = { center: "Centre", left: "Left", right: "Right", top: "Top", bottom: "Bottom" };
+const PHOTO_FRAME = { inherit: "Use page framing", whole: "Fit photo", fill: "Fill frame" };
 const state = {
   ...BASE_LOOK,
   ...BREW_DEFAULTS,
@@ -31,8 +38,8 @@ const state = {
 };
 
 const PX = 96 / 25.4;
-const PAPER = { a4: { w: 210, h: 297 }, a5: { w: 148, h: 210 }, phone: { w: 118, h: 236 } };
-const PAPER_LABEL = { a4: "A4 portrait", a5: "A5 table card", phone: "Phone" };
+const PAPER = { a4: { w: 210, h: 297 }, landscape: { w: 297, h: 210 }, a5: { w: 148, h: 210 }, phone: { w: 118, h: 236 } };
+const PAPER_LABEL = { a4: "A4 portrait", landscape: "A4 landscape", a5: "A5 table card", phone: "Phone" };
 
 /* Small labels a dish can carry, in both languages. */
 const TAGS = {
@@ -56,6 +63,7 @@ const byId = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const priceHTML = (v) => {
   if (v === "" || v === null || v === undefined) return "";
+  v = esc(v);
   if (state.price === "sar") return `<span class="s-price">${v}<em>SAR</em></span>`;
   if (state.price === "bare") return `<span class="s-price">${v}</span>`;
   return `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
@@ -375,6 +383,12 @@ function buildPages(fit = 1) {
   return spill ? html.replace(/<article class="sheet"/g, '<article class="sheet" data-spill="true"') : html;
 }
 
+function duoTitleDefaults(kind) {
+  const dessert = kind === "desserts" && CATEGORIES.find((cat) => !cat.hidden && isDesserts(cat));
+  return kind === "beverages" ? ["Beverages", "المشروبات"] :
+    [dessert?.en || "Desserts", dessert?.ar || "الحلويات"];
+}
+
 /* An opt-in print set. Fit in the branded A4 frame, then add continuation
    pages if a custom catalog grows beyond it rather than clipping products. */
 function buildDuoPages() {
@@ -386,18 +400,22 @@ function buildDuoPages() {
   const visible = (cat) => cat.items.map((it, index) => ({ it, index }))
     .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()));
   const rows = (cat, entries) => entries.map(({ it, index }) => {
-    const descriptions = [["en", it.descEn], ["ar", it.descAr]].map(([lang, text]) => text
-      ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(text)}</span>` : "").join("");
+    const descriptions = state[`${isDesserts(cat) ? "desserts" : "beverages"}Descriptions`]
+      ? [["en", it.descEn], ["ar", it.descAr]].map(([lang, text]) => text
+        ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(text)}</span>` : "").join("")
+      : "";
     return `<div class="s-duo-row"><div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
   }).join("");
   const page = (kind, first = false) => {
-    const art = sheetArticle("a4", 2);
+    const paper = effectivePaper();
+    const art = sheetArticle(paper, 2);
     art.dataset.duo = kind;
     art.dataset.dessertLayout = state.dessertLayout;
     art.dataset.dessertFraming = state.dessertFraming;
-    const label = kind === "beverages" ? ["Beverages", "المشروبات"] :
-      [desserts[0]?.en || "Desserts", desserts[0]?.ar || "الحلويات"];
-    const title = `<header class="s-duo-title"><h1 lang="en">${esc(label[0])}</h1><p lang="ar" dir="rtl">${esc(label[1])}</p></header>`;
+    if (kind === "beverages") art.dataset.arpos = state.beverageNames === "inline" ||
+      (state.beverageNames === "auto" && paper === "landscape") ? "beside" : "under";
+    const [en, ar] = duoTitleDefaults(kind);
+    const title = `<header class="s-duo-title"><h1 lang="en">${esc(state[`${kind}TitleEn`] || en)}</h1><p lang="ar" dir="rtl">${esc(state[`${kind}TitleAr`] || ar)}</p></header>`;
     art.innerHTML = masthead() + (first ? featureHTML() + brewsHTML() : "") + title +
       `<div class="s-duo-body"><div class="s-duo-content"></div></div>` +
       footer();
@@ -445,17 +463,21 @@ function buildDuoPages() {
     const entries = visible(cat);
     for (let i = 0; i < entries.length; i++) {
       const first = entries[i];
-      const photo = itemPhoto(first.it);
+      const photo = first.it.photoHidden ? "" : itemPhoto(first.it);
       const group = [first];
       // Both cookie products use the same original photograph. Show the image
       // once while retaining both product rows, names and prices.
-      if (photo === DUO_ASSETS + "cookies.webp" && itemPhoto(entries[i + 1]?.it || {}) === photo) group.push(entries[++i]);
+      const next = entries[i + 1]?.it;
+      if (photo === DUO_ASSETS + "cookies.webp" && next && !next.photoHidden && itemPhoto(next) === photo &&
+          !first.it.photoFocus && !first.it.photoFrame && !next.photoFocus && !next.photoFrame) group.push(entries[++i]);
       const card = document.createElement("div");
       card.className = "s-duo-card";
       if (photo) {
         const source = state.dessertQuality === "large" && photo.startsWith(DUO_ASSETS)
           ? photo.replace(/\.webp$/, "-3840px.webp") : photo;
-        card.innerHTML = `<img class="s-duo-photo" src="${esc(source)}" alt="">`;
+        const focus = Object.hasOwn(PHOTO_FOCUS, first.it.photoFocus) ? first.it.photoFocus : "center";
+        const frame = first.it.photoFrame === "whole" || first.it.photoFrame === "fill" ? first.it.photoFrame : "inherit";
+        card.innerHTML = `<img class="s-duo-photo" data-focus="${focus}" data-framing="${frame}" src="${esc(source)}" alt="">`;
       }
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
@@ -523,7 +545,7 @@ const lookOf = (id) => ({ ...BASE_LOOK, ...((PRESETS.find((p) => p.id === id) ||
 
 /* The active design renders with every tweak the owner made. Any other
    design renders with its own starting look, for comparison. */
-const effectivePaper = () => state.menuFormat === "duo" ? "a4" : state.paper;
+const effectivePaper = () => state.menuFormat === "duo" ? (state.duoOrientation === "landscape" ? "landscape" : "a4") : state.paper;
 const buildCurrent = () => state.menuFormat === "duo" ? buildDuoPages() : buildPages();
 
 function build(preset) {
@@ -553,6 +575,14 @@ function wrapSheets(html) {
 function renderCanvas() {
   const canvas = byId("canvas");
   canvas.innerHTML = wrapSheets(RENDERERS[state.preset]());
+  canvas.querySelectorAll(".s-duo-title, .s-duo-photo").forEach((el) => {
+    const label = el.matches(".s-duo-title")
+      ? `${el.closest(".sheet").dataset.duo} page heading` : `Photo for ${el.parentElement.querySelector(".s-name")?.textContent || "dessert"}`;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `Edit ${label}`);
+    el.title = `Edit ${label}`;
+  });
 
   const n = canvas.children.length;
   const paper = effectivePaper();
@@ -560,14 +590,14 @@ function renderCanvas() {
   const hint = byId("printHint");
   if (hint) {
     hint.textContent =
-      state.menuFormat === "duo" ? "A4 set: beverages, then desserts. Save as PDF with margins set to None." :
+      state.menuFormat === "duo" ? "Click a heading, item or photo to edit. For PDF, set margins to None." :
       paper === "phone"
         ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
         : paper === "a5"
         ? "A5 prints two columns per page, sized for a table card or a folded menu."
         : "Saving a PDF? Set margins to None. The ground prints even with background graphics off.";
   }
-  [["a4Rule", "a4"], ["a5Rule", "a5"], ["phoneRule", "phone"]].forEach(([id, size]) => {
+  [["a4Rule", "a4"], ["a4LandscapeRule", "landscape"], ["a5Rule", "a5"], ["phoneRule", "phone"]].forEach(([id, size]) => {
     const rule = byId(id);
     if (rule) rule.media = paper === size ? "print" : "print not all";
   });
@@ -642,7 +672,7 @@ function restore(json) {
     if (k in design) state[k] = design[k];
   });
   if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
-  if (!PAPER[state.paper]) state.paper = "a4";
+  if (!["a4", "a5", "phone"].includes(state.paper)) state.paper = "a4";
   CATEGORIES.length = 0;
   data.cats.forEach((c) =>
     CATEGORIES.push({ ...c, items: (c.items || []).map((it) => ({
@@ -775,6 +805,7 @@ function writeMine() {
 function currentLook() {
   const look = { preset: state.preset, paper: state.paper, lang: state.lang, numbers: state.numbers };
   Object.keys(BASE_LOOK).forEach((k) => (look[k] = state[k]));
+  ["menuFormat", "duoOrientation", "beverageNames", "dessertLayout", "dessertFraming", "dessertQuality"].forEach((k) => (look[k] = state[k]));
   return look;
 }
 function renderMine() {
@@ -1306,7 +1337,7 @@ function openCompare() {
     })
     .join("");
 
-  grid.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = 0.34));
+  grid.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = effectivePaper() === "landscape" ? 0.24 : 0.34));
   byId("compare").hidden = false;
 }
 

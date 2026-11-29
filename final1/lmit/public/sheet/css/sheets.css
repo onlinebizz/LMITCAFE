@@ -144,8 +144,8 @@
   padding-bottom: 2.5mm;
   border-bottom: 1px solid var(--rule);
 }
-.s-duo-title h1 { font: 500 2.6em/1.05 var(--name-font); margin: 0; }
-.s-duo-title p { font: 500 calc(1.3em * var(--ar))/1.2 var(--ar-font); color: var(--accent); margin: 0; }
+.s-duo-title h1 { font: 500 2.6em/1.05 var(--name-font); margin: 0; overflow-wrap: anywhere; }
+.s-duo-title p { font: 500 calc(1.3em * var(--ar))/1.2 var(--ar-font); color: var(--accent); margin: 0; overflow-wrap: anywhere; }
 .s-duo-body { flex: 1; min-height: 0; margin-bottom: 3mm; }
 .s-duo-content { display: grid; align-items: start; align-content: start; min-width: 0; }
 [data-duo="beverages"] .s-duo-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm; }
@@ -168,7 +168,14 @@
   object-fit: contain;
   background: color-mix(in srgb, var(--accent) 6%, var(--paper));
 }
-.sheet[data-dessert-framing="fill"] .s-duo-photo { object-fit: cover; }
+.sheet[data-dessert-framing="fill"] .s-duo-photo:not([data-framing="whole"]),
+.s-duo-photo[data-framing="fill"] { object-fit: cover; }
+.s-duo-photo[data-focus="left"] { object-position: left center; }
+.s-duo-photo[data-focus="right"] { object-position: right center; }
+.s-duo-photo[data-focus="top"] { object-position: center top; }
+.s-duo-photo[data-focus="bottom"] { object-position: center bottom; }
+#canvas :is(.s-duo-title, .s-duo-photo)[role="button"] { cursor: pointer; }
+#canvas :is(.s-duo-title, .s-duo-photo):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; }
 .s-duo-card .s-item { column-gap: 1.4mm; padding-block: 0.8mm; overflow-wrap: anywhere; }
 .s-duo-card .s-duo-row + .s-duo-row { border-top: 1px solid var(--rule); }
@@ -187,6 +194,46 @@
 .sheet[data-lang="ar"] :is(.s-duo-title, .s-duo-row) [lang="en"] { display: none; }
 .sheet[data-lang="ar"] .s-duo-title { justify-content: flex-end; }
 .sheet[data-duo] .s-note { margin-top: 0; }
+
+/* One extra card can appear when the shared cookie photo is edited separately. */
+.sheet[data-paper="a4"][data-duo="desserts"][data-dessert-layout="gallery"] .s-duo-content:has(> :nth-child(13)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.sheet[data-paper="a4"][data-duo="desserts"][data-dessert-layout="list"] .s-duo-content:has(> :nth-child(13)) {
+  gap: 2mm 8mm;
+  .s-duo-card { min-height: 26mm; }
+  .s-duo-photo { height: 23mm; }
+}
+
+/* Landscape fits the shorter page by widening both lists and dessert grids. */
+.sheet[data-paper="landscape"] { width: 297mm; height: 210mm; padding: 9mm 13mm 8mm; --logo-k: .8; }
+.sheet[data-paper="landscape"] .s-duo-title { margin-block: 4mm 3mm; padding-bottom: 2mm; }
+.sheet[data-paper="landscape"] .s-duo-title h1 { font-size: 2.3em; }
+.sheet[data-paper="landscape"] .s-duo-body { margin-bottom: 2mm; }
+.sheet[data-paper="landscape"][data-duo="beverages"] .s-item { font-size: 1.08em; padding-block: calc(var(--gap) * .18 + .2mm); }
+.sheet[data-paper="landscape"][data-duo="beverages"][data-arpos="under"][data-lang="both"] .s-items {
+  display: block;
+  columns: 2;
+  column-gap: 4mm;
+}
+.sheet[data-paper="landscape"][data-duo="beverages"] .s-duo-row { break-inside: avoid; }
+.sheet[data-paper="landscape"][data-duo="desserts"] .s-duo-content {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3mm;
+}
+.sheet[data-paper="landscape"][data-duo="desserts"] .s-duo-content:has(> :nth-child(13)) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.sheet[data-paper="landscape"][data-duo="desserts"] .s-duo-card { min-height: 52mm; }
+.sheet[data-paper="landscape"][data-duo="desserts"] .s-duo-photo { height: 39mm; }
+.sheet[data-paper="landscape"][data-dessert-layout="list"][data-duo="desserts"] .s-duo-content {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2mm 6mm;
+}
+.sheet[data-paper="landscape"][data-dessert-layout="list"][data-duo="desserts"] .s-duo-card { min-height: 28mm; }
+.sheet[data-paper="landscape"][data-dessert-layout="list"][data-duo="desserts"] .s-duo-photo { height: 24mm; }
+.sheet[data-paper="landscape"][data-dessert-layout="list"][data-duo="desserts"] .s-duo-content:has(> :nth-child(13)) .s-duo-card { min-height: 24mm; }
+.sheet[data-paper="landscape"][data-dessert-layout="list"][data-duo="desserts"] .s-duo-content:has(> :nth-child(13)) .s-duo-photo { height: 21mm; }
 
 .sheet[data-paper="phone"] .s-grid { grid-template-columns: 1fr; gap: 0; }
 
