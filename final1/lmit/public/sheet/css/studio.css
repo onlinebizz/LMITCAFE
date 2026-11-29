@@ -614,3 +614,29 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ed__row > [data-k="ar"] { grid-column: 5 / -1; grid-row: 1; }
 .ed__row > [data-k="price"] { grid-column: 1; grid-row: 2; }
 .ed__row .ed__btn { height: 22px; }
+
+/* my designs */
+.mine__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.mine__in {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--cream);
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 9px;
+}
+.mine__in:focus { outline: 1px solid var(--brass); outline-offset: 1px; }
+.mine { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mine__row { display: grid; grid-template-columns: minmax(0, 1fr) 22px; gap: 4px; align-items: center; }
+.mine__apply {
+  text-align: start;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  color: var(--cream-dim);
+  font-size: 12.5px;
+}
+.mine__apply:hover { border-color: var(--brass); color: var(--cream); }
+.mine__apply small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.mine .note { padding: 2px 0 0; }

@@ -499,6 +499,86 @@ function importDesign(file) {
   reader.readAsText(file);
 }
 
+/* Named looks the owner keeps. Only the design settings are stored, so applying
+   one never touches names or prices. */
+const MINE_KEY = "lmit-sheet-designs-v1";
+let mine = [];
+function readMine() {
+  try {
+    const list = JSON.parse(localStorage.getItem(MINE_KEY) || "[]");
+    mine = Array.isArray(list) ? list.filter((d) => d && d.name && d.look) : [];
+  } catch (e) {
+    mine = mine || [];
+  }
+}
+function writeMine() {
+  try {
+    localStorage.setItem(MINE_KEY, JSON.stringify(mine));
+  } catch (e) {
+    /* storage blocked: the list lasts for the session */
+  }
+}
+function currentLook() {
+  const look = { preset: state.preset, paper: state.paper, lang: state.lang, numbers: state.numbers };
+  Object.keys(BASE_LOOK).forEach((k) => (look[k] = state[k]));
+  return look;
+}
+function renderMine() {
+  const box = byId("mineList");
+  if (!box) return;
+  box.innerHTML = mine.length
+    ? mine
+        .map(
+          (d, i) => `<div class="mine__row">
+        <button class="mine__apply" data-mine="${i}" title="Apply this design">${esc(d.name)}<small>${esc(
+            (PRESETS.find((p) => p.id === d.look.preset) || PRESETS[0]).name
+          )} · ${esc(PAPER_LABEL[d.look.paper] || "")}</small></button>
+        <button class="ed__btn ed__btn--del" data-mine-del="${i}" aria-label="Remove ${esc(d.name)}">×</button>
+      </div>`
+        )
+        .join("")
+    : `<p class="note note--tight">Nothing kept yet.</p>`;
+}
+function wireMine() {
+  readMine();
+  renderMine();
+  const save = () => {
+    const name = byId("mineName").value.trim() || `Design ${mine.length + 1}`;
+    const at = mine.findIndex((d) => d.name.toLowerCase() === name.toLowerCase());
+    const entry = { name, look: currentLook() };
+    if (at >= 0) mine[at] = entry;
+    else mine.push(entry);
+    writeMine();
+    renderMine();
+    byId("mineName").value = "";
+    toast(at >= 0 ? `${name} updated.` : `${name} kept. Apply it any time from My designs.`);
+  };
+  byId("mineSave").addEventListener("click", save);
+  byId("mineName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") save();
+  });
+  byId("mineList").addEventListener("click", (e) => {
+    const apply = e.target.closest("[data-mine]");
+    const del = e.target.closest("[data-mine-del]");
+    if (apply) {
+      const d = mine[+apply.dataset.mine];
+      if (!d) return;
+      Object.assign(state, BASE_LOOK, d.look);
+      if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
+      if (!PAPER[state.paper]) state.paper = "a4";
+      state.zoom = null;
+      syncUI();
+      toast(`${d.name} applied.`);
+    }
+    if (del) {
+      const [gone] = mine.splice(+del.dataset.mineDel, 1);
+      writeMine();
+      renderMine();
+      if (gone) toast(`${gone.name} removed from My designs.`);
+    }
+  });
+}
+
 /* Saved prices can drift from the dashboard. This copies the live price onto
    every saved item whose English or Arabic name matches a catalog product. */
 function pullLivePrices() {
@@ -996,6 +1076,7 @@ async function bootSheet() {
   renderCatsEditor();
   wire();
   wireContent();
+  wireMine();
   renderSocialFields();
   renderItemsEditor();
   syncUI();

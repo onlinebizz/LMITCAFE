@@ -34,8 +34,8 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
   in front of the hot list because the owner specified them and they are not
   catalog products.
 - The page lives in `final1/lmit/public/sheet/` and is served by the Worker, so
-  it uses the site's own headers and needs no separate host. Nothing is stored:
-  edits last for the session and a reset returns to the catalog.
+  it uses the site's own headers and needs no separate host. Edits are kept in
+  the browser's local storage only; a reset returns to the live catalog.
 - Reach it from the owner dashboard side bar (`Print the menu sheet`) or by
   opening `/sheet` directly.
 
@@ -52,6 +52,30 @@ languages, the tagline, Instagram and TikTok handles with their switches,
 category names in both languages, category order, hiding a category without
 losing its items, adding a category, every item name and price, item order,
 duplicating and removing items, and a shift applied to every price at once.
+
+### Ready made designs
+
+Twelve starting designs sit at the top of the Design tab: Classic (the default,
+unchanged), Price Led, Night, Dot Leader, Window Pane, Forest Bands, Brass Frame,
+Minimal White, Easy Read, Arabic First, Kraft and Counter Board. Each one is a
+set of the same controls listed below, so after choosing one every setting can
+still be tuned. Compare shows up to three side by side.
+
+Further design controls: A5 table card paper, a sand ground, accent colour
+(brass, forest, clay, ink) with an option to carry it onto titles and prices,
+two or three columns on A4, categories in their own column or following on,
+a centred masthead, logo size, category title style (capitals, ornament, band,
+framed), a line or double page border, Arabic first, the second language on its
+own line or beside the first, and dot leaders from name to price.
+
+Further content controls: a bilingual note line above the foot (VAT or allergy
+note), a New, Signature or Seasonal label on any item, hiding an item without
+deleting it, and copying live dashboard prices onto saved edits.
+
+Work is kept in this browser and survives a reload. Undo and Redo sit in the
+top bar (Ctrl+Z and Ctrl+Shift+Z outside a text field). Save file writes the
+design and content to a JSON file that Open file restores on any device. My
+designs keeps named looks, which change the design only, never names or prices.
 
 The two new faces, Marcellus and Amiri, are self hosted under
 `public/sheet/assets/fonts/` with their SIL Open Font License files beside them.
