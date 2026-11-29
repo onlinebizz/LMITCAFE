@@ -53,6 +53,21 @@ category names in both languages, category order, hiding a category without
 losing its items, adding a category, every item name and price, item order,
 duplicating and removing items, and a shift applied to every price at once.
 
+### Edit on the sheet
+
+Click any item, category title, masthead or foot on the sheet itself and a small
+editor opens beside it. Items: English and Arabic names, price steps of 1 and 5,
+label, option style, move up or down, duplicate, add below, hide and delete.
+Category titles: rename, sort by name or price, move earlier or later, add an
+item, shift every price by 1 and hide. Masthead: tagline, centring, logo size
+and border. Foot: note, a ready VAT line and the address and social switches.
+Esc or a click outside closes it, and Undo reverses any of these.
+
+Quick edits at the top of the Design tab do common jobs in one click: fit one
+page, bigger or smaller text, swap languages, ink saver, surprise me, reset this
+design, prices up or down 5 percent, round prices, sort by price, show hidden
+items and clear labels.
+
 ### Ready made designs
 
 Fourteen starting designs sit at the top of the Design tab: Classic (the default,
