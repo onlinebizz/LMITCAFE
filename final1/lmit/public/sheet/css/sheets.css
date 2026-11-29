@@ -552,3 +552,24 @@
 .sheet[data-lang="en"] .s-note-dot,
 .sheet[data-lang="ar"] .s-note-en,
 .sheet[data-lang="ar"] .s-note-dot { display: none; }
+
+/* inside the white hot drinks card, Arabic still leads when it is first */
+.sheet[data-hot="on"][data-lead="ar"][data-lang="both"] .s-cat[data-card="true"] .s-ar,
+.sheet[data-hot="on"][data-lead="ar"][data-lang="both"] .s-cat[data-card="true"] .s-ar-title { color: #1a1e1c; }
+.sheet[data-hot="on"][data-lead="ar"][data-lang="both"] .s-cat[data-card="true"] .s-name { color: #767c78; }
+
+/* second language beside the first, one line per item, for compact sheets */
+.sheet[data-lang="both"][data-arpos="beside"] .s-item {
+  grid-template-columns: minmax(0, max-content) minmax(0, max-content) minmax(2mm, 1fr) auto;
+  grid-template-areas: "name ar lead price";
+}
+.sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"] .s-item {
+  grid-template-columns: 6mm minmax(0, max-content) minmax(0, max-content) minmax(2mm, 1fr) auto;
+  grid-template-areas: "num name ar lead price";
+}
+.sheet[data-lang="both"][data-arpos="beside"] .s-ar,
+.sheet[data-lang="both"][data-arpos="beside"] .s-name { margin-top: 0; }
+.sheet[data-lang="both"][data-arpos="beside"] .s-ar { padding-inline-start: 2.2mm; }
+.sheet[data-lang="both"][data-arpos="beside"] .s-name + .s-lead + .s-ar { justify-self: start; }
+.sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-name { text-align: start; padding-inline-start: 2.2mm; }
+.sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-ar { padding-inline-start: 0; }

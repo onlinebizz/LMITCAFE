@@ -110,6 +110,7 @@ const BASE_LOOK = {
   accent: "brass",
   tint: false,
   lead: "en",
+  arpos: "below",
   hotMode: true
 };
 
@@ -169,6 +170,6 @@ const PRESETS = [
     id: "board",
     name: "Counter Board",
     note: "Dark board, centred, two columns",
-    look: { ground: "dark", cols: "2", flow: "stack", head: "center", catStyle: "ornament", leaders: true, tint: true, scale: "l", hotMode: false, rules: "none" }
+    look: { ground: "dark", cols: "2", flow: "stack", head: "center", logo: "s", catStyle: "ornament", leaders: true, tint: true, arpos: "beside", hotMode: false, rules: "none" }
   }
 ];

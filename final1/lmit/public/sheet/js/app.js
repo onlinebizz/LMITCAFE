@@ -32,7 +32,7 @@ const TAG_ORDER = ["", "new", "sig", "season"];
 /* Every setting written onto the sheet as a data attribute. */
 const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
-  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead"
+  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -200,7 +200,11 @@ function buildPages(fit = 1) {
 
       if (el.getBoundingClientRect().bottom > page.limit) {
         el.remove();
-        const empty = sec.querySelectorAll(".s-item").length === 0;
+        const placed = [...sec.querySelectorAll(".s-item")];
+        // when categories follow on, a title with one or two items left at the
+        // foot of a column moves whole into the next column instead
+        const short = state.flow === "stack" && placed.length > 0 && placed.length <= 2 && sec.previousElementSibling;
+        const empty = placed.length === 0 || short;
         if (empty) sec.remove();
 
         target = nextColumn(cat);
@@ -209,6 +213,7 @@ function buildPages(fit = 1) {
           sec = catSection(cat, !empty);
           target.appendChild(sec);
           page.section = { cat, sec };
+          if (short) placed.forEach((node) => sec.querySelector(".s-items").appendChild(node));
         } else {
           sec = page.section.sec;
         }
