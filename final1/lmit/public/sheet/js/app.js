@@ -198,7 +198,10 @@ function buildPages(fit = 1) {
       el.innerHTML = itemHTML(it, index);
       sec.querySelector(".s-items").appendChild(el);
 
-      if (el.getBoundingClientRect().bottom > page.limit) {
+      // a carded or framed category has padding and a border below its last item
+      const secStyle = getComputedStyle(sec);
+      const below = parseFloat(secStyle.paddingBottom) + parseFloat(secStyle.borderBottomWidth) || 0;
+      if (el.getBoundingClientRect().bottom + below > page.limit) {
         el.remove();
         const placed = [...sec.querySelectorAll(".s-item")];
         // when categories follow on, a title with one or two items left at the
@@ -228,9 +231,11 @@ function buildPages(fit = 1) {
   if (spill && fit === 1 && nCols > 1) {
     // one column group per category, so a single item spilling costs a whole page:
     // ease the type down a little before accepting a second page
+    // accept the first eased version that saves a page (one page when it can)
     for (const next of [0.97, 0.94, 0.9]) {
       const retry = buildPages(next);
-      if (!/data-spill="true"/.test(retry)) return retry;
+      const count = (retry.match(/<article class="sheet"/g) || []).length;
+      if (count < pages.length) return retry;
     }
   }
   return spill ? html.replace(/<article class="sheet"/g, '<article class="sheet" data-spill="true"') : html;
