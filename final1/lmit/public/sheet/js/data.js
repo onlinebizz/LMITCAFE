@@ -171,5 +171,17 @@ const PRESETS = [
     name: "Counter Board",
     note: "Dark board, centred, two columns",
     look: { ground: "dark", cols: "2", flow: "stack", head: "center", logo: "s", catStyle: "ornament", leaders: true, tint: true, arpos: "beside", hotMode: false, rules: "none" }
+  },
+  {
+    id: "brassnight",
+    name: "Brass Night",
+    note: "Forest ground, brass double frame",
+    look: { ground: "dark", frame: "double", head: "center", latin: "marcellus", arfont: "amiri", catStyle: "ornament", leaders: true, tint: true, rules: "none", hotMode: false }
+  },
+  {
+    id: "ledger",
+    name: "Ledger",
+    note: "Two columns, one line per item",
+    look: { cols: "2", flow: "stack", arpos: "beside", leaders: true, latin: "jost", accent: "forest", tint: true, catStyle: "caps" }
   }
 ];
