@@ -340,12 +340,36 @@ function inkSaver() {
   toast("Ink saver: white paper, no filled bands or coloured accents.");
 }
 
+/* paper and accent pairs chosen to read well together, light and dark */
+const PAIRS = [
+  ["cream", "brass"], ["cream", "forest"], ["cream", "clay"], ["cream", "teal"], ["cream", "navy"],
+  ["white", "navy"], ["white", "teal"], ["white", "rose"], ["white", "forest"],
+  ["sand", "clay"], ["sand", "olive"], ["sand", "forest"],
+  ["blush", "rose"], ["blush", "plum"], ["sage", "olive"], ["sage", "forest"], ["sage", "teal"],
+  ["stone", "ink"], ["stone", "teal"], ["stone", "clay"],
+  ["dark", "brass"], ["navy", "brass"], ["navy", "teal"], ["coal", "brass"], ["coal", "clay"],
+  ["plum", "rose"], ["plum", "brass"]
+];
+
+function colours() {
+  const now = `${state.ground}/${state.accent}`;
+  const choices = PAIRS.filter((p) => p.join("/") !== now);
+  const [ground, accent] = choices[Math.floor(Math.random() * choices.length)];
+  Object.assign(state, { ground, accent, tint: true });
+  syncUI();
+  const label = (opt, v) => document.querySelector(`.seg[data-opt="${opt}"] button[data-value="${v}"]`)?.textContent.trim() || v;
+  toast(`${label("ground", ground)} paper with ${label("accent", accent)}. Press again for another, Undo goes back.`);
+}
+
 function surprise() {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const base = pick(PRESETS);
   Object.assign(state, lookOf(base.id), {
     preset: base.id,
-    accent: pick(["brass", "forest", "clay", "ink"]),
+    ...(() => {
+      const [ground, accent] = pick(PAIRS);
+      return { ground, accent };
+    })(),
     catStyle: pick(["caps", "ornament", "band", "box"]),
     head: pick(["split", "center"]),
     latin: pick(["bodoni", "marcellus", "jost"]),
@@ -401,6 +425,7 @@ const QUICK = {
     toast(state.lead === "ar" ? "Arabic now leads." : "English now leads.");
   },
   surprise,
+  colours,
   resetLook,
   up5: () => allPrices((p) => Math.round(p * 1.05), "Up 5 percent, rounded to the riyal."),
   down5: () => allPrices((p) => Math.max(0, Math.round(p * 0.95)), "Down 5 percent, rounded to the riyal."),

@@ -70,14 +70,18 @@ items and clear labels.
 
 ### Ready made designs
 
-Fourteen starting designs sit at the top of the Design tab: Classic (the default,
-unchanged), Price Led, Night, Dot Leader, Window Pane, Forest Bands, Brass Frame,
-Minimal White, Easy Read, Arabic First, Kraft, Counter Board, Brass Night and
-Ledger. Each one is a set of the same controls listed below, so after choosing one every setting can
+Twenty two starting designs sit at the top of the Design tab: Classic (the
+default, unchanged), Price Led, Night, Dot Leader, Window Pane, Forest Bands,
+Brass Frame, Minimal White, Easy Read, Arabic First, Kraft, Counter Board, Brass
+Night, Rosewater, Sage Garden, Harbour, Espresso, Plum Velvet, Teal Coast, Olive
+Press, Concrete and Ledger. Each one is a set of the same controls listed below, so after choosing one every setting can
 still be tuned. Compare shows up to three side by side.
 
-Further design controls: A5 table card paper, a sand ground, accent colour
-(brass, forest, clay, ink) with an option to carry it onto titles and prices,
+Ten grounds (cream, white, sand, blush, sage and stone paper; forest, navy,
+charcoal and plum boards, which switch to the cream logo) and nine accent
+colours (brass, forest, clay, ink, rose, navy, olive, teal, plum), each with a
+lighter step on dark boards. New colours in Quick edits picks a pairing that
+reads well. Further design controls: A5 table card paper, accent colour with an option to carry it onto titles and prices,
 two or three columns on A4, categories in their own column or following on,
 a centred masthead, logo size, category title style (capitals, ornament, band,
 framed), a line or double page border, Arabic first, the second language on its

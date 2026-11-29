@@ -744,3 +744,65 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media print {
   .qbar { display: none !important; }
 }
+
+/* colour pickers: a wrapping grid of swatch buttons */
+.seg--sw {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  border: 0;
+  gap: 6px;
+}
+.seg--sw button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  text-align: start;
+}
+.seg--sw button:last-child { border-right: 1px solid var(--line-strong); }
+.seg--sw button.is-active { border-color: #c9a257; }
+.sw {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(239, 227, 206, 0.35);
+}
+.sw[data-g="cream"] { background: #faf5ea; }
+.sw[data-g="white"] { background: #ffffff; }
+.sw[data-g="sand"] { background: #efe4cc; }
+.sw[data-g="dark"] { background: #071c12; }
+.sw[data-g="blush"] { background: #f7ebe6; }
+.sw[data-g="sage"] { background: #e7ecdf; }
+.sw[data-g="stone"] { background: #ecebe7; }
+.sw[data-g="navy"] { background: #0f1e36; }
+.sw[data-g="coal"] { background: #1b1b1a; }
+.sw[data-g="plum"] { background: #2a1527; }
+.sw[data-a="brass"] { background: #b08a4a; }
+.sw[data-a="forest"] { background: #2f6a4a; }
+.sw[data-a="clay"] { background: #9a4a2a; }
+.sw[data-a="ink"] { background: #12241b; }
+.sw[data-a="rose"] { background: #9c3f52; }
+.sw[data-a="navy"] { background: #23406b; }
+.sw[data-a="olive"] { background: #6d7a34; }
+.sw[data-a="teal"] { background: #1c5c5a; }
+.sw[data-a="plum"] { background: #6a3460; }
+
+.preset__sw[data-ground="blush"] { background: #f7ebe6; }
+.preset__sw[data-ground="sage"] { background: #e7ecdf; }
+.preset__sw[data-ground="stone"] { background: #ecebe7; }
+.preset__sw[data-ground="navy"] { background: #0f1e36; }
+.preset__sw[data-ground="coal"] { background: #1b1b1a; }
+.preset__sw[data-ground="plum"] { background: #2a1527; }
+.preset__sw[data-ground="navy"] i,
+.preset__sw[data-ground="coal"] i,
+.preset__sw[data-ground="plum"] i { background: #d9b978; box-shadow: 0 5px 0 -0.5px rgba(239, 227, 206, 0.45), 0 10px 0 -0.5px rgba(239, 227, 206, 0.45); }
+.preset__sw[data-accent="rose"] i { background: #c46a7c; }
+.preset__sw[data-accent="navy"] i { background: #23406b; }
+.preset__sw[data-accent="olive"] i { background: #6d7a34; }
+.preset__sw[data-accent="teal"] i { background: #1c5c5a; }
+.preset__sw[data-accent="plum"] i { background: #6a3460; }
+.preset__sw[data-ground="plum"][data-accent="rose"] i { background: #eba7b4; }
+.preset__sw[data-ground="coal"][data-accent="clay"] i { background: #e3a27f; }

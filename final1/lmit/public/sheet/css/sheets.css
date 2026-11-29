@@ -400,8 +400,63 @@
 .sheet[data-accent="forest"] { --accent: #1f4a33; }
 .sheet[data-accent="clay"] { --accent: #9a4a2a; }
 .sheet[data-accent="ink"] { --accent: var(--ink); }
-.sheet[data-ground="dark"][data-accent="forest"] { --accent: #a8cdb2; }
-.sheet[data-ground="dark"][data-accent="clay"] { --accent: #e3a27f; }
+.sheet[data-accent="rose"] { --accent: #9c3f52; }
+.sheet[data-accent="navy"] { --accent: #23406b; }
+.sheet[data-accent="olive"] { --accent: #56622a; }
+.sheet[data-accent="teal"] { --accent: #1c5c5a; }
+.sheet[data-accent="plum"] { --accent: #6a3460; }
+/* on any dark ground the accent lifts to a lighter step of the same colour */
+.sheet[data-tone="dark"][data-accent="forest"] { --accent: #a8cdb2; }
+.sheet[data-tone="dark"][data-accent="clay"] { --accent: #e3a27f; }
+.sheet[data-tone="dark"][data-accent="rose"] { --accent: #eba7b4; }
+.sheet[data-tone="dark"][data-accent="navy"] { --accent: #a9c1e6; }
+.sheet[data-tone="dark"][data-accent="olive"] { --accent: #c9d38f; }
+.sheet[data-tone="dark"][data-accent="teal"] { --accent: #8fd0c8; }
+.sheet[data-tone="dark"][data-accent="plum"] { --accent: #d6a6cc; }
+
+/* more grounds: three light papers and three dark boards */
+.sheet[data-ground="blush"] {
+  --paper: #f7ebe6;
+  --ink: #2a1a1c;
+  --soft: #7a6266;
+  --rule: rgba(42, 26, 28, 0.18);
+  --accent: #9c3f52;
+}
+.sheet[data-ground="sage"] {
+  --paper: #e7ecdf;
+  --ink: #17261c;
+  --soft: #5a6858;
+  --rule: rgba(23, 38, 28, 0.2);
+  --accent: #3f5a2e;
+}
+.sheet[data-ground="stone"] {
+  --paper: #ecebe7;
+  --ink: #1e2220;
+  --soft: #686d69;
+  --rule: rgba(30, 34, 32, 0.18);
+  --accent: #4a524d;
+}
+.sheet[data-ground="navy"] {
+  --paper: #0f1e36;
+  --ink: #ece4d2;
+  --soft: #a7b3c6;
+  --rule: rgba(217, 185, 120, 0.3);
+  --accent: #d9b978;
+}
+.sheet[data-ground="coal"] {
+  --paper: #1b1b1a;
+  --ink: #eee6d8;
+  --soft: #aaa59b;
+  --rule: rgba(238, 230, 216, 0.22);
+  --accent: #d9b978;
+}
+.sheet[data-ground="plum"] {
+  --paper: #2a1527;
+  --ink: #f1e4e6;
+  --soft: #c4a9bd;
+  --rule: rgba(233, 190, 170, 0.28);
+  --accent: #e7b98f;
+}
 
 .sheet[data-tint="on"] .s-cat-head h2,
 .sheet[data-tint="on"] .s-price { color: var(--accent); }
@@ -474,8 +529,7 @@
   padding: 2mm 3mm 1.8mm;
   border-bottom: 0;
 }
-.sheet[data-cat-style="band"][data-accent="forest"],
-.sheet[data-cat-style="band"][data-accent="clay"] { --band: var(--accent); }
+.sheet[data-cat-style="band"]:not([data-accent="brass"]):not([data-accent="ink"]) { --band: var(--accent); }
 .sheet[data-cat-style="band"] .s-cat-head h2,
 .sheet[data-tint="on"][data-cat-style="band"] .s-cat-head h2 { color: var(--paper); }
 .sheet[data-cat-style="band"] .s-ar-title,

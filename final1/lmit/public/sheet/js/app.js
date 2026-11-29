@@ -49,6 +49,9 @@ const itemHTML = (it, index) =>
 /* The live catalog names the category "hot-drinks"; the committed copy uses "hot". */
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
+/* grounds that print light text on a dark board */
+const DARK_GROUNDS = ["dark", "navy", "coal", "plum"];
+const isDarkGround = (g) => DARK_GROUNDS.includes(g);
 const attrName = (k) => "data-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
 function attrs(ground) {
@@ -79,7 +82,7 @@ const ICON = {
 };
 
 function masthead() {
-  const dark = state.ground === "dark";
+  const dark = isDarkGround(state.ground);
   const logo = dark ? "lockup-cream" : "lockup-forest";
   return `<header class="s-top">
     <div>
@@ -153,6 +156,7 @@ function buildPages(fit = 1) {
     art.setAttribute("data-leaders", state.leaders ? "on" : "off");
     art.setAttribute("data-tint", state.tint ? "on" : "off");
     art.setAttribute("data-ncols", String(nCols));
+    art.setAttribute("data-tone", isDarkGround(state.ground) ? "dark" : "light");
     // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
     // for styles, so a style attribute is dropped once the markup is re-parsed
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));

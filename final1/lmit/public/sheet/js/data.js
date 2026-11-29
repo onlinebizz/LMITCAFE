@@ -179,6 +179,54 @@ const PRESETS = [
     look: { ground: "dark", frame: "double", head: "center", latin: "marcellus", arfont: "amiri", catStyle: "ornament", leaders: true, tint: true, rules: "none", hotMode: false }
   },
   {
+    id: "rosewater",
+    name: "Rosewater",
+    note: "Blush paper, rose titles, centred",
+    look: { ground: "blush", accent: "rose", tint: true, head: "center", latin: "marcellus", catStyle: "ornament", hotMode: false }
+  },
+  {
+    id: "garden",
+    name: "Sage Garden",
+    note: "Sage paper, olive bands, Jost",
+    look: { ground: "sage", accent: "olive", catStyle: "band", latin: "jost", tint: true, hotMode: false }
+  },
+  {
+    id: "harbour",
+    name: "Harbour",
+    note: "Navy board, brass line, leaders",
+    look: { ground: "navy", frame: "line", head: "center", leaders: true, tint: true, rules: "none", catStyle: "ornament", hotMode: false }
+  },
+  {
+    id: "espresso",
+    name: "Espresso",
+    note: "Charcoal board, clay frames",
+    look: { ground: "coal", accent: "clay", catStyle: "box", tint: true, latin: "jost", hotMode: false }
+  },
+  {
+    id: "velvet",
+    name: "Plum Velvet",
+    note: "Plum board, rose, double frame",
+    look: { ground: "plum", accent: "rose", frame: "double", head: "center", latin: "marcellus", arfont: "amiri", catStyle: "ornament", tint: true, hotMode: false }
+  },
+  {
+    id: "coast",
+    name: "Teal Coast",
+    note: "White paper, teal bands",
+    look: { ground: "white", accent: "teal", catStyle: "band", latin: "jost", rules: "none", leaders: true, hotMode: false }
+  },
+  {
+    id: "olivepress",
+    name: "Olive Press",
+    note: "Sand paper, olive, two columns",
+    look: { ground: "sand", accent: "olive", cols: "2", flow: "stack", arpos: "beside", leaders: true, tint: true, catStyle: "caps" }
+  },
+  {
+    id: "concrete",
+    name: "Concrete",
+    note: "Stone paper, ink frames, Jost",
+    look: { ground: "stone", accent: "ink", catStyle: "box", latin: "jost", price: "bare", rules: "none", hotMode: false }
+  },
+  {
     id: "ledger",
     name: "Ledger",
     note: "Two columns, one line per item",
