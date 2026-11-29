@@ -60,6 +60,15 @@
 
 .sheet[data-arfont="naskh"] { --ar-font: "Naskh", "Plex Arabic", serif; }
 .sheet[data-arfont="amiri"] { --ar-font: "Amiri", "Naskh", serif; }
+.sheet[data-latin="cormorant"] { --name-font: "Cormorant Garamond", "Bodoni Moda", serif; }
+.sheet[data-latin="playfair"] { --name-font: "Playfair Display", "Bodoni Moda", serif; }
+.sheet[data-latin="fraunces"] { --name-font: "Fraunces", "Bodoni Moda", serif; }
+.sheet[data-latin="josefin"] { --name-font: "Josefin Sans", "Jost", sans-serif; }
+.sheet[data-arfont="tajawal"] { --ar-font: "Tajawal", "Plex Arabic", sans-serif; }
+.sheet[data-arfont="messiri"] { --ar-font: "El Messiri", "Plex Arabic", sans-serif; }
+.sheet[data-arfont="markazi"] { --ar-font: "Markazi Text", "Naskh", serif; }
+.sheet[data-arfont="kufi"] { --ar-font: "Reem Kufi", "Plex Arabic", sans-serif; }
+.sheet[data-arfont="cairo"] { --ar-font: "Cairo", "Plex Arabic", sans-serif; }
 
 .sheet[data-scale="s"] { --fs: 8.5pt; }
 .sheet[data-scale="l"] { --fs: 10.1pt; }

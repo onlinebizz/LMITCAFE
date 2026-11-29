@@ -8,6 +8,20 @@
 @font-face { font-family: "Naskh"; src: url("../assets/fonts/noto-naskh-arabic.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "Marcellus"; src: url("../assets/fonts/marcellus.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Amiri"; src: url("../assets/fonts/amiri.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("../assets/fonts/cormorant.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../assets/fonts/playfair.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("../assets/fonts/fraunces.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Josefin Sans"; src: url("../assets/fonts/josefin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Tajawal"; src: url("../assets/fonts/tajawal-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Tajawal"; src: url("../assets/fonts/tajawal-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "El Messiri"; src: url("../assets/fonts/el-messiri-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "El Messiri"; src: url("../assets/fonts/el-messiri-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Markazi Text"; src: url("../assets/fonts/markazi-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Markazi Text"; src: url("../assets/fonts/markazi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Reem Kufi"; src: url("../assets/fonts/reem-kufi-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Reem Kufi"; src: url("../assets/fonts/reem-kufi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Cairo"; src: url("../assets/fonts/cairo-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Cairo"; src: url("../assets/fonts/cairo-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 
 :root {
   --forest-950: #04170f;
@@ -806,3 +820,40 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .preset__sw[data-accent="plum"] i { background: #6a3460; }
 .preset__sw[data-ground="plum"][data-accent="rose"] i { background: #eba7b4; }
 .preset__sw[data-ground="coal"][data-accent="clay"] i { background: #e3a27f; }
+
+/* font pickers: each button shows a sample set in its own face */
+.seg--font {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  border: 0;
+  gap: 6px;
+}
+.seg--font button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 6px 5px;
+  border: 1px solid var(--line-strong);
+  font-size: 10px;
+}
+.seg--font button:last-child { border-right: 1px solid var(--line-strong); }
+.seg--font button.is-active { border-color: #c9a257; }
+.fs { font-size: 17px; line-height: 1.15; letter-spacing: 0; color: var(--cream); }
+.fs[data-f="bodoni"] { font-family: "Bodoni Moda", serif; }
+.fs[data-f="marcellus"] { font-family: "Marcellus", serif; }
+.fs[data-f="jost"] { font-family: "Jost", sans-serif; }
+.fs[data-f="cormorant"] { font-family: "Cormorant Garamond", serif; font-size: 19px; }
+.fs[data-f="playfair"] { font-family: "Playfair Display", serif; }
+.fs[data-f="fraunces"] { font-family: "Fraunces", serif; }
+.fs[data-f="josefin"] { font-family: "Josefin Sans", sans-serif; }
+.fs[data-f="plex"] { font-family: "Plex Arabic", sans-serif; }
+.fs[data-f="naskh"] { font-family: "Naskh", serif; }
+.fs[data-f="amiri"] { font-family: "Amiri", serif; }
+.fs[data-f="tajawal"] { font-family: "Tajawal", sans-serif; }
+.fs[data-f="messiri"] { font-family: "El Messiri", sans-serif; }
+.fs[data-f="markazi"] { font-family: "Markazi Text", serif; font-size: 19px; }
+.fs[data-f="kufi"] { font-family: "Reem Kufi", sans-serif; }
+.fs[data-f="cairo"] { font-family: "Cairo", sans-serif; }

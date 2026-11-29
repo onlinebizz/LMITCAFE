@@ -361,6 +361,26 @@ function colours() {
   toast(`${label("ground", ground)} paper with ${label("accent", accent)}. Press again for another, Undo goes back.`);
 }
 
+/* English and Arabic faces that share a mood: contrast, weight and width */
+const FONT_PAIRS = [
+  ["bodoni", "plex", "Bodoni with Plex"], ["bodoni", "markazi", "Bodoni with Markazi"],
+  ["marcellus", "amiri", "Marcellus with Amiri"], ["marcellus", "messiri", "Marcellus with El Messiri"],
+  ["cormorant", "markazi", "Cormorant with Markazi"], ["cormorant", "amiri", "Cormorant with Amiri"],
+  ["playfair", "messiri", "Playfair with El Messiri"], ["playfair", "naskh", "Playfair with Naskh"],
+  ["fraunces", "tajawal", "Fraunces with Tajawal"], ["fraunces", "markazi", "Fraunces with Markazi"],
+  ["jost", "tajawal", "Jost with Tajawal"], ["jost", "cairo", "Jost with Cairo"],
+  ["josefin", "kufi", "Josefin with Reem Kufi"], ["josefin", "tajawal", "Josefin with Tajawal"]
+];
+
+function fonts() {
+  const now = `${state.latin}/${state.arfont}`;
+  const choices = FONT_PAIRS.filter((p) => `${p[0]}/${p[1]}` !== now);
+  const [latin, arfont, name] = choices[Math.floor(Math.random() * choices.length)];
+  Object.assign(state, { latin, arfont });
+  syncUI();
+  toast(`${name}. Press again for another pairing, Undo goes back.`);
+}
+
 function surprise() {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const base = pick(PRESETS);
@@ -372,8 +392,10 @@ function surprise() {
     })(),
     catStyle: pick(["caps", "ornament", "band", "box"]),
     head: pick(["split", "center"]),
-    latin: pick(["bodoni", "marcellus", "jost"]),
-    arfont: pick(["plex", "naskh", "amiri"]),
+    ...(() => {
+      const [latin, arfont] = pick(FONT_PAIRS);
+      return { latin, arfont };
+    })(),
     leaders: Math.random() < 0.5,
     tint: Math.random() < 0.6
   });
@@ -426,6 +448,7 @@ const QUICK = {
   },
   surprise,
   colours,
+  fonts,
   resetLook,
   up5: () => allPrices((p) => Math.round(p * 1.05), "Up 5 percent, rounded to the riyal."),
   down5: () => allPrices((p) => Math.max(0, Math.round(p * 0.95)), "Down 5 percent, rounded to the riyal."),

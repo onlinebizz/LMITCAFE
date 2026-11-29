@@ -70,12 +70,18 @@ items and clear labels.
 
 ### Ready made designs
 
-Twenty two starting designs sit at the top of the Design tab: Classic (the
+Twenty six starting designs sit at the top of the Design tab: Classic (the
 default, unchanged), Price Led, Night, Dot Leader, Window Pane, Forest Bands,
 Brass Frame, Minimal White, Easy Read, Arabic First, Kraft, Counter Board, Brass
 Night, Rosewater, Sage Garden, Harbour, Espresso, Plum Velvet, Teal Coast, Olive
-Press, Concrete and Ledger. Each one is a set of the same controls listed below, so after choosing one every setting can
+Press, Concrete, Garamond, Salon, Modern Kufi, Bistro and Ledger. Each one is a set of the same controls listed below, so after choosing one every setting can
 still be tuned. Compare shows up to three side by side.
+
+Seven English faces (Bodoni, Marcellus, Jost, Cormorant Garamond, Playfair
+Display, Fraunces, Josefin Sans) and eight Arabic faces (Plex, Naskh, Amiri,
+Tajawal, El Messiri, Markazi Text, Reem Kufi, Cairo), each button showing a
+sample in its own face. New font pair in Quick edits picks an English and
+Arabic pairing that share a mood.
 
 Ten grounds (cream, white, sand, blush, sage and stone paper; forest, navy,
 charcoal and plum boards, which switch to the cream logo) and nine accent
@@ -96,7 +102,7 @@ top bar (Ctrl+Z and Ctrl+Shift+Z outside a text field). Save file writes the
 design and content to a JSON file that Open file restores on any device. My
 designs keeps named looks, which change the design only, never names or prices.
 
-The two new faces, Marcellus and Amiri, are self hosted under
+The added faces are self hosted, subset to the characters a menu needs, under
 `public/sheet/assets/fonts/` with their SIL Open Font License files beside them.
 Nothing is fetched from a font CDN, so the page still runs under
 `style-src 'self'` and `font-src 'self'`.

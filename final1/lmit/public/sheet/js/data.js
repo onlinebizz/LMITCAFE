@@ -227,6 +227,30 @@ const PRESETS = [
     look: { ground: "stone", accent: "ink", catStyle: "box", latin: "jost", price: "bare", rules: "none", hotMode: false }
   },
   {
+    id: "garamond",
+    name: "Garamond",
+    note: "Cormorant and Markazi, quiet and bookish",
+    look: { latin: "cormorant", arfont: "markazi", head: "center", catStyle: "ornament", leaders: true, rules: "none", scale: "l" }
+  },
+  {
+    id: "salon",
+    name: "Salon",
+    note: "Playfair and El Messiri on blush",
+    look: { ground: "blush", accent: "plum", latin: "playfair", arfont: "messiri", tint: true, frame: "line", catStyle: "caps", hotMode: false }
+  },
+  {
+    id: "kufi",
+    name: "Modern Kufi",
+    note: "Josefin and Reem Kufi, geometric",
+    look: { ground: "white", accent: "teal", latin: "josefin", arfont: "kufi", catStyle: "box", price: "bare", tint: true, hotMode: false }
+  },
+  {
+    id: "bistro",
+    name: "Bistro",
+    note: "Fraunces and Tajawal on charcoal",
+    look: { ground: "coal", accent: "brass", latin: "fraunces", arfont: "tajawal", head: "center", leaders: true, rules: "none", catStyle: "ornament", tint: true, hotMode: false }
+  },
+  {
     id: "ledger",
     name: "Ledger",
     note: "Two columns, one line per item",
