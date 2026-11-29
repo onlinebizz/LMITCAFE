@@ -2,7 +2,7 @@
 
 const BREW_DEFAULTS = {
   v60: false, espresso: false, brewStyle: "list", brewIcons: true,
-  brewPlacement: "auto", brewOrder: "v60", brewSize: "regular", brewNotes: true
+  brewPlacement: "original", brewOrder: "v60", brewSize: "regular", brewNotes: true
 };
 const state = {
   ...BASE_LOOK,
@@ -237,7 +237,7 @@ function buildPages(fit = 1, reserveBrewFrom = null) {
   const nCols = columnsFor(state.paper);
   const pages = [];
   const endBrew = brewsHTML("end");
-  let lastHot;
+  const topBrew = endBrew ? brewsHTML("original") : "";
 
   const newPage = (index) => {
     const art = document.createElement("article");
@@ -257,7 +257,7 @@ function buildPages(fit = 1, reserveBrewFrom = null) {
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
     art.innerHTML =
       masthead() +
-      (index === 0 ? featureHTML() : "") +
+      (index === 0 ? featureHTML() + (state.brewPlacement === "original" ? topBrew : "") : "") +
       `<div class="s-grid">${'<div class="s-col"></div>'.repeat(nCols)}</div>` +
       (reserveBrewFrom !== null && index >= reserveBrewFrom ? endBrew : "") +
       footer();
@@ -331,10 +331,9 @@ function buildPages(fit = 1, reserveBrewFrom = null) {
         sec.querySelector(".s-items").appendChild(el);
       }
     });
-    if (isHot(cat) && sec.querySelector(".s-item")) lastHot = { page, section: sec };
   });
 
-  if (endBrew && reserveBrewFrom === null) {
+  if (endBrew && state.brewPlacement !== "original" && reserveBrewFrom === null) {
     const fits = (col, limit) => [...col.children].every((node) => {
       const box = node.getBoundingClientRect();
       const last = node.querySelector(".s-item:last-child, .s-cat-head");
@@ -342,26 +341,18 @@ function buildPages(fit = 1, reserveBrewFrom = null) {
       const bottomPad = parseFloat(getComputedStyle(node).paddingBottom) || 0;
       return Math.max(box.bottom, (items || last || node).getBoundingClientRect().bottom + bottomPad) <= limit + 0.5;
     });
-    const tryAfter = (target, markup, ok) => {
-      target.insertAdjacentHTML("afterend", markup);
-      if (ok()) return true;
-      target.nextElementSibling.remove();
+    const tryFit = (candidate, slot, markup) => {
+      const grid = candidate.art.querySelector(".s-grid");
+      grid.insertAdjacentHTML(slot, markup);
+      const limit = grid.getBoundingClientRect().bottom;
+      if (candidate.cols.every((col) => fits(col, limit))) return true;
+      (slot === "beforebegin" ? grid.previousElementSibling : grid.nextElementSibling).remove();
       return false;
     };
-    const automatic = state.brewPlacement !== "end";
-    let placed = false;
-    if (automatic && lastHot && !lastHot.section.nextElementSibling) {
-      const col = lastHot.section.parentElement;
-      placed = tryAfter(lastHot.section, brewsHTML("hot"), () => fits(col, lastHot.page.limit));
-    }
-    const grid = page.art.querySelector(".s-grid");
-    if (!placed) placed = tryAfter(grid, endBrew, () => page.cols.every((col) => fits(col, grid.getBoundingClientRect().bottom)));
-    if (!placed && automatic && nCols > 1) {
-      // Fill a real gap only after the hot-drinks and full-width positions have failed.
-      const candidates = page.cols.filter((col) => col.lastElementChild)
-        .sort((a, b) => a.lastElementChild.getBoundingClientRect().bottom - b.lastElementChild.getBoundingClientRect().bottom);
-      placed = candidates.some((col) => tryAfter(col.lastElementChild, brewsHTML("column"), () => fits(col, page.limit)));
-    }
+    // Keep the brews full width. Best fit tries the end first; using the
+    // original spot is preferable to adding a page if it already fits there.
+    const placed = tryFit(page, "afterend", endBrew) ||
+      (state.brewPlacement === "auto" && tryFit(pages[0], "beforebegin", topBrew));
     if (!placed) return buildPages(fit, page.index);
   }
 
@@ -464,9 +455,12 @@ function renderCanvas() {
   });
 
   const n = canvas.children.length;
+  const hasBrews = Boolean(canvas.querySelector(".s-brews"));
+  byId("brewPlacementQuick").hidden = !hasBrews;
   byId("stageMeta").textContent = `${PAPER_LABEL[state.paper]} · ${n} page${n > 1 ? "s" : ""}`;
   const hint = byId("printHint");
   if (hint) {
+    hint.hidden = hasBrews;
     hint.textContent =
       state.paper === "phone"
         ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
@@ -1110,6 +1104,9 @@ function wire() {
           toast("A5 lets categories follow on in the column. Category placement can switch it back.");
         }
         syncUI();
+        if (seg.id === "brewPlacementQuick") {
+          byId("canvas").querySelector(".s-brews")?.scrollIntoView({ block: "center" });
+        }
       })
     )
   );

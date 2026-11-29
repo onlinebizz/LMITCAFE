@@ -511,9 +511,10 @@
       </section>
       <section class="group brew-settings" id="brewSettings">
         <h2 class="group__title">Brew features</h2>
-        <p class="group__hint">Auto fits the brews near Hot Drinks or in available space. End of menu keeps them together above the contact details.</p>
+        <p class="group__hint">Original keeps the brews below the masthead. Best fit looks for a full-width spot without crowding the menu.</p>
         <div class="seg" data-opt="brewPlacement" role="group" aria-label="Brew placement">
-          <button type="button" data-value="auto">Auto fit</button>
+          <button type="button" data-value="original">Original</button>
+          <button type="button" data-value="auto">Best fit</button>
           <button type="button" data-value="end">End of menu</button>
         </div>
         <h3 class="subhead subhead--block">Brew design</h3>
@@ -699,6 +700,11 @@
         <button class="check-chip" id="checkChip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="checks" title="Design check: what to look at before printing">Checking</button>
       </div>
       <p class="stage__hint" id="printHint">Saving a PDF? Set margins to None. The ground prints even with background graphics off.</p>
+      <div class="stage__brews seg" id="brewPlacementQuick" data-opt="brewPlacement" role="group" aria-label="Quick brew placement" hidden>
+        <span aria-hidden="true">Brew placement</span>
+        <button type="button" data-value="original">Original</button>
+        <button type="button" data-value="auto">Best fit</button>
+      </div>
       <div class="zoom">
         <button id="zoomOut" aria-label="Zoom out">−</button>
         <span id="zoomLabel">Fit</span>

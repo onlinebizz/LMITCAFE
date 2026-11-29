@@ -172,11 +172,12 @@ page, and Opening hours adds a line under the address in the foot. Typing in
 either turns it on.
 
 In **Content → Words on the page → Brew features**, turn on V60 Pour Over,
-Espresso or both. Auto fit tries Hot Drinks first, then the end of the menu,
-then usable space in the final menu columns. End of menu keeps the brews together
-after the catalog and before the contact details. The section never sits under
-the masthead. It takes its typography and colours from the active design and
-stacks on phone paper.
+Espresso or both. Use **Original** or **Best fit** directly above the preview.
+Original, the default, restores the full-width spot just below the masthead.
+Best fit tries the end of the menu, then the original position if that avoids
+adding a page. End of menu in the settings pins the section above contact
+details. The brews stay full width, take their typography and colours from the
+active design and stack on phone paper.
 
 Choose Menu list, Fine rules, Soft panels, Tasting strip, Framed menu,
 Rule & accent or Editorial. Change the size, order, bilingual heading, titles

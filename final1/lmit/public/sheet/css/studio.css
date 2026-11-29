@@ -824,6 +824,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .brew-settings .seg + .seg { margin-top: 0.5rem; }
 .brew-settings .seg--wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stage__brews[hidden] { display: none; }
+.stage__brews.seg { align-items: stretch; flex: none; }
+.stage__brews span { align-self: center; padding-inline: 8px; color: var(--muted); font-size: 10px; }
+.stage__brews button { white-space: nowrap; min-height: 28px; }
+@media (max-width: 980px) { .stage__brews.seg { order: 3; } }
 @media screen {
   #canvas .s-brews { cursor: pointer; }
   #canvas .s-brews:hover, #canvas .s-brews:focus-visible {

@@ -788,7 +788,6 @@
 /* Optional brew features use normal page flow and the sheet's live tokens. */
 .s-brews {
   --brew-pad: 1.6mm;
-  --brew-align: flex-start;
   flex: none;
   min-inline-size: 0;
   margin-top: 4mm;
@@ -806,7 +805,7 @@
   flex-wrap: wrap;
   gap: 0.5mm 3mm;
   align-items: baseline;
-  justify-content: var(--brew-align);
+  justify-content: center;
   padding-block-end: 1.2mm;
   border-block-end: 1px solid var(--rule);
   margin: 0;
@@ -820,12 +819,9 @@
   font-size: calc(1em * var(--ar));
   letter-spacing: 0;
 }
-.s-brews[data-brew-slot="end"] { --brew-align: center; margin-top: 3mm; }
-.s-brews[data-brew-slot="end"] .s-brews-heading { justify-content: center; }
-.s-brews[data-brew-slot="end"] .s-brew { text-align: center; }
+.s-brews:is([data-brew-slot="end"], [data-brew-slot="original"]) { margin-top: 3mm; }
+.s-brews[data-brew-slot="original"] + .s-grid { margin-top: 4mm; }
 .sheet[data-tint="on"] .s-brews-heading { color: var(--accent); }
-.s-brews[data-brew-slot="hot"] .s-brews-list,
-.s-brews[data-brew-slot="column"] .s-brews-list,
 .sheet[data-paper="phone"] .s-brews-list {
   grid-auto-flow: row;
   gap: 0;
@@ -836,7 +832,7 @@
   justify-content: center;
   min-inline-size: 0;
   padding: var(--brew-pad) 1.4mm;
-  text-align: start;
+  text-align: center;
 }
 .s-brew-mark {
   flex: none;
@@ -849,7 +845,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: var(--brew-align);
+  justify-content: center;
   gap: 0.2mm 2mm;
   margin: 0;
 }
@@ -862,23 +858,7 @@
 .s-brews[data-brew-size="compact"] .s-brew-mark { width: 3.6mm; height: 3.6mm; }
 .s-brews[data-brew-size="compact"] .s-brew-note { font-size: 0.83em; }
 .s-brews[data-brew-style="list"] .s-brew { border-block-end: 1px solid var(--rule); }
-.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-}
-.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name:has(.s-brew-mark) {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name:has(.s-brew-mark) [lang] {
-  grid-column: 2;
-}
 .s-brews[data-brew-style="rule"] .s-brew { border-block-end: 1px solid var(--rule); }
-.s-brews[data-brew-style="rule"],
-.s-brews[data-brew-style="inset"],
-.s-brews[data-brew-style="strip"],
-.s-brews[data-brew-style="editorial"] { --brew-align: center; }
-.s-brews:is([data-brew-style="rule"], [data-brew-style="inset"], [data-brew-style="strip"], [data-brew-style="editorial"]) .s-brew { text-align: center; }
 .s-brews[data-brew-style="inset"] .s-brew {
   border: 1px solid var(--rule);
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
@@ -891,7 +871,6 @@
 }
 .s-brews[data-brew-style="strip"] .s-brews-heading { border: 0; }
 .s-brews[data-brew-style="strip"] .s-brew + .s-brew { border-inline-start: 1px solid var(--rule); }
-.s-brews[data-brew-style="strip"]:not([data-brew-slot="end"]) .s-brew + .s-brew,
 .sheet[data-paper="phone"] .s-brews[data-brew-style="strip"] .s-brew + .s-brew {
   border-inline-start: 0;
   border-block-start: 1px solid var(--rule);
