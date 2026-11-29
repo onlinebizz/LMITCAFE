@@ -60,34 +60,40 @@
     "Quick edits": "one click fit page bigger smaller swap ink surprise reset colours font pair round sort",
     "Ready made designs": "template preset style theme",
     "My designs": "save saved keep favourite",
-    Paper: "size a4 a5 phone print",
-    Ground: "background colour color paper board dark light",
+    "Paper size": "size a4 a5 phone print",
+    "Paper colour": "background colour color paper board dark light",
     "Accent colour": "color highlight brass rose navy teal olive plum",
     "Accent on titles and prices": "tint colour color",
     "Paper texture": "pattern linen dots grid background",
     "Faint logo behind the menu": "watermark mark logo background",
     "Hot drinks in white and grey": "card hot box",
-    "Name font": "english latin typeface type font",
+    "English font": "english latin typeface type font",
     "Arabic font": "typeface type font arabic",
-    "Type scale": "text size bigger smaller",
+    "Text size": "text size bigger smaller",
     "Arabic size": "text size bigger smaller",
     "Columns on A4": "column two three",
     "Category placement": "flow stack follow",
-    Density: "spacing space compact airy tight",
-    Masthead: "header top centre center logo banner band strip",
+    "Space between items": "spacing space compact airy tight",
+    "Masthead layout": "header top centre center logo banner band strip",
     "Logo size": "logo small large",
     "Page border": "frame border corners line double",
     Language: "english arabic both",
     "Leading language": "order first rtl arabic",
     "Second language": "beside below line",
-    "Category titles": "heading title band box ornament caps number numbered panel card",
-    "Item names": "name case capitals uppercase caps",
+    "Category title style": "heading title band box ornament caps number numbered panel card",
+    "Item name case": "name case capitals uppercase caps",
     "Price style": "price chip pill tag badge solid outline",
     "Lines between columns": "column rule divider line vertical separator",
-    Prices: "riyal sar currency price",
-    Hairlines: "rules lines divider",
+    Currency: "riyal sar currency price",
+    "Hairlines under titles": "rules lines divider",
     "Dot leaders to the price": "dots leaders lines",
     "Number the items": "numbers numbering",
+    "Space between categories": "gap spacing category section space between",
+    "Line colour": "rule hairline line colour color accent",
+    "Category title size": "heading title size bigger smaller",
+    "Item name weight": "bold heavy weight name",
+    "Price weight": "bold heavy weight price",
+    "Menu and place lines": "kicker menu place location address top header hide",
     "Foot of the page": "address location instagram tiktok social footer",
     "QR code": "qr scan link code map maps location google website logo dots caption",
     "Opening hours": "hours open close time timing",
@@ -162,12 +168,15 @@
 
   const META = {
     start: () => `Design: ${PRESETS.find((p) => p.id === state.preset)?.name || ""}`,
-    colour: () => join(seg("ground"), seg("accent"), state.texture !== "none" && seg("texture"), on(state.watermark, "Watermark")),
+    colour: () => join(seg("ground"), seg("accent"), on(state.tint, "Accent titles"), on(state.watermark, "Watermark")),
     type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`),
-    layout: () => join(seg("paper"), state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`),
+    layout: () =>
+      join(seg("paper"), state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
+    head: () => join(seg("head"), `Logo ${seg("logo").toLowerCase()}`, !state.kicker && "No menu lines"),
+    cats: () => join(seg("catStyle"), state.titleSize !== "m" && `${seg("titleSize")} titles`, state.nameCase === "caps" && "Capital names", state.nameWeight === "bold" && "Bold names", on(state.numbers, "Numbered")),
     lang: () => join(seg("lang"), state.lang === "both" && seg("lead")),
     detail: () =>
-      join(seg("catStyle"), seg("price"), state.chip !== "none" ? seg("chip") : "", on(state.leaders, "Leaders"), on(state.colRule, "Column lines"), on(state.numbers, "Numbered")),
+      join(seg("price"), state.chip !== "none" && seg("chip"), state.priceWeight === "bold" && "Bold", state.rules === "none" ? "No rules" : state.ruleTone === "accent" && "Accent lines", on(state.leaders, "Leaders"), on(state.colRule, "Column lines")),
     menu: () => {
       const items = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
       return join(`${CATEGORIES.length} categories`, `${items} items`);
@@ -231,6 +240,65 @@
       }
     });
   }
+
+  /* ---------- where to go: a Go to strip and jump links ---------- */
+
+  const jump = byId("jump");
+  const scroller = document.querySelector(".panel");
+
+  function goToFold(id) {
+    const f = document.querySelector(`.fold[data-fold="${id}"]`);
+    if (!f) return;
+    const panel = f.closest(".tabpanel");
+    if (!panel.classList.contains("is-active")) document.querySelector(`.tab[data-tab="${panel.dataset.panel}"]`).click();
+    if (finder.value) {
+      finder.value = "";
+      clearFind();
+    }
+    f.open = true;
+    saveFolds();
+    // scroll so the section heading sits just under the sticky tabs
+    const tabs = document.querySelector(".tabs");
+    const pinned = (tabs ? tabs.offsetHeight : 0) + (jump ? jump.offsetHeight : 0);
+    const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
+    scroller.scrollTo({ top, behavior: "smooth" });
+    f.classList.remove("is-flash");
+    void f.offsetWidth;
+    f.classList.add("is-flash");
+    f.querySelector(".fold__sum").focus({ preventScroll: true });
+  }
+  window.goToFold = goToFold;
+
+  function renderJump() {
+    if (!jump) return;
+    const list = panelFolds();
+    jump.innerHTML =
+      `<span class="jump__k">Go to</span>` +
+      list
+        .map((f, i) => `<button class="jump__b${f.open ? " is-open" : ""}" type="button" data-jump="${f.dataset.fold}"><b>${i + 1}</b>${esc(f.dataset.short || "")}</button>`)
+        .join("");
+  }
+  if (jump) {
+    jump.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-jump]");
+      if (b) goToFold(b.dataset.jump);
+    });
+    folds.forEach((f) => f.addEventListener("toggle", () => {
+      const b = jump.querySelector(`[data-jump="${f.dataset.fold}"]`);
+      if (b) b.classList.toggle("is-open", f.open);
+    }));
+    // the tab switch itself runs after this listener, so redraw on the next tick
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTimeout(renderJump, 0)));
+    renderJump();
+    // the strip stays pinned just under the tabs while the panel scrolls
+    const pin = () => {
+      const tabs = document.querySelector(".tabs");
+      jump.style.top = `${tabs ? tabs.offsetHeight : 0}px`;
+    };
+    pin();
+    window.addEventListener("resize", pin);
+  }
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToFold(b.dataset.goto)));
 
   syncFoldAll();
   window.afterSync();

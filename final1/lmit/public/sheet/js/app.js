@@ -42,7 +42,7 @@ const TAG_ORDER = ["", "new", "sig", "season"];
 const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
   "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture",
-  "chip", "nameCase"
+  "chip", "nameCase", "catGap", "ruleTone", "titleSize", "nameWeight", "priceWeight"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -207,6 +207,7 @@ function buildPages(fit = 1) {
     art.setAttribute("data-tone", isDarkGround(state.ground) ? "dark" : "light");
     art.setAttribute("data-watermark", state.watermark ? "on" : "off");
     art.setAttribute("data-col-rule", state.colRule ? "on" : "off");
+    art.setAttribute("data-kicker", state.kicker ? "on" : "off");
     // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
     // for styles, so a style attribute is dropped once the markup is re-parsed
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));

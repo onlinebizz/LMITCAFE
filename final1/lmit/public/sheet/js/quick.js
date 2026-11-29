@@ -159,6 +159,9 @@ function renderBar(focusField) {
   else if (quick.kind === "foot") html = qFootHTML();
   else if (quick.kind === "qr" && state.qr) html = qQrHTML();
   else return closeBar();
+  // a way from the bar to every related setting in the panel
+  const fold = { item: "cats", cat: "cats", top: "head", foot: "foot", qr: "foot" }[quick.kind];
+  html = html.replace('<button class="qbar__x"', `<button class="qbar__more" data-q="more" data-fold="${fold}" title="Open the matching section of the panel">More options</button><button class="qbar__x"`);
   bar.innerHTML = html;
   bar.hidden = false;
   placeBar();
@@ -191,6 +194,11 @@ function onBarClick(e) {
   if (!b || b.disabled) return;
   const q = b.dataset.q;
   if (q === "close") return closeBar();
+  if (q === "more") {
+    closeBar();
+    if (window.goToFold) window.goToFold(b.dataset.fold);
+    return;
+  }
   const cat = CATEGORIES[quick.ci];
   const list = cat ? cat.items : [];
   const it = list[quick.ii];

@@ -865,3 +865,28 @@
   border-inline-start: 1px solid var(--rule);
 }
 .sheet[data-paper="a5"][data-col-rule="on"] .s-col + .s-col::before { inset-inline-start: -3mm; }
+
+/* ---------- finer controls ---------- */
+
+/* space above each new category */
+.sheet[data-cat-gap="tight"] .s-cat + .s-cat,
+.sheet[data-cat-gap="tight"][data-flow="stack"] .s-col > .s-cat + .s-cat { margin-top: 4.5mm; }
+.sheet[data-cat-gap="airy"] .s-cat + .s-cat,
+.sheet[data-cat-gap="airy"][data-flow="stack"] .s-col > .s-cat + .s-cat { margin-top: 10.5mm; }
+
+/* hairlines in the accent colour */
+.sheet[data-rule-tone="accent"] { --rule: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* category title size */
+.sheet[data-title-size="s"] .s-cat-head h2 { font-size: 0.58em; }
+.sheet[data-title-size="s"] .s-ar-title { font-size: calc(0.7em * var(--ar)); }
+.sheet[data-title-size="l"] .s-cat-head h2 { font-size: 0.82em; letter-spacing: 0.16em; }
+.sheet[data-title-size="l"] .s-ar-title { font-size: calc(0.94em * var(--ar)); }
+
+/* bold names and prices */
+.sheet[data-name-weight="bold"] .s-name { font-weight: 600; }
+.sheet[data-name-weight="bold"] .s-ar { font-weight: 500; }
+.sheet[data-price-weight="bold"] .s-price { font-weight: 600; }
+
+/* the Menu and place lines beside the logo */
+.sheet[data-kicker="off"] .s-kicker { display: none; }

@@ -123,7 +123,13 @@ const BASE_LOOK = {
   watermark: false,
   chip: "none",
   nameCase: "normal",
-  colRule: false
+  colRule: false,
+  catGap: "std",
+  ruleTone: "soft",
+  titleSize: "m",
+  nameWeight: "regular",
+  priceWeight: "regular",
+  kicker: true
 };
 
 const PRESETS = [

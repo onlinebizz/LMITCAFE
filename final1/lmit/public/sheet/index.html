@@ -47,11 +47,13 @@
       <input id="findSetting" class="finder__input" type="search" autocomplete="off" spellcheck="false" placeholder="Find a setting, e.g. font, border, QR" aria-label="Find a setting">
       <button class="finder__b" id="foldAll" type="button">Open all</button>
     </div>
+    <nav class="jump" id="jump" aria-label="Go to a section"></nav>
     <p class="finder__none" id="findNone" hidden>No setting matches. Try a simpler word.</p>
 
     <div class="tabpanel is-active" data-panel="design">
-      <details class="fold" data-fold="start" open>
-        <summary class="fold__sum"><span class="fold__name">Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
+      <details class="fold" data-fold="start" data-short="Start" open>
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
+      <p class="fold__hint">One click edits, ready made designs and the looks you have kept.</p>
       <section class="group">
         <h2 class="group__title">Quick edits</h2>
         <p class="note note--tight">Click any item, title, the masthead or the foot on the sheet to edit it right there.</p>
@@ -94,10 +96,13 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="colour">
-        <summary class="fold__sum"><span class="fold__name">Paper and colour</span><span class="fold__meta" data-meta="colour"></span></summary>
+      <details class="fold" data-fold="layout" data-short="Page">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Page and spacing</span><span class="fold__meta" data-meta="layout"></span></summary>
+      <p class="fold__hint">Paper size, columns, spacing and the border around the page.</p>
+      <h3 class="fold__sub">Size and columns</h3>
       <section class="group">
-        <h2 class="group__title">Paper</h2>
+        <h2 class="group__title">Paper size</h2>
+        <p class="group__hint">A4 for the counter, A5 for a table card, Phone for sharing.</p>
         <div class="seg" data-opt="paper">
           <button data-value="a4">A4</button>
           <button data-value="a5">A5</button>
@@ -105,7 +110,70 @@
         </div>
       </section>
       <section class="group">
-        <h2 class="group__title">Ground</h2>
+        <h2 class="group__title">Columns on A4</h2>
+        <p class="group__hint">How many columns the A4 page is split into.</p>
+        <div class="seg" data-opt="cols">
+          <button data-value="3">Three</button>
+          <button data-value="2">Two</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Category placement</h2>
+        <p class="group__hint">Own column starts each category at the top of a column. Follow on packs them one after another.</p>
+        <div class="seg" data-opt="flow">
+          <button data-value="column">Own column</button>
+          <button data-value="stack">Follow on</button>
+        </div>
+      </section>
+      <h3 class="fold__sub">Spacing</h3>
+      <section class="group">
+        <h2 class="group__title">Space between items</h2>
+        <p class="group__hint">The gap between one item and the next.</p>
+        <div class="seg" data-opt="density">
+          <button data-value="airy">Airy</button>
+          <button data-value="std">Standard</button>
+          <button data-value="tight">Compact</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Space between categories</h2>
+        <p class="group__hint">The gap above each new category.</p>
+        <div class="seg" data-opt="catGap">
+          <button data-value="tight">Close</button>
+          <button data-value="std">Standard</button>
+          <button data-value="airy">Open</button>
+        </div>
+      </section>
+      <h3 class="fold__sub">Border and finish</h3>
+      <section class="group">
+        <h2 class="group__title">Page border</h2>
+        <p class="group__hint">A frame drawn around the page.</p>
+        <div class="seg" data-opt="frame">
+          <button data-value="none">None</button>
+          <button data-value="line">Line</button>
+          <button data-value="double">Double</button>
+          <button data-value="corners">Corners</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Paper texture</h2>
+        <p class="group__hint">A faint printed pattern on the paper.</p>
+        <div class="seg" data-opt="texture">
+          <button data-value="none">Plain</button>
+          <button data-value="linen">Linen</button>
+          <button data-value="dots">Dots</button>
+          <button data-value="grid">Grid</button>
+        </div>
+      </section>
+      </details>
+
+      <details class="fold" data-fold="colour" data-short="Colours">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">3</b>Colours</span><span class="fold__meta" data-meta="colour"></span></summary>
+      <p class="fold__hint">The paper colour, the accent and where the accent is used.</p>
+      <h3 class="fold__sub">Main colours</h3>
+      <section class="group">
+        <h2 class="group__title">Paper colour</h2>
+        <p class="group__hint">The colour of the whole page.</p>
         <div class="seg seg--sw" data-opt="ground">
           <button data-value="cream"><i class="sw" data-g="cream" aria-hidden="true"></i>Cream</button>
           <button data-value="white"><i class="sw" data-g="white" aria-hidden="true"></i>White</button>
@@ -121,6 +189,7 @@
       </section>
       <section class="group">
         <h2 class="group__title">Accent colour</h2>
+        <p class="group__hint">Used for highlights, borders and the QR corners.</p>
         <div class="seg seg--sw" data-opt="accent">
           <button data-value="brass"><i class="sw" data-a="brass" aria-hidden="true"></i>Brass</button>
           <button data-value="forest"><i class="sw" data-a="forest" aria-hidden="true"></i>Forest</button>
@@ -134,24 +203,16 @@
         </div>
       </section>
       <section class="group group--row">
-        <h2 class="group__title">Accent on titles and prices</h2>
+        <div class="group__txt"><h2 class="group__title">Accent on titles and prices</h2><p class="group__hint">Colours category titles and prices in the accent.</p></div>
         <label class="switch"><input type="checkbox" data-bool="tint"><span></span></label>
       </section>
-      <section class="group">
-        <h2 class="group__title">Paper texture</h2>
-        <div class="seg" data-opt="texture">
-          <button data-value="none">Plain</button>
-          <button data-value="linen">Linen</button>
-          <button data-value="dots">Dots</button>
-          <button data-value="grid">Grid</button>
-        </div>
-      </section>
+      <h3 class="fold__sub">Extras</h3>
       <section class="group group--row">
-        <h2 class="group__title">Faint logo behind the menu</h2>
+        <div class="group__txt"><h2 class="group__title">Faint logo behind the menu</h2><p class="group__hint">A very light LMIT mark in the middle of the page.</p></div>
         <label class="switch"><input type="checkbox" data-bool="watermark"><span></span></label>
       </section>
       <section class="group group--row">
-        <h2 class="group__title">Hot drinks in white and grey</h2>
+        <div class="group__txt"><h2 class="group__title">Hot drinks in white and grey</h2><p class="group__hint">Hot drinks sit on their own white card.</p></div>
         <label class="switch">
           <input type="checkbox" id="hotMode" checked>
           <span></span>
@@ -159,10 +220,13 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="type">
-        <summary class="fold__sum"><span class="fold__name">Fonts and size</span><span class="fold__meta" data-meta="type"></span></summary>
+      <details class="fold" data-fold="type" data-short="Fonts">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">4</b>Fonts and text size</span><span class="fold__meta" data-meta="type"></span></summary>
+      <p class="fold__hint">Typefaces for English and Arabic and how large they print.</p>
+      <h3 class="fold__sub">Typefaces</h3>
       <section class="group">
-        <h2 class="group__title">Name font</h2>
+        <h2 class="group__title">English font</h2>
+        <p class="group__hint">The typeface for English names and titles.</p>
         <div class="seg seg--font" data-opt="latin">
           <button data-value="bodoni"><span class="fs" data-f="bodoni" aria-hidden="true">Latte</span>Bodoni</button>
           <button data-value="marcellus"><span class="fs" data-f="marcellus" aria-hidden="true">Latte</span>Marcellus</button>
@@ -175,6 +239,7 @@
       </section>
       <section class="group">
         <h2 class="group__title">Arabic font</h2>
+        <p class="group__hint">The typeface for Arabic names and titles.</p>
         <div class="seg seg--font" data-opt="arfont">
           <button data-value="plex"><span class="fs" data-f="plex" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Plex</button>
           <button data-value="naskh"><span class="fs" data-f="naskh" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Naskh</button>
@@ -186,8 +251,10 @@
           <button data-value="cairo"><span class="fs" data-f="cairo" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Cairo</button>
         </div>
       </section>
+      <h3 class="fold__sub">Sizes</h3>
       <section class="group">
-        <h2 class="group__title">Type scale</h2>
+        <h2 class="group__title">Text size</h2>
+        <p class="group__hint">Makes all text larger or smaller together.</p>
         <div class="seg" data-opt="scale">
           <button data-value="s">Small</button>
           <button data-value="m">Standard</button>
@@ -196,6 +263,7 @@
       </section>
       <section class="group">
         <h2 class="group__title">Arabic size</h2>
+        <p class="group__hint">Arabic only, next to the English.</p>
         <div class="seg" data-opt="ar">
           <button data-value="s">Small</button>
           <button data-value="m">Larger</button>
@@ -205,32 +273,12 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="layout">
-        <summary class="fold__sum"><span class="fold__name">Layout</span><span class="fold__meta" data-meta="layout"></span></summary>
+      <details class="fold" data-fold="head" data-short="Masthead">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">5</b>Masthead</span><span class="fold__meta" data-meta="head"></span></summary>
+      <p class="fold__hint">The top of the page: logo, layout and the lines beside it.</p>
       <section class="group">
-        <h2 class="group__title">Columns on A4</h2>
-        <div class="seg" data-opt="cols">
-          <button data-value="3">Three</button>
-          <button data-value="2">Two</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Category placement</h2>
-        <div class="seg" data-opt="flow">
-          <button data-value="column">Own column</button>
-          <button data-value="stack">Follow on</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Density</h2>
-        <div class="seg" data-opt="density">
-          <button data-value="airy">Airy</button>
-          <button data-value="std">Standard</button>
-          <button data-value="tight">Compact</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Masthead</h2>
+        <h2 class="group__title">Masthead layout</h2>
+        <p class="group__hint">Logo on the left, centred, or a solid band across the top.</p>
         <div class="seg" data-opt="head">
           <button data-value="split">Logo left</button>
           <button data-value="center">Centred</button>
@@ -239,53 +287,27 @@
       </section>
       <section class="group">
         <h2 class="group__title">Logo size</h2>
+        <p class="group__hint">How big the LMIT logo prints.</p>
         <div class="seg" data-opt="logo">
           <button data-value="s">Small</button>
           <button data-value="m">Standard</button>
           <button data-value="l">Large</button>
         </div>
       </section>
-      <section class="group">
-        <h2 class="group__title">Page border</h2>
-        <div class="seg" data-opt="frame">
-          <button data-value="none">None</button>
-          <button data-value="line">Line</button>
-          <button data-value="double">Double</button>
-          <button data-value="corners">Corners</button>
-        </div>
+      <section class="group group--row">
+        <div class="group__txt"><h2 class="group__title">Menu and place lines</h2><p class="group__hint">The Menu and Al Sad, Al Namas lines beside the logo.</p></div>
+        <label class="switch"><input type="checkbox" data-bool="kicker"><span></span></label>
       </section>
+      <p class="fold__goto"><button class="goto" type="button" data-goto="words">Edit the tagline words in Content, Words on the page</button></p>
       </details>
 
-      <details class="fold" data-fold="lang">
-        <summary class="fold__sum"><span class="fold__name">Languages</span><span class="fold__meta" data-meta="lang"></span></summary>
+      <details class="fold" data-fold="cats" data-short="Titles">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">6</b>Categories and items</span><span class="fold__meta" data-meta="cats"></span></summary>
+      <p class="fold__hint">How category titles and item names look.</p>
+      <h3 class="fold__sub">Category titles</h3>
       <section class="group">
-        <h2 class="group__title">Language</h2>
-        <div class="seg" data-opt="lang">
-          <button data-value="en">English</button>
-          <button data-value="ar">عربي</button>
-          <button data-value="both">Both</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Leading language</h2>
-        <div class="seg" data-opt="lead">
-          <button data-value="en">English first</button>
-          <button data-value="ar">العربية أولا</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Second language</h2>
-        <div class="seg" data-opt="arpos">
-          <button data-value="below">On its own line</button>
-          <button data-value="beside">Beside, one line</button>
-        </div>
-      </section>
-      </details>
-
-      <details class="fold" data-fold="detail">
-        <summary class="fold__sum"><span class="fold__name">Titles, prices and lines</span><span class="fold__meta" data-meta="detail"></span></summary>
-      <section class="group">
-        <h2 class="group__title">Category titles</h2>
+        <h2 class="group__title">Category title style</h2>
+        <p class="group__hint">How each category name looks.</p>
         <div class="seg seg--rows" data-opt="catStyle">
           <button data-value="caps">Capitals</button>
           <button data-value="ornament">Ornament</button>
@@ -296,45 +318,33 @@
         </div>
       </section>
       <section class="group">
-        <h2 class="group__title">Item names</h2>
+        <h2 class="group__title">Category title size</h2>
+        <p class="group__hint">Category names smaller or larger.</p>
+        <div class="seg" data-opt="titleSize">
+          <button data-value="s">Small</button>
+          <button data-value="m">Standard</button>
+          <button data-value="l">Large</button>
+        </div>
+      </section>
+      <h3 class="fold__sub">Item names</h3>
+      <section class="group">
+        <h2 class="group__title">Item name case</h2>
+        <p class="group__hint">Names as typed, or in spaced capitals.</p>
         <div class="seg" data-opt="nameCase">
           <button data-value="normal">As written</button>
           <button data-value="caps">Capitals</button>
         </div>
       </section>
       <section class="group">
-        <h2 class="group__title">Price style</h2>
-        <div class="seg" data-opt="chip">
-          <button data-value="none">Plain</button>
-          <button data-value="pill">Outline pill</button>
-          <button data-value="solid">Solid pill</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Prices</h2>
-        <div class="seg" data-opt="price">
-          <button data-value="symbol">Riyal mark</button>
-          <button data-value="sar">SAR</button>
-          <button data-value="bare">Figure only</button>
-        </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Hairlines</h2>
-        <div class="seg" data-opt="rules">
-          <button data-value="hair">Rules on</button>
-          <button data-value="none">No rules</button>
+        <h2 class="group__title">Item name weight</h2>
+        <p class="group__hint">Regular or bold item names.</p>
+        <div class="seg" data-opt="nameWeight">
+          <button data-value="regular">Regular</button>
+          <button data-value="bold">Bold</button>
         </div>
       </section>
       <section class="group group--row">
-        <h2 class="group__title">Dot leaders to the price</h2>
-        <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
-      </section>
-      <section class="group group--row">
-        <h2 class="group__title">Lines between columns</h2>
-        <label class="switch"><input type="checkbox" data-bool="colRule"><span></span></label>
-      </section>
-      <section class="group group--row">
-        <h2 class="group__title">Number the items</h2>
+        <div class="group__txt"><h2 class="group__title">Number the items</h2><p class="group__hint">01, 02, 03 before each item.</p></div>
         <label class="switch">
           <input type="checkbox" id="numbersOn">
           <span></span>
@@ -342,12 +352,100 @@
       </section>
       </details>
 
+      <details class="fold" data-fold="detail" data-short="Prices">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">7</b>Prices and lines</span><span class="fold__meta" data-meta="detail"></span></summary>
+      <p class="fold__hint">Currency, price style and the thin lines on the page.</p>
+      <h3 class="fold__sub">Prices</h3>
+      <section class="group">
+        <h2 class="group__title">Currency</h2>
+        <p class="group__hint">The new riyal mark, the letters SAR, or the number only.</p>
+        <div class="seg" data-opt="price">
+          <button data-value="symbol">Riyal mark</button>
+          <button data-value="sar">SAR</button>
+          <button data-value="bare">Figure only</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Price style</h2>
+        <p class="group__hint">Prices plain, in an outline pill or a solid pill.</p>
+        <div class="seg" data-opt="chip">
+          <button data-value="none">Plain</button>
+          <button data-value="pill">Outline pill</button>
+          <button data-value="solid">Solid pill</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Price weight</h2>
+        <p class="group__hint">Regular or bold prices.</p>
+        <div class="seg" data-opt="priceWeight">
+          <button data-value="regular">Regular</button>
+          <button data-value="bold">Bold</button>
+        </div>
+      </section>
+      <h3 class="fold__sub">Lines</h3>
+      <section class="group">
+        <h2 class="group__title">Hairlines under titles</h2>
+        <p class="group__hint">The thin line under each category title.</p>
+        <div class="seg" data-opt="rules">
+          <button data-value="hair">Rules on</button>
+          <button data-value="none">No rules</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Line colour</h2>
+        <p class="group__hint">Hairlines in soft ink or in the accent colour.</p>
+        <div class="seg" data-opt="ruleTone">
+          <button data-value="soft">Soft ink</button>
+          <button data-value="accent">Accent</button>
+        </div>
+      </section>
+      <section class="group group--row">
+        <div class="group__txt"><h2 class="group__title">Dot leaders to the price</h2><p class="group__hint">A dotted line from each name to its price.</p></div>
+        <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
+      </section>
+      <section class="group group--row">
+        <div class="group__txt"><h2 class="group__title">Lines between columns</h2><p class="group__hint">A thin vertical line between the columns.</p></div>
+        <label class="switch"><input type="checkbox" data-bool="colRule"><span></span></label>
+      </section>
+      </details>
+
+      <details class="fold" data-fold="lang" data-short="Languages">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">8</b>Languages</span><span class="fold__meta" data-meta="lang"></span></summary>
+      <p class="fold__hint">English, Arabic or both, and which reads first.</p>
+      <section class="group">
+        <h2 class="group__title">Language</h2>
+        <p class="group__hint">English only, Arabic only, or both.</p>
+        <div class="seg" data-opt="lang">
+          <button data-value="en">English</button>
+          <button data-value="ar">عربي</button>
+          <button data-value="both">Both</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Leading language</h2>
+        <p class="group__hint">Which language reads first.</p>
+        <div class="seg" data-opt="lead">
+          <button data-value="en">English first</button>
+          <button data-value="ar">العربية أولا</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Second language</h2>
+        <p class="group__hint">Under the first, or beside it on one line.</p>
+        <div class="seg" data-opt="arpos">
+          <button data-value="below">On its own line</button>
+          <button data-value="beside">Beside, one line</button>
+        </div>
+      </section>
+      </details>
+
       <p class="note" id="emptyNote"></p>
     </div>
 
     <div class="tabpanel" data-panel="content">
-      <details class="fold" data-fold="menu" open>
-        <summary class="fold__sum"><span class="fold__name">Menu</span><span class="fold__meta" data-meta="menu"></span></summary>
+      <details class="fold" data-fold="menu" data-short="Menu" open>
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Menu</span><span class="fold__meta" data-meta="menu"></span></summary>
+      <p class="fold__hint">Categories and items, their names, prices and order.</p>
       <section class="group">
         <h2 class="group__title">Categories</h2>
         <p class="note">Rename a category in either language, hide it from the sheet without losing its items, or move it up and down the page.</p>
@@ -372,10 +470,12 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="words">
-        <summary class="fold__sum"><span class="fold__name">Words on the page</span><span class="fold__meta" data-meta="words"></span></summary>
+      <details class="fold" data-fold="words" data-short="Words">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Words on the page</span><span class="fold__meta" data-meta="words"></span></summary>
+      <p class="fold__hint">The tagline, today's pick and the note line.</p>
       <section class="group">
         <h2 class="group__title">Masthead line</h2>
+        <p class="group__hint">The short line under the logo.</p>
         <label class="field field--stack">
           <span>Tagline under the logo</span>
           <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
@@ -427,8 +527,10 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="foot">
-        <summary class="fold__sum"><span class="fold__name">Foot and contact</span><span class="fold__meta" data-meta="foot"></span></summary>
+      <details class="fold" data-fold="foot" data-short="Foot">
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">3</b>Foot and contact</span><span class="fold__meta" data-meta="foot"></span></summary>
+      <p class="fold__hint">Address, opening hours, social handles and the QR code.</p>
+      <p class="fold__goto"><button class="goto" type="button" data-goto="colour">QR colours follow Design, Colours</button></p>
       <section class="group">
         <h2 class="group__title">Foot of the page</h2>
         <p class="note">The address sits on the left and the social handles close the sheet on the right. The phone number has been taken out of the sheet.</p>

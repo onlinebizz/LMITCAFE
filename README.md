@@ -55,14 +55,28 @@ duplicating and removing items, and a shift applied to every price at once.
 
 ### How the panel is organised
 
-Settings fold into sections, each showing what it is set to without opening it.
-Design: Start here (quick edits, ready made designs, my designs), Paper and
-colour, Fonts and size, Layout, Languages, and Titles, prices and lines.
-Content: Menu (categories and items), Words on the page (tagline, today's pick
-and note), and Foot and contact (address, hours, social and QR code). Open all and Close all sit
-beside Find a setting, which searches both tabs by name or by everyday words
-such as frame, scan or spacing, and switches tab when the answer is on the
-other one. The open sections are remembered in this browser.
+Settings fold into numbered sections. Each one shows what it is set to without
+opening it, starts with a one line explanation, and groups its controls under
+small headings; every control has a plain name and a short line saying what it
+changes.
+
+Design: 1 Start here (quick edits, ready made designs, my designs), 2 Page and
+spacing, 3 Colours, 4 Fonts and text size, 5 Masthead, 6 Categories and items,
+7 Prices and lines, 8 Languages. Content: 1 Menu, 2 Words on the page, 3 Foot
+and contact.
+
+Where to go: a Go to strip under the tabs stays in view while the panel scrolls
+and jumps straight to any section. Sections that relate to each other link
+across (the Masthead section links to the tagline words in Content), and the
+click to edit bar on the sheet has More options, which opens the matching
+section. Find a setting searches both tabs by name or by everyday words such as
+frame, scan, bold or spacing, and switches tab when the answer is on the other
+one. Open all and Close all sit beside it, and open sections are remembered in
+this browser.
+
+Finer options: space between categories, hairlines in the accent colour,
+category title size, bold item names, bold prices, and the Menu and place lines
+beside the logo on or off.
 
 ### Edit on the sheet
 
