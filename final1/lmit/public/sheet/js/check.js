@@ -68,7 +68,7 @@
   const visibleItems = () => {
     const out = [];
     CATEGORIES.forEach((cat, ci) => {
-      if (cat.hidden || (state.menuFormat === "desserts" && !isDesserts(cat))) return;
+      if (cat.hidden || (usesPhotoPages() && (isDesserts(cat) ? !includesDesserts() : !includesBeverages()))) return;
       cat.items.forEach((it, ii) => {
         if (!it.off && (String(it.en || "").trim() || String(it.ar || "").trim())) out.push({ it, ci, ii, cat });
       });

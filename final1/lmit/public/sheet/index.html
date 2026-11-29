@@ -103,9 +103,10 @@
       <h3 class="fold__sub">Size and columns</h3>
       <section class="group">
         <h2 class="group__title">Menu arrangement</h2>
-        <p class="group__hint">Keep your original menu, print just the dessert photos, or print beverages and desserts on separate pages.</p>
+        <p class="group__hint">Keep your original menu, print one section on its own, or print beverages and desserts on separate pages.</p>
         <div class="seg" data-opt="menuFormat" role="group" aria-label="Menu arrangement">
           <button data-value="classic">Original</button>
+          <button data-value="beverages">Beverages only</button>
           <button data-value="desserts">Desserts only</button>
           <button data-value="duo">Beverages + desserts</button>
         </div>
@@ -119,6 +120,7 @@
             <button data-value="landscape">Horizontal</button>
           </div>
         </section>
+        <div id="dessertOptions">
         <section class="group">
           <h2 class="group__title">Dessert layout</h2>
           <p class="group__hint">Gallery gives each photo space above the names. Tasting list places photos beside the names.</p>
@@ -143,6 +145,7 @@
           </div>
           <p class="group__hint">The larger files use the same supplied photos, enlarged without AI. They are not native 4K originals.</p>
         </section>
+        </div>
       </div>
       <div id="originalPageOptions">
       <section class="group">
@@ -526,6 +529,7 @@
           <label class="field"><span>Beverage title, English</span><input id="beveragesTitleEn" type="text" maxlength="80" placeholder="Beverages"></label>
           <label class="field"><span>Beverage title, Arabic</span><input id="beveragesTitleAr" type="text" maxlength="80" placeholder="المشروبات" dir="rtl"></label>
         </div>
+        <div id="dessertWords">
         <label class="field"><span>Dessert title, English</span><input id="dessertsTitleEn" type="text" maxlength="80" placeholder="Desserts"></label>
         <label class="field"><span>Dessert title, Arabic</span><input id="dessertsTitleAr" type="text" maxlength="80" placeholder="الحلويات" dir="rtl"></label>
         <label class="field"><span>Dessert pick, English</span><input id="dessertFeatEn" type="text" maxlength="160"></label>
@@ -533,6 +537,7 @@
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show dessert pick</h3>
           <label class="switch"><input type="checkbox" data-bool="dessertFeature" aria-label="Show dessert pick"><span></span></label>
+        </div>
         </div>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show item descriptions</h3>
@@ -776,10 +781,10 @@
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=dessert-controls"></script>
+<script src="/sheet/js/app.js?v=beverages-only"></script>
 <script src="/sheet/js/quick.js?v=dessert-controls"></script>
-<script src="/sheet/js/panel.js?v=photo-pages"></script>
-<script src="/sheet/js/check.js?v=photo-pages"></script>
+<script src="/sheet/js/panel.js?v=beverages-only"></script>
+<script src="/sheet/js/check.js?v=beverages-only"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>
 </html>

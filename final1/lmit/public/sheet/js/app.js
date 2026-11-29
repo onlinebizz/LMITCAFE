@@ -71,7 +71,9 @@ const itemHTML = (it, index) =>
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
 const isDesserts = (cat) => cat.dessertSection ?? (/^desserts?$/i.test(cat.id) || /^desserts?$/i.test(cat.en));
-const usesPhotoPages = () => state.menuFormat === "duo" || state.menuFormat === "desserts";
+const includesBeverages = () => state.menuFormat === "duo" || state.menuFormat === "beverages";
+const includesDesserts = () => state.menuFormat === "duo" || state.menuFormat === "desserts";
+const usesPhotoPages = () => includesBeverages() || includesDesserts();
 const isLandscape = () => usesPhotoPages() && state.duoOrientation === "landscape";
 const isCold = (cat) => /(^|-)cold(-|$)/i.test(cat.id) || /cold drinks/i.test(cat.en);
 const PHOTO_CROPS = {
@@ -423,7 +425,7 @@ function buildDuoPages() {
     return art.querySelector(".s-duo-content");
   };
   const fits = (body) => body.getBoundingClientRect().bottom <= body.parentElement.getBoundingClientRect().bottom + 0.5;
-  if (state.menuFormat === "duo") page("beverages", true);
+  if (includesBeverages()) page("beverages", true);
   const groupWidth = isLandscape() ? 2 : 1;
   // Give hot and cold their own column groups. The horizontal sheet can use
   // two columns for each group before adding another page.
@@ -433,7 +435,7 @@ function buildDuoPages() {
     if (!content.children.length) content.innerHTML = '<div class="s-duo-column"></div>'.repeat(groupWidth * 2);
     return content;
   };
-  for (const cat of state.menuFormat === "duo" ? drinks : []) {
+  for (const cat of includesBeverages() ? drinks : []) {
     const firstCol = isCold(cat) ? groupWidth : 0;
     const lastCol = firstCol + groupWidth - 1;
     let col = firstCol;
@@ -479,8 +481,11 @@ function buildDuoPages() {
     if (overflows(card)) card.dataset.captionSpan = "all";
     if (overflows(card)) card.dataset.captionOverlong = "";
   };
-  if (!desserts.length) page("desserts").innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
-  for (const cat of desserts) {
+  if (includesBeverages() && !drinks.some((cat) => visible(cat).length)) {
+    pages[0].querySelector(".s-duo-content").innerHTML = `<p class="s-duo-desc" lang="en">No beverages to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد مشروبات لعرضها.</p>`;
+  }
+  if (includesDesserts() && !desserts.length) page("desserts").innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
+  for (const cat of includesDesserts() ? desserts : []) {
     let body = page("desserts", cat === desserts[0], cat);
     const entries = visible(cat);
     for (let i = 0; i < entries.length; i++) {
@@ -602,7 +607,7 @@ function renderCanvas() {
   const hint = byId("printHint");
   if (hint) {
     hint.textContent =
-      usesPhotoPages() ? `${state.menuFormat === "duo" ? "Beverages, then desserts" : "Desserts only"}. Save as PDF in ${effectivePaperLabel()} with margins set to None.` :
+      usesPhotoPages() ? `${state.menuFormat === "duo" ? "Beverages, then desserts" : includesBeverages() ? "Beverages only" : "Desserts only"}. Save as PDF in ${effectivePaperLabel()} with margins set to None.` :
       paper === "phone"
         ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
         : paper === "a5"
@@ -1216,7 +1221,9 @@ function syncSegments() {
   byId("duoOptions").hidden = !usesPhotoPages();
   byId("originalPageOptions").hidden = usesPhotoPages();
   byId("duoWords").hidden = !usesPhotoPages();
-  byId("beverageTitles").hidden = state.menuFormat !== "duo";
+  byId("beverageTitles").hidden = !includesBeverages();
+  byId("dessertWords").hidden = !includesDesserts();
+  byId("dessertOptions").hidden = !includesDesserts();
   byId("brewFeatures").hidden = state.menuFormat === "desserts";
   byId("hotCardControl").hidden = usesPhotoPages();
   byId("catsEditor").dataset.photoPages = String(usesPhotoPages());

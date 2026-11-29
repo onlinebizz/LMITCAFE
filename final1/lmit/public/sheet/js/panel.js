@@ -172,7 +172,7 @@
     colour: () => join(seg("ground"), seg("accent"), on(state.tint, "Accent titles"), on(state.watermark, "Watermark")),
     type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`),
     layout: () =>
-      join(usesPhotoPages() ? `A4 ${seg("duoOrientation")} · ${seg("dessertLayout")}` : seg("paper"), !usesPhotoPages() && state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
+      join(usesPhotoPages() ? join(`A4 ${seg("duoOrientation")}`, includesDesserts() && seg("dessertLayout")) : seg("paper"), !usesPhotoPages() && state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
     head: () => join(seg("head"), `Logo ${seg("logo").toLowerCase()}`, !state.kicker && "No menu lines"),
     cats: () => join(seg("catStyle"), state.titleSize !== "m" && `${seg("titleSize")} titles`, state.nameCase === "caps" && "Capital names", state.nameWeight === "bold" && "Bold names", on(state.numbers, "Numbered")),
     lang: () => join(seg("lang"), state.lang === "both" && seg("lead")),
