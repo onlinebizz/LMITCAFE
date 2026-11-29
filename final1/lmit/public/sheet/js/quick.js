@@ -17,6 +17,8 @@ function refreshContent() {
 function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
+  const photoControl = usesPhotoPages() && isDesserts(CATEGORIES[ci]) && itemPhoto(it)
+    ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "";
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields">
       <input class="qbar__in" data-qf="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
@@ -28,7 +30,12 @@ function qItemHTML(it, ci, ii) {
       <button class="qbar__b" data-q="price" data-step="1" aria-label="Price up one">+1</button>
       <button class="qbar__b" data-q="price" data-step="5" aria-label="Price up five">+5</button>
     </div>
+    ${usesPhotoPages() ? `<div class="qbar__fields">
+      <input class="qbar__in" data-qf="descEn" value="${esc(it.descEn ?? "")}" maxlength="280" placeholder="English description" aria-label="English description">
+      <input class="qbar__in qbar__in--ar" data-qf="descAr" value="${esc(it.descAr ?? "")}" maxlength="280" placeholder="الوصف" dir="rtl" aria-label="Arabic description">
+    </div>` : ""}
     <div class="qbar__row qbar__row--wrap">
+      ${photoControl}
       <button class="qbar__b${it.tag ? " is-on" : ""}" data-q="tag">★ ${esc(tag)}</button>
       <button class="qbar__b${it.variant ? " is-on" : ""}" data-q="variant" title="Shows the name in the softer colour, for an option of the item above">Option</button>
       <button class="qbar__b" data-q="up" ${ii === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
@@ -214,6 +221,9 @@ function onBarClick(e) {
     case "variant":
       it.variant = !it.variant;
       return afterQuick();
+    case "itemPhoto":
+      it.sheetPhotoHidden = !it.sheetPhotoHidden;
+      return afterQuick();
     case "up":
     case "down": {
       const j = quick.ii + (q === "up" ? -1 : 1);
@@ -315,7 +325,7 @@ function onBarInput(e) {
   const k = f.dataset.qf;
   const cat = CATEGORIES[quick.ci];
   const it = cat && cat.items[quick.ii];
-  if (k === "en" || k === "ar") it[k] = f.value;
+  if (["en", "ar", "descEn", "descAr"].includes(k)) it[k] = f.value;
   else if (k === "price") it.price = f.value.trim() === "" ? "" : Number(f.value) || 0;
   else if (k === "cen") cat.en = f.value;
   else if (k === "car") cat.ar = f.value;
@@ -343,6 +353,7 @@ function onBarInput(e) {
 const pageCount = () => (buildPages().match(/<article class="sheet"/g) || []).length;
 
 function fitOnePage() {
+  if (usesPhotoPages()) return toast("This arrangement adds pages as needed. Try Horizontal or change the spacing.");
   if (pageCount() === 1) return toast("The menu already fits one page.");
   const steps = [
     ["flow", "stack"],
@@ -552,13 +563,19 @@ const QUICK = {
 function wireQuick() {
   const canvas = byId("canvas");
   canvas.addEventListener("click", (e) => {
-    const item = e.target.closest(".s-item[data-ci]");
+    const item = e.target.closest(".s-item[data-ci], .s-duo-row[data-ci]") ||
+      e.target.closest(".s-duo-card")?.querySelector(".s-item[data-ci]");
+    const title = e.target.closest(".s-duo-title");
     const head = e.target.closest(".s-cat-head");
     const top = e.target.closest(".s-top");
     const foot = e.target.closest(".s-foot, .s-note");
     const qr = e.target.closest(".s-qr");
     if (qr) openBar("qr");
     else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
+    else if (title) {
+      closeBar();
+      if (window.goToFold) window.goToFold("words");
+    }
     else if (head) openBar("cat", +head.closest(".s-cat").dataset.ci);
     else if (top) openBar("top");
     else if (foot) openBar("foot");

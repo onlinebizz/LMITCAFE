@@ -7,10 +7,11 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css">
-<link rel="stylesheet" href="/sheet/css/sheets.css">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=photo-pages">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=photo-pages">
 <link rel="stylesheet" href="/sheet/css/print-common.css" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
+<link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
 <link rel="stylesheet" href="/sheet/css/print-a5.css" media="print not all" id="a5Rule">
 <link rel="stylesheet" href="/sheet/css/print-phone.css" media="print not all" id="phoneRule">
 </head>
@@ -102,13 +103,22 @@
       <h3 class="fold__sub">Size and columns</h3>
       <section class="group">
         <h2 class="group__title">Menu arrangement</h2>
-        <p class="group__hint">Keep your existing menu, or print hot and cold drinks together with a separate dessert photo page.</p>
+        <p class="group__hint">Keep your original menu, print just the dessert photos, or print beverages and desserts on separate pages.</p>
         <div class="seg" data-opt="menuFormat" role="group" aria-label="Menu arrangement">
           <button data-value="classic">Original</button>
+          <button data-value="desserts">Desserts only</button>
           <button data-value="duo">Beverages + desserts</button>
         </div>
       </section>
       <div id="duoOptions" hidden>
+        <section class="group">
+          <h2 class="group__title">Page orientation</h2>
+          <p class="group__hint">Choose how the A4 pages appear in the preview and in print.</p>
+          <div class="seg" data-opt="duoOrientation" role="group" aria-label="Page orientation">
+            <button data-value="portrait">Vertical</button>
+            <button data-value="landscape">Horizontal</button>
+          </div>
+        </section>
         <section class="group">
           <h2 class="group__title">Dessert layout</h2>
           <p class="group__hint">Gallery gives each photo space above the names. Tasting list places photos beside the names.</p>
@@ -123,7 +133,7 @@
             <button data-value="whole">Fit photo</button>
             <button data-value="fill">Fill frame</button>
           </div>
-          <p class="group__hint">This set prints on A4. Your original paper and column settings are kept when you switch back.</p>
+          <p class="group__hint">Both arrangements print on A4. Your Original paper and column settings are kept when you switch back.</p>
         </section>
         <section class="group">
           <h2 class="group__title">Dessert photo quality</h2>
@@ -491,7 +501,7 @@
       <section class="group">
         <h2 class="group__title">Menu items</h2>
         <p class="note" id="srcNote"></p>
-        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. ★ gives an item a New, Signature or Seasonal label; ● hides it from the sheet without deleting it. Edits are kept in this browser.</p>
+        <p class="note">Every name and price is editable. Add, remove or reorder items inside a category. ★ adds a label; ● hides the item without deleting it. In Desserts only or Beverages + desserts, click a printed item or photo to edit its description or photo visibility. Edits are kept in this browser.</p>
         <div id="itemsEditor"></div>
         <div class="price-tools">
           <label class="field field--inline">
@@ -509,6 +519,20 @@
       <details class="fold" data-fold="words" data-short="Words">
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Words on the page</span><span class="fold__meta" data-meta="words"></span></summary>
       <p class="fold__hint">The tagline, today's pick and the note line.</p>
+      <section class="group" id="duoWords" hidden>
+        <h2 class="group__title">Beverage and dessert pages</h2>
+        <p class="group__hint">Leave a title blank to use the default. Click an item in the preview to edit its description.</p>
+        <div id="beverageTitles">
+          <label class="field"><span>Beverage title, English</span><input id="beveragesTitleEn" type="text" maxlength="80" placeholder="Beverages"></label>
+          <label class="field"><span>Beverage title, Arabic</span><input id="beveragesTitleAr" type="text" maxlength="80" placeholder="المشروبات" dir="rtl"></label>
+        </div>
+        <label class="field"><span>Dessert title, English</span><input id="dessertsTitleEn" type="text" maxlength="80" placeholder="Desserts"></label>
+        <label class="field"><span>Dessert title, Arabic</span><input id="dessertsTitleAr" type="text" maxlength="80" placeholder="الحلويات" dir="rtl"></label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show item descriptions</h3>
+          <label class="switch"><input type="checkbox" data-bool="duoDescriptions" aria-label="Show item descriptions"><span></span></label>
+        </div>
+      </section>
       <section class="group">
         <h2 class="group__title">Masthead line</h2>
         <p class="group__hint">The short line under the logo.</p>
@@ -746,10 +770,10 @@
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js"></script>
-<script src="/sheet/js/quick.js"></script>
-<script src="/sheet/js/panel.js"></script>
-<script src="/sheet/js/check.js"></script>
+<script src="/sheet/js/app.js?v=photo-pages"></script>
+<script src="/sheet/js/quick.js?v=photo-pages"></script>
+<script src="/sheet/js/panel.js?v=photo-pages"></script>
+<script src="/sheet/js/check.js?v=photo-pages"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>
 </html>

@@ -692,11 +692,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 @media screen {
   #canvas .s-item[data-ci],
+  #canvas .s-duo-row[data-ci],
+  #canvas .s-duo-photo,
+  #canvas .s-duo-title,
   #canvas .s-cat-head,
   #canvas .s-top,
   #canvas .s-foot,
   #canvas .s-note { cursor: pointer; }
   #canvas .s-item[data-ci]:hover,
+  #canvas .s-duo-photo:hover,
+  #canvas .s-duo-title:hover,
   #canvas .s-cat-head:hover,
   #canvas .s-top:hover,
   #canvas .s-foot:hover,

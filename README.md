@@ -28,6 +28,14 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
 
 ## Menu sheet
 
+- Under Design → Page and spacing, choose Original, Desserts only, or
+  Beverages + desserts. The two photo arrangements support vertical and
+  horizontal A4, keeping Original's paper and column settings intact.
+  Edit names, prices and other item details as usual. Click a printed item
+  to edit its English and Arabic descriptions, or a dessert photo to open
+  its item editor and hide or restore the photo. Change the page titles and
+  description visibility in Content → Words on the page. These edits affect
+  the print draft only, not the dashboard catalog.
 - `/sheet` is the print and phone designer for the menu. It reads `/api/menu`,
   so a price changed in the dashboard shows up on the sheet, and it prints one
   A4 page (three columns) or one phone page. The two Italiano drinks are added

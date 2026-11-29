@@ -7,6 +7,9 @@
 - Switch between Gallery and Tasting list, and Fit photo and Fill frame. Confirm all dessert photos load, both cookie products share their original photo, and Tiramisu appears under its unchanged menu name.
 - Print to PDF with margins set to None. Check for two A4 pages on the supplied catalog, then reload and confirm the selected options persist. Switch back to Original and confirm its prior paper and column settings are restored.
 - For a larger catalog, check that continuation pages keep items visible rather than cutting them off.
+- Select Desserts only and confirm no drinks appear. Test Vertical and Horizontal in both arrangements, including PDF page dimensions, item counts, and photo layout.
+- In Content → Words on the page, change the bilingual page titles and toggle printed descriptions. Click an item or dessert photo to edit bilingual descriptions or hide/restore its photo. Check that drafts survive arrangement switches, reload, Undo/Redo and a saved-file round trip, without changing the live catalog.
+- At phone width, switch between Edit and Preview, tap a dessert card and check the editor and document fit the screen. Confirm Original still prints in its own paper size.
 
 ## Optional brew features on the menu sheet
 - Sign in as owner and open the sheet. With both features off, Classic still

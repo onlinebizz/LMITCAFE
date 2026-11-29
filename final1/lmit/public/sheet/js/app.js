@@ -1,7 +1,11 @@
 /* Menu Studio: state, renderers, controls. */
 
 const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
-const DUO_DEFAULTS = { menuFormat: "classic", dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview" };
+const DUO_DEFAULTS = {
+  menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true,
+  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview"
+};
+const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr"];
 const state = {
   ...BASE_LOOK,
   ...BREW_DEFAULTS,
@@ -67,6 +71,8 @@ const itemHTML = (it, index) =>
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
 const isDesserts = (cat) => /^(dessert|desserts)$/i.test(cat.id) || /^desserts?$/i.test(cat.en);
+const usesPhotoPages = () => state.menuFormat === "duo" || state.menuFormat === "desserts";
+const isLandscape = () => usesPhotoPages() && state.duoOrientation === "landscape";
 const isCold = (cat) => /(^|-)cold(-|$)/i.test(cat.id) || /cold drinks/i.test(cat.en);
 const PHOTO_CROPS = {
   bd210cc74d80a091: "fondue-cake", d5c9898e23bf39cd: "london-cake", d47ab6c0559486c5: "lmit-cake",
@@ -375,7 +381,7 @@ function buildPages(fit = 1) {
   return spill ? html.replace(/<article class="sheet"/g, '<article class="sheet" data-spill="true"') : html;
 }
 
-/* An opt-in print set. Fit in the branded A4 frame, then add continuation
+/* Opt-in print arrangements. Fit in the branded A4 frame, then add continuation
    pages if a custom catalog grows beyond it rather than clipping products. */
 function buildDuoPages() {
   const probe = byId("probe");
@@ -386,19 +392,22 @@ function buildDuoPages() {
   const visible = (cat) => cat.items.map((it, index) => ({ it, index }))
     .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()));
   const rows = (cat, entries) => entries.map(({ it, index }) => {
-    const descriptions = [["en", it.descEn], ["ar", it.descAr]].map(([lang, text]) => text
+    const descriptions = !state.duoDescriptions ? "" : [["en", it.descEn], ["ar", it.descAr]].map(([lang, text]) => text
       ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(text)}</span>` : "").join("");
-    return `<div class="s-duo-row"><div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
+    return `<div class="s-duo-row" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"><div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
   }).join("");
   const page = (kind, first = false) => {
     const art = sheetArticle("a4", 2);
     art.dataset.duo = kind;
+    art.dataset.orientation = isLandscape() ? "landscape" : "portrait";
     art.dataset.dessertLayout = state.dessertLayout;
     art.dataset.dessertFraming = state.dessertFraming;
     const label = kind === "beverages" ? ["Beverages", "المشروبات"] :
       [desserts[0]?.en || "Desserts", desserts[0]?.ar || "الحلويات"];
-    const title = `<header class="s-duo-title"><h1 lang="en">${esc(label[0])}</h1><p lang="ar" dir="rtl">${esc(label[1])}</p></header>`;
-    art.innerHTML = masthead() + (first ? featureHTML() + brewsHTML() : "") + title +
+    const en = String(BRAND[kind + "TitleEn"] ?? "").trim() || label[0];
+    const ar = String(BRAND[kind + "TitleAr"] ?? "").trim() || label[1];
+    const title = `<header class="s-duo-title"><h1 lang="en">${esc(en)}</h1><p lang="ar" dir="rtl">${esc(ar)}</p></header>`;
+    art.innerHTML = masthead() + (first ? featureHTML() + (kind === "beverages" ? brewsHTML() : "") : "") + title +
       `<div class="s-duo-body"><div class="s-duo-content"></div></div>` +
       footer();
     probe.append(art);
@@ -406,22 +415,24 @@ function buildDuoPages() {
     return art.querySelector(".s-duo-content");
   };
   const fits = (body) => body.getBoundingClientRect().bottom <= body.parentElement.getBoundingClientRect().bottom + 0.5;
-  let body = page("beverages", true);
-  const drinkColumn = (cat) => isCold(cat) ? 1 : 0;
-  // Give hot and cold their own columns on the same page even when one list
-  // needs continuation pages. Other catalog sections remain intact as well.
+  if (state.menuFormat === "duo") page("beverages", true);
+  const groupWidth = isLandscape() ? 2 : 1;
+  // Give hot and cold their own column groups. The horizontal sheet can use
+  // two columns for each group before adding another page.
   const drinkPage = (index) => {
     const existing = pages[index]?.querySelector(".s-duo-content");
     const content = existing || page("beverages");
-    if (!content.children.length) content.innerHTML = '<div class="s-duo-column"></div><div class="s-duo-column"></div>';
+    if (!content.children.length) content.innerHTML = '<div class="s-duo-column"></div>'.repeat(groupWidth * 2);
     return content;
   };
-  for (const cat of drinks) {
-    const col = drinkColumn(cat);
+  for (const cat of state.menuFormat === "duo" ? drinks : []) {
+    const firstCol = isCold(cat) ? groupWidth : 0;
+    const lastCol = firstCol + groupWidth - 1;
+    let col = firstCol;
     let index = 0;
     let content = drinkPage(index);
-    const section = () => {
-      const sec = catSection(cat, index > 0);
+    const section = (continuation = false) => {
+      const sec = catSection(cat, continuation);
       sec.removeAttribute("data-card");
       content.children[col].append(sec);
       return sec.querySelector(".s-items");
@@ -429,27 +440,36 @@ function buildDuoPages() {
     let list = section();
     for (const entry of visible(cat)) {
       list.insertAdjacentHTML("beforeend", rows(cat, [entry]));
-      if (!fits(content)) {
+      let moved = false;
+      while (!fits(content) && (!moved || list.children.length > 1 || list.parentElement.previousElementSibling || col < lastCol)) {
+        moved = true;
         const row = list.lastElementChild;
         row.remove();
         if (!list.children.length) list.parentElement.remove();
-        content = drinkPage(++index);
-        list = section();
+        if (col < lastCol) {
+          col += 1;
+        } else {
+          col = firstCol;
+          content = drinkPage(++index);
+        }
+        list = section(true);
         list.append(row);
       }
     }
   }
 
-  body = page("desserts");
+  let body = page("desserts", state.menuFormat === "desserts");
+  const visiblePhoto = (it) => it.sheetPhotoHidden ? "" : itemPhoto(it);
+  let hasDesserts = false;
   for (const cat of desserts) {
     const entries = visible(cat);
     for (let i = 0; i < entries.length; i++) {
       const first = entries[i];
-      const photo = itemPhoto(first.it);
+      const photo = visiblePhoto(first.it);
       const group = [first];
       // Both cookie products use the same original photograph. Show the image
       // once while retaining both product rows, names and prices.
-      if (photo === DUO_ASSETS + "cookies.webp" && itemPhoto(entries[i + 1]?.it || {}) === photo) group.push(entries[++i]);
+      if (photo === DUO_ASSETS + "cookies.webp" && visiblePhoto(entries[i + 1]?.it || {}) === photo) group.push(entries[++i]);
       const card = document.createElement("div");
       card.className = "s-duo-card";
       if (photo) {
@@ -459,6 +479,7 @@ function buildDuoPages() {
       }
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
+      hasDesserts = true;
       if (body.children.length > 1 && !fits(body)) {
         card.remove();
         body = page("desserts");
@@ -466,6 +487,7 @@ function buildDuoPages() {
       }
     }
   }
+  if (!hasDesserts) body.innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
   const html = pages.map((art) => art.outerHTML).join("");
   probe.replaceChildren();
   return html;
@@ -523,8 +545,9 @@ const lookOf = (id) => ({ ...BASE_LOOK, ...((PRESETS.find((p) => p.id === id) ||
 
 /* The active design renders with every tweak the owner made. Any other
    design renders with its own starting look, for comparison. */
-const effectivePaper = () => state.menuFormat === "duo" ? "a4" : state.paper;
-const buildCurrent = () => state.menuFormat === "duo" ? buildDuoPages() : buildPages();
+const effectivePaper = () => usesPhotoPages() ? "a4" : state.paper;
+const effectivePaperLabel = () => isLandscape() ? "A4 landscape" : PAPER_LABEL[effectivePaper()];
+const buildCurrent = () => usesPhotoPages() ? buildDuoPages() : buildPages();
 
 function build(preset) {
   if (preset === state.preset) return buildCurrent();
@@ -556,20 +579,21 @@ function renderCanvas() {
 
   const n = canvas.children.length;
   const paper = effectivePaper();
-  byId("stageMeta").textContent = `${PAPER_LABEL[paper]} · ${n} page${n > 1 ? "s" : ""}`;
+  byId("stageMeta").textContent = `${effectivePaperLabel()} · ${n} page${n > 1 ? "s" : ""}`;
   const hint = byId("printHint");
   if (hint) {
     hint.textContent =
-      state.menuFormat === "duo" ? "A4 set: beverages, then desserts. Save as PDF with margins set to None." :
+      usesPhotoPages() ? `${state.menuFormat === "duo" ? "Beverages, then desserts" : "Desserts only"}. Save as PDF in ${effectivePaperLabel()} with margins set to None.` :
       paper === "phone"
         ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
         : paper === "a5"
         ? "A5 prints two columns per page, sized for a table card or a folded menu."
         : "Saving a PDF? Set margins to None. The ground prints even with background graphics off.";
   }
-  [["a4Rule", "a4"], ["a5Rule", "a5"], ["phoneRule", "phone"]].forEach(([id, size]) => {
+  const printSize = isLandscape() ? "a4-wide" : paper;
+  [["a4Rule", "a4"], ["a4WideRule", "a4-wide"], ["a5Rule", "a5"], ["phoneRule", "phone"]].forEach(([id, size]) => {
     const rule = byId(id);
-    if (rule) rule.media = paper === size ? "print" : "print not all";
+    if (rule) rule.media = printSize === size ? "print" : "print not all";
   });
   applyZoom();
   saveEdits();
@@ -577,7 +601,8 @@ function renderCanvas() {
 }
 
 function sheetWidthPx() {
-  return PAPER[effectivePaper()].w * PX;
+  const paper = PAPER[effectivePaper()];
+  return (isLandscape() ? paper.h : paper.w) * PX;
 }
 
 function applyZoom() {
@@ -643,6 +668,8 @@ function restore(json) {
   });
   if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
   if (!PAPER[state.paper]) state.paper = "a4";
+  if (!usesPhotoPages()) state.menuFormat = "classic";
+  if (state.duoOrientation !== "landscape") state.duoOrientation = "portrait";
   CATEGORIES.length = 0;
   data.cats.forEach((c) =>
     CATEGORIES.push({ ...c, items: (c.items || []).map((it) => ({
@@ -651,7 +678,7 @@ function restore(json) {
     })) })
   );
   Object.assign(SOCIAL, data.social || {});
-  BREW_FIELDS.forEach((key) => (BRAND[key] = ORIGINAL_BRAND[key]));
+  [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => (BRAND[key] = ORIGINAL_BRAND[key]));
   Object.assign(BRAND, data.brand || {});
   // the first QR default pointed at the site, which has no menu page; it now opens the map
   if (!BRAND.qrUrl || BRAND.qrUrl === "https://l.lmitcafe.workers.dev/") BRAND.qrUrl = "https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA";
@@ -693,7 +720,7 @@ function loadEdits() {
 }
 
 function refreshAll() {
-  syncBrewFields();
+  syncFeatureFields();
   renderSocialFields();
   renderCatsEditor();
   renderItemsEditor();
@@ -928,7 +955,7 @@ function renderItemsEditor() {
 }
 
 function wireContent() {
-  BREW_FIELDS.forEach((key) => byId(key).addEventListener("input", (e) => {
+  [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => byId(key).addEventListener("input", (e) => {
     BRAND[key] = e.target.value;
     rerenderSheet();
   }));
@@ -1129,8 +1156,9 @@ function wireContent() {
     );
     Object.assign(SOCIAL, ORIGINAL_SOCIAL);
     Object.assign(BRAND, ORIGINAL_BRAND);
+    DUO_TITLE_FIELDS.forEach((key) => delete BRAND[key]);
     Object.assign(state, BREW_DEFAULTS);
-    syncBrewFields();
+    syncFeatureFields();
     syncSegments();
     syncBools();
     state.showPlace = true;
@@ -1151,8 +1179,10 @@ function wireContent() {
 }
 
 function syncSegments() {
-  byId("duoOptions").hidden = state.menuFormat !== "duo";
-  byId("originalPageOptions").hidden = state.menuFormat === "duo";
+  byId("duoOptions").hidden = !usesPhotoPages();
+  byId("originalPageOptions").hidden = usesPhotoPages();
+  byId("duoWords").hidden = !usesPhotoPages();
+  byId("beverageTitles").hidden = state.menuFormat !== "duo";
   document.querySelectorAll(".seg").forEach((seg) => {
     const key = seg.dataset.opt;
     seg.querySelectorAll("button").forEach((b) => {
@@ -1163,8 +1193,8 @@ function syncSegments() {
   });
 }
 
-function syncBrewFields() {
-  BREW_FIELDS.forEach((key) => (byId(key).value = BRAND[key] ?? ""));
+function syncFeatureFields() {
+  [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => (byId(key).value = BRAND[key] ?? ""));
 }
 
 function syncSocialSwitches() {
@@ -1202,6 +1232,7 @@ function wire() {
   document.querySelectorAll(".seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
+        if (seg.dataset.opt === "menuFormat" || seg.dataset.opt === "duoOrientation") state.zoom = null;
         state[seg.dataset.opt] = b.dataset.value;
         // an A5 card holds two columns; letting categories follow on keeps it to fewer pages
         if (seg.dataset.opt === "paper" && b.dataset.value === "a5" && state.flow !== "stack") {
@@ -1265,7 +1296,7 @@ function wire() {
   });
 
   byId("printBtn").addEventListener("click", () => {
-    toast(`Opening the print dialog. Choose ${PAPER_LABEL[effectivePaper()]} and margins none.`);
+    toast(`Opening the print dialog. Choose ${effectivePaperLabel()} and margins none.`);
     setTimeout(() => window.print(), 350);
   });
 
@@ -1306,7 +1337,7 @@ function openCompare() {
     })
     .join("");
 
-  grid.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = 0.34));
+  grid.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = isLandscape() ? 0.24 : 0.34));
   byId("compare").hidden = false;
 }
 
@@ -1344,7 +1375,7 @@ async function bootSheet() {
   Object.assign(ORIGINAL_BRAND, BRAND);
 
   const restored = loadEdits();
-  syncBrewFields();
+  syncFeatureFields();
   renderCatsEditor();
   wire();
   wireContent();
