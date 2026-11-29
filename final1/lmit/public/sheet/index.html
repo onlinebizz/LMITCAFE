@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=paired-styles">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=paired-styles">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=dessert-placement">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=dessert-placement">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -70,6 +70,15 @@
         <div class="quick">
           <button class="quick__b" type="button" data-quick="fit">Smart fit</button>
           <button class="quick__b" type="button" data-quick="copyStyle" id="copyStyle" hidden>Copy other section’s style</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Smart layout designs</h2>
+        <p class="group__hint">Test layouts on the section you’re editing. Keep your paper size, colors, fonts and items.</p>
+        <div class="quick">
+          <button class="quick__b" type="button" data-quick="layoutPages">Fewer pages</button>
+          <button class="quick__b" type="button" data-quick="layoutRoom">More breathing room</button>
+          <button class="quick__b" type="button" data-quick="layoutBilingual" id="layoutBilingual">Bilingual clarity</button>
         </div>
       </section>
       <section class="group" id="styleScope" hidden>
@@ -147,6 +156,15 @@
             <button data-value="gallery">Gallery</button>
             <button data-value="list">Tasting list</button>
           </div>
+        </section>
+        <section class="group" id="dessertPlacement">
+          <h2 class="group__title">Dessert product placement</h2>
+          <p class="group__hint">Smart balance lets automatic cards fill the last row. Click a dessert in the preview or open its Placement controls under Content → Menu. Adjacent cookie variants can share a card, using the wider of their two settings.</p>
+          <div class="seg" data-opt="dessertBalance" role="group" aria-label="Dessert product placement">
+            <button data-value="off">Keep grid</button>
+            <button data-value="on">Smart balance</button>
+          </div>
+          <button class="btn btn--wide" type="button" data-quick="resetDessertPlacement">Reset product positions and widths</button>
         </section>
         <section class="group">
           <h2 class="group__title">Dessert photo framing</h2>
@@ -875,8 +893,8 @@
 
 <script src="/sheet/js/data.js?v=editor-tools"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=paired-styles"></script>
-<script src="/sheet/js/quick.js?v=paired-styles"></script>
+<script src="/sheet/js/app.js?v=dessert-placement"></script>
+<script src="/sheet/js/quick.js?v=dessert-placement"></script>
 <script src="/sheet/js/panel.js?v=smart-edits"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>

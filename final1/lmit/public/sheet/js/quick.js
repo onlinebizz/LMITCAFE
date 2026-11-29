@@ -17,6 +17,7 @@ function refreshContent() {
 function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
+  const dessertFields = dessertPlacementFields(CATEGORIES[ci], ci, ii, `quick-${ci}-${ii}`);
   const photoControl = usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos) && itemPhoto(it)
     ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "";
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
@@ -34,12 +35,13 @@ function qItemHTML(it, ci, ii) {
       <input class="qbar__in" data-qf="descEn" value="${esc(it.descEn ?? "")}" maxlength="280" placeholder="English description" aria-label="English description">
       <input class="qbar__in qbar__in--ar" data-qf="descAr" value="${esc(it.descAr ?? "")}" maxlength="280" placeholder="الوصف" dir="rtl" aria-label="Arabic description">
     </div>
+    ${dessertFields}
     <div class="qbar__row qbar__row--wrap">
       ${photoControl}
       <button class="qbar__b${it.tag ? " is-on" : ""}" data-q="tag">★ ${esc(tag)}</button>
       <button class="qbar__b${it.variant ? " is-on" : ""}" data-q="variant" title="Shows the name in the softer colour, for an option of the item above">Option</button>
-      <button class="qbar__b" data-q="up" ${ii === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
-      <button class="qbar__b" data-q="down" ${ii === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+      ${dessertFields ? "" : `<button class="qbar__b" data-q="up" ${ii === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+      <button class="qbar__b" data-q="down" ${ii === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>`}
       <button class="qbar__b" data-q="dup">Duplicate</button>
       <button class="qbar__b" data-q="below">+ Below</button>
       <button class="qbar__b" data-q="hide">Hide</button>
@@ -168,7 +170,7 @@ function renderBar(focusField) {
   else if (quick.kind === "qr" && state.qr) html = qQrHTML();
   else return closeBar();
   // a way from the bar to every related setting in the panel
-  const fold = { item: "cats", cat: "cats", top: "head", foot: "foot", qr: "foot" }[quick.kind];
+  const fold = { item: "menu", cat: "menu", top: "head", foot: "foot", qr: "foot" }[quick.kind];
   html = html.replace('<button class="qbar__x"', `<button class="qbar__more" data-q="more" data-fold="${fold}" title="Open the matching section of the panel">More options</button><button class="qbar__x"`);
   bar.innerHTML = html;
   bar.hidden = false;
@@ -389,6 +391,93 @@ function fitOnePage() {
   toast("Couldn’t fit this section on one page without cutting content. Your design was not changed.");
 }
 
+function measureSmartLayout() {
+  const probe = byId("probe");
+  const html = usesPhotoPages() ? buildDuoPages(activeScope()) : buildPages();
+  probe.innerHTML = html;
+  try {
+    const sheets = [...probe.children];
+    const count = (selector) => probe.querySelectorAll(selector).length;
+    const clipped = [...probe.querySelectorAll(".s-name, .s-ar, .s-price, .s-duo-desc")].filter((el) =>
+      el.getClientRects().length && el.scrollWidth > el.clientWidth + 1).length;
+    return { pages: sheets.length, items: count(".s-item"), clipped, spill: count("[data-spill]"),
+      shrink: Math.min(100, ...sheets.map((sheet) => Number(sheet.dataset.fit || 100))) };
+  } finally {
+    probe.replaceChildren();
+  }
+}
+
+function smartLayout(goal) {
+  const kind = activeScope();
+  const initial = measureSmartLayout();
+  const layouts = kind === "desserts" ? [{ dessertBalance: "on" }, { dessertLayout: "list", dessertBalance: "on" },
+    { dessertLayout: "gallery", dessertBalance: "on" }] : [{ flow: "stack" }, { flow: "column" }];
+  const columns = state.paper === "a4" ? (kind === "classic" ? ["2", "3"].map((cols) => ({ cols })) :
+    ["auto", "2", "3", "4"].map((sectionColumns) => ({ sectionColumns }))) : [];
+  const structures = [{}, ...layouts, ...columns, ...layouts.flatMap((layout) => columns.map((col) => ({ ...layout, ...col })))];
+  const targets = {
+    fewer: [{}, { density: "tight" }, { density: "tight", catGap: "tight" }],
+    room: [{ density: "airy", catGap: "airy" }, { density: "airy" }, { density: "std", catGap: "airy" }, { density: "std" }],
+    bilingual: [{ arpos: "below", translationGap: "roomy" }, { arpos: "below", translationGap: "standard" }, { arpos: "below" }]
+  }[goal];
+  const seen = new Map();
+  const spacing = { tight: 0, std: 1, airy: 2 };
+  const roomScore = (patch) => 2 * spacing[patch.density ?? state.density] + spacing[patch.catGap ?? state.catGap];
+  const initialRoom = roomScore({});
+  const viable = (style, structure) => {
+    const edits = Object.entries({ ...structure, ...style }).filter(([key, value]) => state[key] !== value);
+    const patch = Object.fromEntries(edits);
+    if (goal === "room" && edits.length && roomScore(patch) <= initialRoom) return null;
+    const id = JSON.stringify(edits.sort(([a], [b]) => a.localeCompare(b)));
+    if (seen.has(id)) return seen.get(id);
+    const previous = Object.fromEntries(edits.map(([key]) => [key, state[key]]));
+    let result;
+    try {
+      Object.assign(state, patch);
+      result = edits.length ? measureSmartLayout() : initial;
+    } finally {
+      Object.assign(state, previous);
+    }
+    const fitsGoal = result.items === initial.items && !result.spill && result.clipped <= initial.clipped &&
+      result.shrink >= initial.shrink && (goal === "fewer" ? result.pages < initial.pages : result.pages <= initial.pages);
+    const pick = fitsGoal ? { patch, pages: result.pages, clipped: result.clipped, edits: edits.length } : null;
+    seen.set(id, pick);
+    return pick;
+  };
+  if (goal === "fewer" && initial.pages === 1 && !initial.spill) return toast("This section already fits on one page.");
+  const rank = (a, b) => a.clipped - b.clipped || a.pages - b.pages || a.edits - b.edits;
+  let winner;
+  for (const target of targets) {
+    // Preserve the existing structure when it already serves the chosen goal.
+    const direct = viable(target, {});
+    if (direct && goal !== "fewer") { winner = direct; break; }
+    const trial = structures.map((structure) => viable(target, structure)).filter(Boolean).sort(rank)[0];
+    if (trial && (!winner || rank(trial, winner) < 0)) winner = trial;
+    if (winner && (goal !== "fewer" || winner.pages === 1)) break;
+  }
+  if (!winner) return toast(goal === "fewer" ? "No layout saved a page without shrinking text. Nothing changed." :
+    "This design needs its current spacing to fit. Nothing changed.");
+  if (!winner.edits) return toast("This layout already uses those settings.");
+  saveEdits(true);
+  Object.assign(state, winner.patch);
+  syncUI();
+  saveEdits(true);
+  const label = { fewer: "Fewer pages", room: "More breathing room", bilingual: "Bilingual clarity" }[goal];
+  toast(`${label} applied to ${SCOPE_LABEL[kind]} · ${winner.pages} page${winner.pages === 1 ? "" : "s"}. Undo restores the layout.`);
+}
+
+function resetDessertPlacement() {
+  if (activeScope() !== "desserts") return;
+  const items = CATEGORIES.filter(isDesserts).flatMap((cat) => cat.items)
+    .filter((it) => Object.hasOwn(it, "dessertPosition") || Object.hasOwn(it, "dessertWidth"));
+  if (!items.length) return toast("All dessert products already use their default positions and widths.");
+  saveEdits(true);
+  items.forEach((it) => { delete it.dessertPosition; delete it.dessertWidth; });
+  refreshContent();
+  saveEdits(true);
+  toast("Dessert positions and widths reset. Undo restores your changes.");
+}
+
 function stepText(dir) {
   const scales = ["s", "m", "l"];
   const ars = ["s", "m", "l", "xl"];
@@ -584,6 +673,10 @@ function copySectionStyle() {
 
 const QUICK = {
   fit: fitOnePage,
+  layoutPages: () => smartLayout("fewer"),
+  layoutRoom: () => smartLayout("room"),
+  layoutBilingual: () => smartLayout("bilingual"),
+  resetDessertPlacement,
   auditNames: () => openDraftCheck("translation"),
   auditPrices: () => openDraftCheck("price"),
   auditDescriptions: () => openDraftCheck("description"),
@@ -653,6 +746,9 @@ function wireQuick() {
   const bar = byId("qbar");
   bar.addEventListener("click", onBarClick);
   bar.addEventListener("input", onBarInput);
+  bar.addEventListener("change", (e) => {
+    if (e.target.matches("[data-placement]")) updateDessertPlacement(e.target);
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !bar.hidden) closeBar();

@@ -178,6 +178,7 @@
 }
 .s-duo-card {
   display: grid;
+  grid-column: span var(--balance-span, 1);
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   border-top: 1px solid var(--rule);
@@ -199,8 +200,8 @@
 .s-duo-card .s-duo-desc { text-align: start; }
 .sheet[data-lead="en"] .s-duo-card :is(.s-ar, .s-duo-desc) { text-align: left; }
 .sheet[data-lead="ar"] .s-duo-card :is(.s-name, .s-duo-desc) { text-align: right; }
-.s-duo-card[data-caption-span="2"] { grid-column: span 2; }
-.s-duo-card[data-caption-span="all"] { grid-column: 1 / -1; }
+.s-duo-card:is([data-card-width="wide"], [data-caption-span="2"]) { grid-column: span min(2, var(--dessert-cols)); }
+.s-duo-card:is([data-card-width="full"], [data-caption-span="all"]) { grid-column: 1 / -1; }
 .s-duo-card[data-caption-overlong] :is(.s-name, .s-ar, .s-duo-desc) { overflow-wrap: anywhere; }
 .sheet[data-duo] .s-duo-content .s-duo-row[data-caption-roomy] .s-item {
   grid-template-columns: auto minmax(0, 1fr);
@@ -293,7 +294,7 @@
   background-image: repeating-linear-gradient(90deg, transparent 0 var(--dessert-rule),
     var(--rule) var(--dessert-rule) calc(var(--dessert-rule) + 1px), transparent calc(var(--dessert-rule) + 1px) var(--dessert-step));
 }
-.sheet[data-duo="desserts"][data-col-rule="on"] .s-duo-card[data-caption-span] { background: var(--paper); }
+.sheet[data-duo="desserts"][data-col-rule="on"] .s-duo-card:is([data-caption-span], [data-card-width], [style]) { background: var(--paper); }
 
 .sheet[data-paper="phone"] .s-grid { grid-template-columns: 1fr; gap: 0; }
 

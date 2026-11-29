@@ -3,7 +3,7 @@
 const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
 const DUO_DEFAULTS = {
   menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true, dessertFeature: false,
-  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview",
+  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview", dessertBalance: "off",
   sectionColumns: "auto", beveragePhotos: false
 };
 const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr", "dessertFeatEn", "dessertFeatAr"];
@@ -409,6 +409,59 @@ function buildDuoPages(kind) {
     ? compact.html : regular.html;
 }
 
+const onDessertPage = (it) => !it.off && Boolean(String(it.en || "").trim() || String(it.ar || "").trim());
+const dessertOrder = (cat) => cat.items.map((it, index) => ({ it, index })).sort((a, b) =>
+  (Number.isInteger(a.it.dessertPosition) ? a.it.dessertPosition : Infinity) -
+  (Number.isInteger(b.it.dessertPosition) ? b.it.dessertPosition : Infinity) || a.index - b.index);
+
+function dessertPlacementFields(cat, ci, ii, id) {
+  if (activeScope() !== "desserts" || !isDesserts(cat)) return "";
+  const entries = dessertOrder(cat).filter(({ it }) => onDessertPage(it));
+  const position = entries.findIndex(({ index }) => index === ii);
+  const it = cat.items[ii];
+  const widths = [["auto", "Automatic"], ["wide", "Two columns"], ["full", "Full row"]];
+  const field = (key, label, options, disabled = false) =>
+    `<label class="placement__field" for="${id}-${key}"><span>${label}</span><select id="${id}-${key}" data-placement="${key}" data-ci="${ci}" data-ii="${ii}"${disabled ? " disabled" : ""}>${options}</select></label>`;
+  return `<div class="placement">
+    ${field("position", "Position in category", position < 0 ? "<option>Not on menu</option>" : entries.map((_, i) =>
+      `<option value="${i}"${i === position ? " selected" : ""}>${i + 1} of ${entries.length}</option>`).join(""), position < 0 || entries.length < 2)}
+    ${field("width", "Card width", widths.map(([value, label]) =>
+      `<option value="${value}"${(it.dessertWidth || "auto") === value ? " selected" : ""}>${label}</option>`).join(""))}
+  </div>`;
+}
+
+function updateDessertPlacement(select) {
+  const cat = CATEGORIES[+select.dataset.ci];
+  const it = cat?.items[+select.dataset.ii];
+  if (activeScope() !== "desserts" || !it || !isDesserts(cat)) return;
+  const position = select.dataset.placement === "position";
+  const order = dessertOrder(cat);
+  const visible = order.filter(({ it }) => onDessertPage(it));
+  const from = visible.findIndex((entry) => entry.it === it);
+  const to = Number(select.value);
+  if (position && (from < 0 || !Number.isInteger(to) || to < 0 || to >= visible.length || from === to)) return;
+  if (!position && !["auto", "wide", "full"].includes(select.value)) return;
+  saveEdits(true);
+  if (position) {
+    const [moving] = visible.splice(from, 1);
+    visible.splice(to, 0, moving);
+    let next = 0;
+    order.forEach((entry, i) => {
+      const product = onDessertPage(entry.it) ? visible[next++].it : entry.it;
+      product.dessertPosition = i;
+    });
+  } else if (select.value === "auto") delete it.dessertWidth;
+  else it.dessertWidth = select.value;
+  const id = select.id;
+  const isQuick = id.startsWith("quick-");
+  renderItemsEditor();
+  renderCanvas();
+  if (isQuick) renderBar();
+  byId(id)?.focus({ preventScroll: true });
+  saveEdits(true);
+  toast(position ? `${it.en || it.ar} moved to position ${to + 1} in its dessert category.` : "Dessert card width updated.");
+}
+
 function paginateDuo(kind, compact = false) {
   const probe = byId("probe");
   probe.replaceChildren();
@@ -417,13 +470,13 @@ function paginateDuo(kind, compact = false) {
     Number(state.sectionColumns) || (isLandscape() ? 4 : 2);
   const visiblePhoto = (it) => it.sheetPhotoHidden ? "" : itemPhoto(it);
   const drinks = CATEGORIES.filter((cat) => !cat.hidden && !isDesserts(cat));
-  const visible = (cat) => cat.items.map((it, index) => ({ it, index }))
-    .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()));
+  const visible = (cat) => (kind === "desserts" ? dessertOrder(cat) : cat.items.map((it, index) => ({ it, index })))
+    .filter(({ it }) => onDessertPage(it));
   const desserts = CATEGORIES.filter((cat) => !cat.hidden && isDesserts(cat) && visible(cat).length);
-  const rows = (cat, entries) => entries.map(({ it, index }) => {
+  const rows = (cat, entries) => entries.map(({ it, index, displayIndex = index }) => {
     const descriptions = state.duoDescriptions ? itemDescHTML(it) : "";
     const photo = kind === "beverages" && state.beveragePhotos && visiblePhoto(it);
-    return `<div class="s-duo-row" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}">${photo ? `<img class="s-duo-drink-photo" src="${esc(photo)}" alt="">` : ""}<div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
+    return `<div class="s-duo-row" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}">${photo ? `<img class="s-duo-drink-photo" src="${esc(photo)}" alt="">` : ""}<div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, displayIndex)}</div>${descriptions}</div>`;
   }).join("");
   const page = (kind, first = false, cat = null) => {
     const art = sheetArticle(state.paper, beverageCols);
@@ -513,16 +566,32 @@ function paginateDuo(kind, compact = false) {
   // Prefer whole words. Give the caption the price column first, then let an
   // unusually long word use more than one card column before breaking it.
   const fitCaption = (card) => {
+    const cols = Number(getComputedStyle(card.parentElement).getPropertyValue("--dessert-cols"));
     delete card.dataset.captionSpan;
     delete card.dataset.captionOverlong;
     for (const row of card.querySelectorAll(".s-duo-row")) {
       delete row.dataset.captionRoomy;
       if (overflows(row)) row.dataset.captionRoomy = "";
     }
-    if (overflows(card) && getComputedStyle(card.parentElement).gridTemplateColumns.trim().split(/\s+/).length > 1) card.dataset.captionSpan = "2";
+    if (overflows(card) && cols > 1 && card.dataset.cardWidth !== "full") card.dataset.captionSpan = "2";
     if (overflows(card)) card.dataset.captionSpan = "all";
     if (overflows(card)) card.dataset.captionOverlong = "";
   };
+  // Widen only automatic cards on an incomplete final row; never reorder a
+  // category or override a manually sized card to fill an empty track.
+  function balanceFinalRow(body) {
+    if (state.dessertBalance !== "on" || !body.lastElementChild) return;
+    const cols = Number(getComputedStyle(body).getPropertyValue("--dessert-cols"));
+    const last = body.lastElementChild.getBoundingClientRect();
+    const row = [...body.children].filter((card) => Math.abs(card.getBoundingClientRect().top - last.top) < 0.5);
+    if (cols <= row.length || row.some((card) => card.dataset.cardWidth || card.dataset.captionSpan)) return;
+    const next = row.map((card, i) => {
+      const span = Math.floor(cols / row.length) + (i < cols % row.length ? 1 : 0);
+      if (span > 1) card.style.setProperty("--balance-span", span);
+      return card;
+    });
+    if (!fits(body) || row.some(overflows)) next.forEach((card) => card.style.removeProperty("--balance-span"));
+  }
   if (kind === "beverages" && !drinks.some((cat) => visible(cat).length)) {
     pages[0].querySelector(".s-duo-content").innerHTML = `<p class="s-duo-desc" lang="en">No beverages to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد مشروبات لعرضها.</p>`;
   }
@@ -531,7 +600,7 @@ function paginateDuo(kind, compact = false) {
     let body = page("desserts", cat === desserts[0], cat);
     const firstBody = body;
     const hasFeature = Boolean(body.closest(".sheet").querySelector(".s-feature"));
-    const entries = visible(cat);
+    const entries = visible(cat).map((entry, displayIndex) => ({ ...entry, displayIndex }));
     for (let i = 0; i < entries.length; i++) {
       const first = entries[i];
       const photo = visiblePhoto(first.it);
@@ -541,6 +610,8 @@ function paginateDuo(kind, compact = false) {
       if (photo === DUO_ASSETS + "cookies.webp" && visiblePhoto(entries[i + 1]?.it || {}) === photo) group.push(entries[++i]);
       const card = document.createElement("div");
       card.className = "s-duo-card";
+      if (group.some(({ it }) => it.dessertWidth === "full")) card.dataset.cardWidth = "full";
+      else if (group.some(({ it }) => it.dessertWidth === "wide")) card.dataset.cardWidth = "wide";
       if (photo) {
         const source = state.dessertQuality === "large" && photo.startsWith(DUO_ASSETS)
           ? photo.replace(/\.webp$/, "-3840px.webp") : photo;
@@ -551,11 +622,13 @@ function paginateDuo(kind, compact = false) {
       fitCaption(card);
       if (!fits(body) && (body.children.length > 1 || (body === firstBody && hasFeature))) {
         card.remove();
+        balanceFinalRow(body);
         body = page("desserts", false, cat);
         body.append(card);
         fitCaption(card);
       }
     }
+    balanceFinalRow(body);
   }
   const html = pages.map((art) => {
     if (!fits(art.querySelector(".s-duo-content"))) art.dataset.spill = "true";
@@ -1075,18 +1148,19 @@ function renderItemsEditor() {
   const wasOpen = [...box.querySelectorAll("details.ed")].map((d) => d.open);
   const isOpen = (ci) => (wasOpen.length ? Boolean(wasOpen[ci]) : ci === 0);
   const openDescription = new Set([...box.querySelectorAll(".ed__details[open]")].map((el) => el.dataset.details));
+  const openPlacement = new Set([...box.querySelectorAll(".ed__placement[open]")].map((el) => el.dataset.details));
   box.innerHTML = CATEGORIES.map(
     (c, ci) => `<details class="ed" data-ed-category="${ci}" ${inActiveSection(c) ? "" : "hidden"} ${isOpen(ci) ? "open" : ""}>
       <summary class="ed__head"><span>${esc(c.en)}</span><span class="ed__count">${c.items.length}</span></summary>
       <div class="ed__rows">
-        ${c.items
+        ${(activeScope() === "desserts" && isDesserts(c) ? dessertOrder(c) : c.items.map((it, index) => ({ it, index })))
           .map(
-            (it, ii) => `<div class="ed__row${it.off ? " is-off" : ""}" data-ed-item="${ii}">
+            ({ it, index: ii }) => `<div class="ed__row${it.off ? " is-off" : ""}" data-ed-item="${ii}">
               <input class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
               <input class="ed__in ed__in--ar" data-ci="${ci}" data-ii="${ii}" data-k="ar" value="${esc(it.ar)}" placeholder="الاسم" aria-label="Arabic name">
               <input class="ed__in ed__in--p" data-ci="${ci}" data-ii="${ii}" data-k="price" value="${it.price === "" ? "" : it.price}" inputmode="decimal" placeholder="0" aria-label="Price">
-              <button class="ed__btn" data-move="-1" data-ci="${ci}" data-ii="${ii}" aria-label="Move up">↑</button>
-              <button class="ed__btn" data-move="1" data-ci="${ci}" data-ii="${ii}" aria-label="Move down">↓</button>
+              ${activeScope() === "desserts" ? "" : `<button class="ed__btn" data-move="-1" data-ci="${ci}" data-ii="${ii}" aria-label="Move up">↑</button>
+              <button class="ed__btn" data-move="1" data-ci="${ci}" data-ii="${ii}" aria-label="Move down">↓</button>`}
               <button class="ed__btn" data-dup="1" data-ci="${ci}" data-ii="${ii}" aria-label="Duplicate">⧉</button>
               <button class="ed__btn ed__btn--tag${it.tag ? " is-on" : ""}" data-tag="1" data-ci="${ci}" data-ii="${ii}" title="${it.tag ? `Label: ${TAGS[it.tag].en}. Click for the next label` : "Add a label: New, Signature or Seasonal"}" aria-label="Item label">${it.tag ? esc(TAGS[it.tag].en.charAt(0)) : "★"}</button>
               <button class="ed__btn ed__btn--off${it.off ? " is-on" : ""}" data-off="1" data-ci="${ci}" data-ii="${ii}" title="${it.off ? "Hidden from the sheet. Click to show" : "Hide from the sheet, keep in the list"}" aria-pressed="${it.off ? "true" : "false"}" aria-label="Hide item">${it.off ? "○" : "●"}</button>
@@ -1096,6 +1170,10 @@ function renderItemsEditor() {
                 <label class="field"><span>English description</span><textarea class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="descEn" maxlength="280" rows="2">${esc(it.descEn ?? "")}</textarea></label>
                 <label class="field"><span>Arabic description</span><textarea class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="descAr" maxlength="280" rows="2" lang="ar" dir="rtl">${esc(it.descAr ?? "")}</textarea></label>
               </details>
+              ${activeScope() === "desserts" && isDesserts(c) ? `<details class="ed__details ed__placement" data-details="${ci}/${ii}" ${openPlacement.has(`${ci}/${ii}`) ? "open" : ""}>
+                <summary>Placement</summary>
+                ${dessertPlacementFields(c, ci, ii, `sidebar-${ci}-${ii}`)}
+              </details>` : ""}
             </div>`
           )
           .join("")}
@@ -1163,7 +1241,17 @@ function wireContent() {
   byId("itemSearch").addEventListener("input", filterItemEditor);
   byId("itemVisibility").addEventListener("change", filterItemEditor);
   byId("itemsEditor").addEventListener("change", (e) => {
-    if (e.target.matches(".ed__in")) filterItemEditor();
+    if (e.target.matches(".ed__in")) {
+      const { ci, k } = e.target.dataset;
+      if (activeScope() === "desserts" && (k === "en" || k === "ar")) {
+        byId("itemsEditor").querySelectorAll(`[data-ed-category="${ci}"] .ed__placement`).forEach((panel) => {
+          const ii = +panel.closest("[data-ed-item]").dataset.edItem;
+          panel.querySelector(".placement").outerHTML = dessertPlacementFields(CATEGORIES[+ci], +ci, ii, `sidebar-${ci}-${ii}`);
+        });
+      }
+      filterItemEditor();
+    }
+    else if (e.target.matches("[data-placement]")) updateDessertPlacement(e.target);
   });
   [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => byId(key).addEventListener("input", (e) => {
     BRAND[key] = e.target.value;
@@ -1414,6 +1502,7 @@ function syncSegments() {
   const scope = activeScope();
   byId("sectionEditor").hidden = state.menuFormat !== "duo";
   byId("styleScope").hidden = state.menuFormat !== "duo";
+  byId("layoutBilingual").hidden = state.lang !== "both";
   const copyStyle = byId("copyStyle");
   copyStyle.hidden = state.menuFormat !== "duo";
   copyStyle.textContent = `Copy style from ${scope === "desserts" ? "Beverages" : "Desserts"}`;
@@ -1494,6 +1583,8 @@ function wire() {
           return switchEditor(b.dataset.value, target);
         }
         if (seg.dataset.opt === "editTarget") return switchEditor("duo", b.dataset.value);
+        const immediate = seg.dataset.opt === "dessertBalance";
+        if (immediate) saveEdits(true);
         if (seg.dataset.opt === "duoOrientation" || seg.dataset.opt === "paper") state.zoom = null;
         state[seg.dataset.opt] = b.dataset.value;
         // an A5 card holds two columns; letting categories follow on keeps it to fewer pages
@@ -1502,6 +1593,7 @@ function wire() {
           toast("A5 lets categories follow on in the column. Category placement can switch it back.");
         }
         syncUI();
+        if (immediate) saveEdits(true);
       })
     )
   );

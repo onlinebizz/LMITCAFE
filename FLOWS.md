@@ -4,6 +4,9 @@
 
 - In Both, use Surprise me and a ready-made design. Verify both sections get the style without changing titles, items, paper sizes, or orientations. Undo once, then switch Preset and surprise scope to Editing section and verify the other section is not changed.
 - Preview dessert designs in portrait and landscape, Gallery and Tasting list, with long bilingual text. Confirm the layout gives captions room before breaking words and continues to a new page rather than clipping cards.
+- In Desserts and Both, click a dessert in the preview. Move it to position 1 and set Full row. Confirm the same controls appear under Placement in Content → Menu, and the draft retains order and width across layouts, Undo/Redo and reload without changing beverages or Original. Reset product positions and widths and check one Undo restores them.
+- In Dessert product placement, toggle Smart balance on a grid with a partial last row. Confirm cards fill that row without changing the product order or overriding manual widths. Check Gallery and Tasting list on desktop and the narrow Phone page.
+- Under Smart layout designs, try Fewer pages, More breathing room, and Bilingual clarity. Verify that page size, content and other sections are unchanged, that translations stack when Bilingual clarity is applied, and that one Undo restores a successful recommendation.
 
 - On desktop and at 375px, open Design or Content and use the setting shortcuts to jump to a section. Search from either tab, then clear search and confirm the full list returns.
 - In Beverages + desserts, scroll to a lower control and use the pinned section selector to change the active section. Verify the controls and preview reflect that section without jumping back to the top.
