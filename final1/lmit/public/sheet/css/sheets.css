@@ -27,6 +27,11 @@
   isolation: isolate;
 }
 
+/* type eased down when one item would otherwise spill onto a second page */
+.sheet[data-fit="97"] { --fit: 0.97; }
+.sheet[data-fit="94"] { --fit: 0.94; }
+.sheet[data-fit="90"] { --fit: 0.9; }
+
 .sheet[data-ground="white"] {
   --paper: #ffffff;
   --ink: #151917;

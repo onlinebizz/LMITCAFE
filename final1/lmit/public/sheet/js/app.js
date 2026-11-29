@@ -37,6 +37,8 @@ const priceHTML = (v) => {
 };
 const itemHTML = (it, index) =>
   `<span class="s-num">${String(index + 1).padStart(2, "0")}</span><span class="s-name">${esc(it.en)}</span><span class="s-ar">${esc(it.ar)}</span>${priceHTML(it.price)}`;
+/* The live catalog names the category "hot-drinks"; the committed copy uses "hot". */
+const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : 3);
 
 function attrs(ground) {
@@ -106,7 +108,7 @@ function footer() {
 }
 
 function catSection(cat, continuation) {
-  const card = cat.id === "hot" && state.hotMode ? ` data-card="true"` : "";
+  const card = isHot(cat) && state.hotMode ? ` data-card="true"` : "";
   const cont = continuation ? `<span class="s-cont">continued</span>` : "";
   const sec = document.createElement("section");
   sec.className = "s-cat";
@@ -142,7 +144,9 @@ function buildPages(fit = 1) {
     art.setAttribute("data-rules", state.rules);
     art.setAttribute("data-numbers", state.numbers ? "on" : "off");
     art.setAttribute("data-hot", state.hotMode ? "on" : "off");
-    if (fit !== 1) art.style.setProperty("--fit", String(fit));
+    // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
+    // for styles, so a style attribute is dropped once the markup is re-parsed
+    if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
     art.innerHTML =
       masthead() +
       `<div class="s-grid">${'<div class="s-col"></div>'.repeat(nCols)}</div>` +
