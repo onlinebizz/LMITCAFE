@@ -172,7 +172,20 @@
 }
 .sheet[data-dessert-framing="fill"] .s-duo-photo { object-fit: cover; }
 .s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; container: dessert-label / inline-size; }
-.s-duo-card .s-item { column-gap: 1.4mm; padding-block: 0.8mm; overflow-wrap: anywhere; }
+.s-duo-card .s-item { column-gap: 1.4mm; row-gap: 0.25mm; padding-block: 0.8mm; }
+.s-duo-card .s-item :is(.s-name, .s-ar),
+.s-duo-card .s-duo-desc { min-width: 0; word-break: normal; hyphens: none; overflow-wrap: normal; }
+.s-duo-card .s-duo-desc { text-align: start; }
+.sheet[data-lead="en"] .s-duo-card :is(.s-ar, .s-duo-desc) { text-align: left; }
+.sheet[data-lead="ar"] .s-duo-card :is(.s-name, .s-duo-desc) { text-align: right; }
+.s-duo-card[data-caption-span="2"] { grid-column: span 2; }
+.s-duo-card[data-caption-span="all"] { grid-column: 1 / -1; }
+.s-duo-card[data-caption-overlong] :is(.s-name, .s-ar, .s-duo-desc) { overflow-wrap: anywhere; }
+.sheet[data-duo="desserts"] .s-duo-card .s-duo-row[data-caption-roomy] .s-item {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "num name" ". ar" "lead price";
+}
+.sheet[data-duo="desserts"] .s-duo-row[data-caption-roomy] .s-price { justify-self: end; }
 .s-duo-card .s-duo-row + .s-duo-row { border-top: 1px solid var(--rule); }
 [data-dessert-layout="list"] .s-duo-card {
   grid-template-columns: minmax(0, 32mm) minmax(0, 1fr);
@@ -706,19 +719,19 @@
 /* Narrow photo captions have less room than a menu column. Keep the leading
    language and price together, and put the translation on its own full line. */
 @container dessert-label (width < 60mm) {
-  .sheet[data-lang="both"][data-arpos="beside"] .s-duo-label .s-item {
+  .sheet[data-lang="both"][data-arpos="beside"] .s-duo-row:not([data-caption-roomy]) .s-item {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "name price" "ar ar";
   }
-  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"] .s-duo-label .s-item {
+  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"] .s-duo-row:not([data-caption-roomy]) .s-item {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "num name price" ". ar ar";
   }
-  .sheet[data-lang="both"][data-arpos="beside"][data-leaders="on"] .s-duo-label .s-item {
+  .sheet[data-lang="both"][data-arpos="beside"][data-leaders="on"] .s-duo-row:not([data-caption-roomy]) .s-item {
     grid-template-columns: minmax(0, max-content) minmax(2mm, 1fr) auto;
     grid-template-areas: "name lead price" "ar ar ar";
   }
-  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"][data-leaders="on"] .s-duo-label .s-item {
+  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"][data-leaders="on"] .s-duo-row:not([data-caption-roomy]) .s-item {
     grid-template-columns: auto minmax(0, max-content) minmax(2mm, 1fr) auto;
     grid-template-areas: "num name lead price" ". ar ar ar";
   }

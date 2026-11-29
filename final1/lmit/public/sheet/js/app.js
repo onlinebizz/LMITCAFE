@@ -460,6 +460,18 @@ function buildDuoPages() {
 
   let body = page("desserts", state.menuFormat === "desserts");
   const visiblePhoto = (it) => it.sheetPhotoHidden ? "" : itemPhoto(it);
+  // Prefer whole words. Give the caption the price column first, then let an
+  // unusually long word use more than one card column before breaking it.
+  const fitCaption = (card) => {
+    const overflows = (root) => [...root.querySelectorAll(".s-name, .s-ar, .s-duo-desc")]
+      .some((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1);
+    for (const row of card.querySelectorAll(".s-duo-row")) {
+      if (overflows(row)) row.dataset.captionRoomy = "";
+    }
+    if (overflows(card)) card.dataset.captionSpan = "2";
+    if (overflows(card)) card.dataset.captionSpan = "all";
+    if (overflows(card)) card.dataset.captionOverlong = "";
+  };
   let hasDesserts = false;
   for (const cat of desserts) {
     const entries = visible(cat);
@@ -479,6 +491,7 @@ function buildDuoPages() {
       }
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
+      fitCaption(card);
       hasDesserts = true;
       if (body.children.length > 1 && !fits(body)) {
         card.remove();
