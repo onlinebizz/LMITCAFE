@@ -852,6 +852,11 @@ function wire() {
     seg.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {
         state[seg.dataset.opt] = b.dataset.value;
+        // an A5 card holds two columns; letting categories follow on keeps it to fewer pages
+        if (seg.dataset.opt === "paper" && b.dataset.value === "a5" && state.flow !== "stack") {
+          state.flow = "stack";
+          toast("A5 lets categories follow on in the column. Category placement can switch it back.");
+        }
         syncUI();
       })
     )

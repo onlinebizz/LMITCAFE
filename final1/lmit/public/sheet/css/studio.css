@@ -602,3 +602,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ed__btn--off.is-on { color: var(--brass); border-color: var(--brass); }
 .ed__row.is-off .ed__in { opacity: 0.45; text-decoration: line-through; }
 #livePrices { margin-bottom: 8px; }
+
+/* each item takes two lines: both names at full width, then price and actions */
+.ed__row {
+  grid-template-columns: 52px repeat(6, 22px) minmax(0, 1fr);
+  row-gap: 4px;
+  padding: 6px 0 7px;
+  border-bottom: 1px solid var(--line);
+}
+.ed__row > [data-k="en"] { grid-column: 1 / 5; grid-row: 1; }
+.ed__row > [data-k="ar"] { grid-column: 5 / -1; grid-row: 1; }
+.ed__row > [data-k="price"] { grid-column: 1; grid-row: 2; }
+.ed__row .ed__btn { height: 22px; }
