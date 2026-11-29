@@ -101,6 +101,41 @@
       <p class="fold__hint">Paper size, columns, spacing and the border around the page.</p>
       <h3 class="fold__sub">Size and columns</h3>
       <section class="group">
+        <h2 class="group__title">Menu arrangement</h2>
+        <p class="group__hint">Keep your existing menu, or print hot and cold drinks together with a separate dessert photo page.</p>
+        <div class="seg" data-opt="menuFormat" role="group" aria-label="Menu arrangement">
+          <button data-value="classic">Original</button>
+          <button data-value="duo">Beverages + desserts</button>
+        </div>
+      </section>
+      <div id="duoOptions" hidden>
+        <section class="group">
+          <h2 class="group__title">Dessert layout</h2>
+          <p class="group__hint">Gallery gives each photo space above the names. Tasting list places photos beside the names.</p>
+          <div class="seg" data-opt="dessertLayout" role="group" aria-label="Dessert layout">
+            <button data-value="gallery">Gallery</button>
+            <button data-value="list">Tasting list</button>
+          </div>
+        </section>
+        <section class="group">
+          <h2 class="group__title">Dessert photo framing</h2>
+          <div class="seg" data-opt="dessertFraming" role="group" aria-label="Dessert photo framing">
+            <button data-value="whole">Fit photo</button>
+            <button data-value="fill">Fill frame</button>
+          </div>
+          <p class="group__hint">This set prints on A4. Your original paper and column settings are kept when you switch back.</p>
+        </section>
+        <section class="group">
+          <h2 class="group__title">Dessert photo quality</h2>
+          <div class="seg" data-opt="dessertQuality" role="group" aria-label="Dessert photo quality">
+            <button data-value="preview">Quick preview</button>
+            <button data-value="large">3840 px photos</button>
+          </div>
+          <p class="group__hint">The larger files use the same supplied photos, enlarged without AI. They are not native 4K originals.</p>
+        </section>
+      </div>
+      <div id="originalPageOptions">
+      <section class="group">
         <h2 class="group__title">Paper size</h2>
         <p class="group__hint">A4 for the counter, A5 for a table card, Phone for sharing.</p>
         <div class="seg" data-opt="paper">
@@ -125,6 +160,7 @@
           <button data-value="stack">Follow on</button>
         </div>
       </section>
+      </div>
       <h3 class="fold__sub">Spacing</h3>
       <section class="group">
         <h2 class="group__title">Space between items</h2>

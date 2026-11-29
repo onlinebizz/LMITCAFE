@@ -1,5 +1,13 @@
 # LMIT migration checks
 
+## Optional beverages and desserts set
+
+- Open `/sheet` with a fresh draft. Confirm the original arrangement remains selected.
+- In Design → Page and spacing → Menu arrangement, select Beverages + desserts. Confirm hot and cold drinks share the first A4 page and desserts fill the second. Check product names, descriptions and prices against the original catalog.
+- Switch between Gallery and Tasting list, and Fit photo and Fill frame. Confirm all dessert photos load, both cookie products share their original photo, and Tiramisu appears under its unchanged menu name.
+- Print to PDF with margins set to None. Check for two A4 pages on the supplied catalog, then reload and confirm the selected options persist. Switch back to Original and confirm its prior paper and column settings are restored.
+- For a larger catalog, check that continuation pages keep items visible rather than cutting them off.
+
 ## Optional brew features on the menu sheet
 - Sign in as owner and open the sheet. With both features off, Classic still
   shows the same 43 items on one A4 page with no feature.

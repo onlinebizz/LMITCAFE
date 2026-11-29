@@ -1,4 +1,4 @@
-/* The menu sheets. One skeleton, three treatments, no photographs. */
+/* Menu sheets share the same brand tokens and print frame. */
 
 .sheet {
   --paper: #faf5ea;
@@ -132,6 +132,61 @@
   gap: 7mm;
   margin-top: 8mm;
 }
+
+/* Optional A4 set: two beverage columns, then a dedicated photo page. */
+.s-duo-title {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+  margin-block: 7mm 5mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 1px solid var(--rule);
+}
+.s-duo-title h1 { font: 500 2.6em/1.05 var(--name-font); margin: 0; }
+.s-duo-title p { font: 500 calc(1.3em * var(--ar))/1.2 var(--ar-font); color: var(--accent); margin: 0; }
+.s-duo-body { flex: 1; min-height: 0; margin-bottom: 3mm; }
+.s-duo-content { display: grid; align-items: start; align-content: start; min-width: 0; }
+[data-duo="beverages"] .s-duo-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8mm; }
+[data-duo="beverages"] .s-cat-head h2 { font-size: 0.91em; letter-spacing: 0.13em; }
+[data-duo="beverages"] .s-item { padding-block: calc(var(--gap) * .30 + .15mm); }
+[data-duo="desserts"] .s-duo-content { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--gap) + 1mm); }
+[data-duo="desserts"][data-dessert-layout="list"] .s-duo-content { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3mm 8mm; }
+.s-duo-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  border-top: 1px solid var(--rule);
+  min-width: 0;
+  min-height: 53mm;
+}
+.s-duo-photo {
+  display: block;
+  width: 100%;
+  height: 38mm;
+  object-fit: contain;
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.sheet[data-dessert-framing="fill"] .s-duo-photo { object-fit: cover; }
+.s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; }
+.s-duo-card .s-item { column-gap: 1.4mm; padding-block: 0.8mm; overflow-wrap: anywhere; }
+.s-duo-card .s-duo-row + .s-duo-row { border-top: 1px solid var(--rule); }
+[data-dessert-layout="list"] .s-duo-card {
+  grid-template-columns: minmax(0, 32mm) minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  min-height: 31mm;
+  gap: 3mm;
+}
+[data-dessert-layout="list"] .s-duo-card:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+[data-dessert-layout="list"] .s-duo-photo { height: 26mm; }
+.s-duo-desc { display: block; color: var(--soft); font-size: .76em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.s-duo-desc[lang="ar"] { font-family: var(--ar-font); font-size: calc(.7em * var(--ar)); }
+.sheet[data-lang="en"] :is(.s-duo-title, .s-duo-row) [lang="ar"],
+.sheet[data-lang="ar"] :is(.s-duo-title, .s-duo-row) [lang="en"] { display: none; }
+.sheet[data-lang="ar"] .s-duo-title { justify-content: flex-end; }
+.sheet[data-duo] .s-note { margin-top: 0; }
 
 .sheet[data-paper="phone"] .s-grid { grid-template-columns: 1fr; gap: 0; }
 
