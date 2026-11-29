@@ -13,6 +13,8 @@ const state = {
   socialIG: true,
   socialTT: true,
   qr: false,
+  showHours: false,
+  feature: false,
   approved: false,
   zoom: null,
   compare: ["classic", "price", "night"]
@@ -76,6 +78,10 @@ const ICON = {
     <path d="M14.9 3.4c.7 2.5 2.5 3.9 4.9 4"/>
     <circle cx="11.3" cy="17.1" r="3.6"/>
   </svg>`,
+  clock: `<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.6"/>
+    <path d="M12 7.2V12l3.2 2"/>
+  </svg>`,
   pin: `<svg class="s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 21.2c-.5 0-6.2-5.2-6.2-9.6a6.2 6.2 0 0 1 12.4 0c0 4.4-5.7 9.6-6.2 9.6z"/>
     <circle cx="12" cy="11.4" r="2.15"/>
@@ -109,11 +115,29 @@ function socialHTML() {
   return items.length ? `<span class="s-soc-row">${items.join("")}</span>` : "";
 }
 
+/* a highlighted line under the masthead on the first page, such as a pick of the day */
+function featureHTML() {
+  if (!state.feature || !(BRAND.featEn || BRAND.featAr)) return "";
+  return `<p class="s-feature"><span class="s-feature-k"><span class="s-feature-en">Today's pick</span><span class="s-ar-inline s-feature-ar">اختيار اليوم</span></span>${
+    BRAND.featEn ? `<span class="s-feature-en">${esc(BRAND.featEn)}</span>` : ""
+  }${BRAND.featEn && BRAND.featAr ? `<i class="s-dot s-feature-dot">·</i>` : ""}${
+    BRAND.featAr ? `<span class="s-ar-inline s-feature-ar">${esc(BRAND.featAr)}</span>` : ""
+  }</p>`;
+}
+
 function footer() {
   const place = state.showPlace
     ? `<span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>`
     : "";
   const social = socialHTML();
+  const hours =
+    state.showHours && (BRAND.hoursEn || BRAND.hoursAr)
+      ? `<span class="s-foot-hours">${ICON.clock}<span class="s-foot-place-text">${BRAND.hoursEn ? `<span class="s-hours-en">${esc(BRAND.hoursEn)}</span>` : ""}${
+          BRAND.hoursEn && BRAND.hoursAr ? ` <i class="s-dot s-hours-dot">·</i> ` : ""
+        }${BRAND.hoursAr ? `<span class="s-ar-inline s-hours-ar">${esc(BRAND.hoursAr)}</span>` : ""}</span></span>`
+      : "";
+  // the address and hours stack on the left only when hours are shown
+  const left = hours ? `<span class="s-foot-stack">${place}${hours}</span>` : place;
   const note =
     state.noteOn && (BRAND.noteEn || BRAND.noteAr)
       ? `<p class="s-note">${BRAND.noteEn ? `<span class="s-note-en">${esc(BRAND.noteEn)}</span>` : ""}${
@@ -124,9 +148,9 @@ function footer() {
     state.qr && BRAND.qrUrl && typeof QR !== "undefined"
       ? `<span class="s-qr">${QR.svg(BRAND.qrUrl)}<span class="s-qr-cap"><span>Scan for the menu</span><span class="s-ar-inline">امسح لعرض القائمة</span></span></span>`
       : "";
-  if (!place && !social && !qr) return note;
+  if (!left && !social && !qr) return note;
   return `${note}<footer class="s-foot${qr ? " s-foot--qr" : ""}">
-    ${place}
+    ${left}
     ${qr}
     ${social}
   </footer>`;
@@ -169,6 +193,7 @@ function buildPages(fit = 1) {
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
     art.innerHTML =
       masthead() +
+      (index === 0 ? featureHTML() : "") +
       `<div class="s-grid">${'<div class="s-col"></div>'.repeat(nCols)}</div>` +
       footer();
     probe.appendChild(art);
@@ -395,7 +420,7 @@ function renderPresets() {
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
 const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
-  "tagline", "taglineText", "socialIG", "socialTT", "qr", "approved"];
+  "tagline", "taglineText", "socialIG", "socialTT", "qr", "showHours", "feature", "approved"];
 const history = { past: [], future: [], last: null, busy: false };
 
 function snapshot() {

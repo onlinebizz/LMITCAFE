@@ -87,6 +87,8 @@
     "Number the items": "numbers numbering",
     "Foot of the page": "address location instagram tiktok social footer",
     "QR code": "qr scan link code online website",
+    "Opening hours": "hours open close time timing",
+    "Today's pick": "special feature highlight offer promotion pick banner",
     "Note line": "vat allergy note",
     "Masthead line": "tagline slogan header",
     Categories: "category section reorder rename",
@@ -166,11 +168,32 @@
       const items = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
       return join(`${CATEGORIES.length} categories`, `${items} items`);
     },
-    words: () => join(on(state.tagline, "Tagline"), on(state.noteOn, "Note")) || "Tagline and note off",
-    foot: () => join(on(state.showPlace, "Address"), on(state.socialIG, "Instagram"), on(state.socialTT, "TikTok"), on(state.qr, "QR")) || "Foot off"
+    words: () => join(on(state.tagline, "Tagline"), on(state.feature, "Today's pick"), on(state.noteOn, "Note")) || "All off",
+    foot: () => join(on(state.showPlace, "Address"), on(state.showHours, "Hours"), on(state.socialIG, "Instagram"), on(state.socialTT, "TikTok"), on(state.qr, "QR")) || "Foot off"
   };
 
   const qrField = byId("qrUrl");
+
+  /* bilingual text fields that switch their line on as soon as something is typed */
+  const TEXT_FIELDS = { hoursEn: "showHours", hoursAr: "showHours", featEn: "feature", featAr: "feature" };
+  Object.entries(TEXT_FIELDS).forEach(([id, flag]) => {
+    const el = byId(id);
+    if (!el) return;
+    let t = null;
+    el.addEventListener("input", () => {
+      // keep the text at once; only the redraw waits for a pause in typing
+      BRAND[id] = el.value;
+      if (el.value.trim() && !state[flag]) {
+        state[flag] = true;
+        syncBools();
+      }
+      clearTimeout(t);
+      t = setTimeout(() => {
+        renderCanvas();
+        window.afterSync();
+      }, 250);
+    });
+  });
 
   window.afterSync = () => {
     document.querySelectorAll("[data-meta]").forEach((el) => {
@@ -178,6 +201,10 @@
       if (fn) el.textContent = fn();
     });
     if (qrField && document.activeElement !== qrField) qrField.value = BRAND.qrUrl || "";
+    Object.keys(TEXT_FIELDS).forEach((id) => {
+      const el = byId(id);
+      if (el && document.activeElement !== el) el.value = BRAND[id] || "";
+    });
   };
 
   /* ---------- QR code address ---------- */
@@ -186,8 +213,8 @@
     let t = null;
     qrField.addEventListener("input", () => {
       clearTimeout(t);
+      BRAND.qrUrl = qrField.value.trim();
       t = setTimeout(() => {
-        BRAND.qrUrl = qrField.value.trim();
         if (state.qr) renderCanvas();
         else saveEdits();
       }, 250);

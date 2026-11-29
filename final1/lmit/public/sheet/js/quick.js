@@ -84,6 +84,7 @@ function qFootHTML() {
       <button class="qbar__b${state.socialIG ? " is-on" : ""}" data-q="toggle" data-key="socialIG">Instagram</button>
       <button class="qbar__b${state.socialTT ? " is-on" : ""}" data-q="toggle" data-key="socialTT">TikTok</button>
       <button class="qbar__b${state.qr ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>
+      <button class="qbar__b${state.showHours ? " is-on" : ""}" data-q="toggle" data-key="showHours">Hours</button>
     </div>`;
 }
 

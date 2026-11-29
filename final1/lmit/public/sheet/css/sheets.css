@@ -722,3 +722,47 @@
 .sheet[data-lang="en"] .s-qr-cap .s-ar-inline { display: none; }
 .sheet[data-lang="ar"] .s-qr-cap > span:first-child { display: none; }
 .sheet[data-paper="phone"] .s-foot--qr { flex-wrap: wrap; justify-content: center; }
+
+/* ---------- today's pick, under the masthead on the first page ---------- */
+
+.s-feature {
+  flex: none;
+  margin: 4mm 0 0;
+  padding: 2.2mm 3mm;
+  border-top: 1px solid var(--accent);
+  border-bottom: 1px solid var(--accent);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6mm 2.4mm;
+  text-align: center;
+  font-family: var(--name-font);
+  font-size: 0.86em;
+  color: var(--ink);
+}
+.s-feature-k {
+  font-family: "Jost", "Helvetica Neue", sans-serif;
+  font-size: 0.68em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  gap: 1.6mm;
+}
+.s-feature-k .s-ar-inline { letter-spacing: 0; text-transform: none; }
+.s-feature .s-ar-inline { font-family: var(--ar-font); font-size: calc(1em * var(--ar)); }
+.sheet[data-lang="en"] .s-feature-ar,
+.sheet[data-lang="en"] .s-feature-dot,
+.sheet[data-lang="ar"] .s-feature-en,
+.sheet[data-lang="ar"] .s-feature-dot { display: none; }
+.s-feature + .s-grid { margin-top: 4mm; }
+
+/* ---------- opening hours, stacked under the address ---------- */
+
+.s-foot-stack { display: inline-flex; flex-direction: column; gap: 1.2mm; }
+.s-foot-hours { display: inline-flex; align-items: center; gap: 1.5mm; white-space: nowrap; }
+.sheet[data-lang="en"] .s-hours-ar,
+.sheet[data-lang="en"] .s-hours-dot,
+.sheet[data-lang="ar"] .s-hours-en,
+.sheet[data-lang="ar"] .s-hours-dot { display: none; }

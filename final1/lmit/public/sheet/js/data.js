@@ -9,7 +9,11 @@ const BRAND = {
   menuEn: "Menu",
   menuAr: "القائمة",
   phone: "0590206880",
-  qrUrl: "https://l.lmitcafe.workers.dev/"
+  qrUrl: "https://l.lmitcafe.workers.dev/",
+  hoursEn: "",
+  hoursAr: "",
+  featEn: "",
+  featAr: ""
 };
 
 
