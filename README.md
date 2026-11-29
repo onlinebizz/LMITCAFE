@@ -36,8 +36,11 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
 - The page lives in `final1/lmit/public/sheet/` and is served by the Worker, so
   it uses the site's own headers and needs no separate host. Edits are kept in
   the browser's local storage only; a reset returns to the live catalog.
-- Reach it from the owner dashboard side bar (`Print the menu sheet`) or by
-  opening `/sheet` directly.
+- It is locked to the owner. Opening `/sheet` without a dashboard session goes
+  to the sign in page (`/admin/?next=sheet`), which returns to the sheet after
+  sign in. Reach it from the dashboard side bar (`Print the menu sheet`) or by
+  opening `/sheet` directly while signed in. The page is sent with `no-store`
+  and `noindex`.
 
 ### What the owner can change
 

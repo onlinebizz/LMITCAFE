@@ -211,7 +211,14 @@ function endSession(message) {
   showLogin(app, { message, done: startApp });
 }
 
+// The menu sheet sends signed out visitors here with ?next=sheet. Only that
+// one fixed target is honoured, so the parameter cannot redirect elsewhere.
+function wantsSheet() {
+  return new URLSearchParams(location.search).get('next') === 'sheet';
+}
+
 function startApp(u) {
+  if (wantsSheet()) { location.replace('/sheet/'); return; }
   user = u;
   app.className = 'shell';
   if (!location.hash || location.hash === '#') location.hash = '#/overview';
