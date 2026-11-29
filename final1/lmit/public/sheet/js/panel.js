@@ -49,8 +49,10 @@
     saveFolds();
   });
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    syncFoldAll();
-    if (finder.value) runFind();
+    setTimeout(() => {
+      syncFoldAll();
+      if (finder.value) runFind();
+    }, 0);
   }));
 
   /* ---------- finder ---------- */
@@ -123,7 +125,7 @@
   }
 
   function matches(panel, words) {
-    return [...panel.querySelectorAll(".group")].filter((g) => words.every((w) => g.dataset.find.includes(w)));
+    return [...panel.querySelectorAll(".group")].filter((g) => !g.closest("[hidden]") && words.every((w) => g.dataset.find.includes(w)));
   }
 
   function runFind() {
@@ -219,6 +221,7 @@
       const el = byId(id);
       if (el && document.activeElement !== el) el.value = BRAND[id] || "";
     });
+    if (finder.value) runFind();
   };
 
   /* ---------- QR code address ---------- */
@@ -258,9 +261,7 @@
     }
     f.open = true;
     saveFolds();
-    // scroll so the section heading sits just under the sticky tabs
-    const tabs = document.querySelector(".tabs");
-    const pinned = (tabs ? tabs.offsetHeight : 0) + (jump ? jump.offsetHeight : 0);
+    const pinned = document.querySelector(".panel__nav").offsetHeight;
     // On a phone the panel is part of the page, so the window scrolls instead.
     if (scroller.scrollHeight > scroller.clientHeight + 1) {
       const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
@@ -279,9 +280,9 @@
     if (!jump) return;
     const list = panelFolds();
     jump.innerHTML =
-      `<span class="jump__k">Go to</span>` +
+      `<span class="jump__k">${activePanel().dataset.panel === "design" ? "Design tools" : "Content tools"}</span>` +
       list
-        .map((f, i) => `<button class="jump__b${f.open ? " is-open" : ""}" type="button" data-jump="${f.dataset.fold}"><b>${i + 1}</b>${esc(f.dataset.short || "")}</button>`)
+        .map((f) => `<button class="jump__b${f.open ? " is-open" : ""}" type="button" data-jump="${f.dataset.fold}">${esc(f.dataset.short || "")}</button>`)
         .join("");
   }
   if (jump) {
@@ -296,13 +297,6 @@
     // the tab switch itself runs after this listener, so redraw on the next tick
     document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTimeout(renderJump, 0)));
     renderJump();
-    // the strip stays pinned just under the tabs while the panel scrolls
-    const pin = () => {
-      const tabs = document.querySelector(".tabs");
-      jump.style.top = `${tabs ? tabs.offsetHeight : 0}px`;
-    };
-    pin();
-    window.addEventListener("resize", pin);
   }
   document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToFold(b.dataset.goto)));
 

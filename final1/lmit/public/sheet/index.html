@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=section-designs">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=editor-nav">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=section-designs">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
@@ -40,19 +40,28 @@
 <div class="shell">
 
   <aside class="panel" aria-label="Design controls">
-    <div class="tabs" role="tablist">
-      <button class="tab is-active" data-tab="design" role="tab">Design</button>
-      <button class="tab" data-tab="content" role="tab">Content</button>
+    <div class="panel__nav">
+      <div class="tabs" role="tablist" aria-label="Editor">
+        <button class="tab is-active" id="tabDesign" data-tab="design" role="tab" aria-selected="true" aria-controls="panelDesign">Design</button>
+        <button class="tab" id="tabContent" data-tab="content" role="tab" aria-selected="false" aria-controls="panelContent">Content</button>
+      </div>
+      <section class="group edit-scope" id="sectionEditor" hidden>
+        <h2 class="group__title" id="scopeLabel">Editing section</h2>
+        <div class="seg" data-opt="editTarget" role="group" aria-labelledby="scopeLabel">
+          <button data-value="beverages">Beverages</button>
+          <button data-value="desserts">Desserts</button>
+        </div>
+      </section>
     </div>
     <div class="finder">
-      <input id="findSetting" class="finder__input" type="search" autocomplete="off" spellcheck="false" placeholder="Find a setting, e.g. font, border, QR" aria-label="Find a setting">
+      <input id="findSetting" class="finder__input" type="search" autocomplete="off" spellcheck="false" placeholder="Search settings across both tabs" aria-label="Search settings across both tabs">
       <button class="finder__b" id="foldAll" type="button">Open all</button>
     </div>
     <nav class="jump" id="jump" aria-label="Go to a section"></nav>
-    <p class="finder__none" id="findNone" hidden>No setting matches. Try a simpler word.</p>
+    <p class="finder__none" id="findNone" role="status" hidden>No available setting matches. Try a simpler word.</p>
 
-    <div class="tabpanel is-active" data-panel="design">
-      <details class="fold" data-fold="start" data-short="Start" open>
+    <div class="tabpanel is-active" data-panel="design" id="panelDesign" role="tabpanel" aria-labelledby="tabDesign">
+      <details class="fold" data-fold="start" data-short="Presets" open>
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
       <p class="fold__hint">One click edits, ready made designs and the looks you have kept.</p>
       <section class="group">
@@ -97,7 +106,7 @@
       </section>
       </details>
 
-      <details class="fold" data-fold="layout" data-short="Page">
+      <details class="fold" data-fold="layout" data-short="Layout">
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Page and spacing</span><span class="fold__meta" data-meta="layout"></span></summary>
       <p class="fold__hint">Paper size, columns, spacing and the border around the page.</p>
       <h3 class="fold__sub">Size and columns</h3>
@@ -109,14 +118,6 @@
           <button data-value="beverages">Beverages only</button>
           <button data-value="desserts">Desserts only</button>
           <button data-value="duo">Beverages + desserts</button>
-        </div>
-      </section>
-      <section class="group" id="sectionEditor" hidden>
-        <h2 class="group__title">Customize section</h2>
-        <p class="group__hint">Design and page text changes apply only to the selected section. Both sections stay in the preview.</p>
-        <div class="seg" data-opt="editTarget" role="group" aria-label="Customize section">
-          <button data-value="beverages">Beverages</button>
-          <button data-value="desserts">Desserts</button>
         </div>
       </section>
       <div id="duoOptions" hidden>
@@ -512,7 +513,7 @@
       <p class="note" id="emptyNote"></p>
     </div>
 
-    <div class="tabpanel" data-panel="content">
+    <div class="tabpanel" data-panel="content" id="panelContent" role="tabpanel" aria-labelledby="tabContent">
       <details class="fold" data-fold="menu" data-short="Menu" open>
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Menu</span><span class="fold__meta" data-meta="menu"></span></summary>
       <p class="fold__hint">Categories and items, their names, prices and order.</p>
@@ -802,9 +803,9 @@
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=section-designs"></script>
+<script src="/sheet/js/app.js?v=editor-nav"></script>
 <script src="/sheet/js/quick.js?v=section-designs"></script>
-<script src="/sheet/js/panel.js?v=section-designs"></script>
+<script src="/sheet/js/panel.js?v=editor-nav"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>

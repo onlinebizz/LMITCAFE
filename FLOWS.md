@@ -1,5 +1,11 @@
 # LMIT migration checks
 
+## Menu Studio editor
+
+- On desktop and at 375px, open Design or Content and use the setting shortcuts to jump to a section. Search from either tab, then clear search and confirm the full list returns.
+- In Beverages + desserts, scroll to a lower control and use the pinned section selector to change the active section. Verify the controls and preview reflect that section without jumping back to the top.
+- Apply a bilingual font pairing, then adjust item size and language spacing independently. Search the menu items in English or Arabic, edit a description, and verify Undo, saved files and print preview.
+
 ## Optional beverages and desserts set
 
 - Open `/sheet` with a fresh draft. Confirm the original arrangement remains selected.

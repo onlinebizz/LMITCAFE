@@ -1379,7 +1379,10 @@ function wire() {
 
   document.querySelectorAll(".tab").forEach((t) =>
     t.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("is-active", x === t));
+      document.querySelectorAll(".tab").forEach((x) => {
+        x.classList.toggle("is-active", x === t);
+        x.setAttribute("aria-selected", String(x === t));
+      });
       document.querySelectorAll(".tabpanel").forEach((p) =>
         p.classList.toggle("is-active", p.dataset.panel === t.dataset.tab)
       );
