@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=smart-edits">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=editor-tools">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=paired-styles">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=paired-styles">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -70,6 +70,14 @@
         <div class="quick">
           <button class="quick__b" type="button" data-quick="fit">Smart fit</button>
           <button class="quick__b" type="button" data-quick="copyStyle" id="copyStyle" hidden>Copy other section’s style</button>
+        </div>
+      </section>
+      <section class="group" id="styleScope" hidden>
+        <h2 class="group__title" id="styleScopeTitle">Preset and surprise scope</h2>
+        <p class="group__hint">Match both sections with one style, or change only the section you’re editing. Individual controls still edit one section at a time.</p>
+        <div class="seg" data-opt="styleTarget" role="group" aria-labelledby="styleScopeTitle">
+          <button type="button" data-value="both">Both sections</button>
+          <button type="button" data-value="active">Editing section</button>
         </div>
       </section>
       <section class="group">
@@ -867,8 +875,8 @@
 
 <script src="/sheet/js/data.js?v=editor-tools"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=smart-edits"></script>
-<script src="/sheet/js/quick.js?v=smart-edits"></script>
+<script src="/sheet/js/app.js?v=paired-styles"></script>
+<script src="/sheet/js/quick.js?v=paired-styles"></script>
 <script src="/sheet/js/panel.js?v=smart-edits"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>

@@ -209,7 +209,7 @@
 .sheet[data-duo] .s-duo-content .s-duo-row[data-caption-roomy] .s-price { justify-self: end; }
 .s-duo-card .s-duo-row + .s-duo-row { border-top: 1px solid var(--rule); }
 [data-dessert-layout="list"] .s-duo-card {
-  grid-template-columns: minmax(0, 32mm) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(32mm, 34%)) minmax(0, 1fr);
   align-items: center;
   align-content: center;
   min-height: 31mm;
@@ -247,9 +247,18 @@
 [data-duo="desserts"][data-section-columns="2"] .s-duo-content { --dessert-cols: 2; }
 [data-duo="desserts"][data-section-columns="3"] .s-duo-content { --dessert-cols: 3; }
 [data-duo="desserts"][data-section-columns="4"] .s-duo-content { --dessert-cols: 4; }
-[data-duo="desserts"][data-section-columns="4"][data-dessert-layout="list"] .s-duo-card { grid-template-columns: minmax(0, 22mm) minmax(0, 1fr); }
 [data-orientation="landscape"][data-dessert-layout="gallery"] .s-duo-card { min-height: 44mm; }
 [data-orientation="landscape"][data-dessert-layout="gallery"] .s-duo-photo { height: 31mm; }
+
+/* When a style would cause another page, the renderer compares this compact
+   photo frame before paginating. Fonts, prices and photo crop stay unchanged. */
+.sheet[data-dessert-fit="compact"][data-dessert-layout="gallery"] .s-duo-card { min-height: 43mm; }
+.sheet[data-dessert-fit="compact"][data-dessert-layout="gallery"] .s-duo-photo { height: 31mm; }
+.sheet[data-dessert-fit="compact"][data-orientation="landscape"][data-dessert-layout="gallery"] .s-duo-card { min-height: 38mm; }
+.sheet[data-dessert-fit="compact"][data-orientation="landscape"][data-dessert-layout="gallery"] .s-duo-photo { height: 26mm; }
+.sheet[data-dessert-fit="compact"][data-dessert-layout="list"] .s-duo-card { min-height: 25mm; }
+.sheet[data-dessert-fit="compact"][data-dessert-layout="list"] .s-duo-photo { height: 21mm; }
+.sheet[data-duo="desserts"] .s-duo-card:not(:has(.s-duo-photo)) { min-height: 0; }
 
 /* The photo page has a section heading rather than a .s-cat heading. Apply
    the same settings there without changing the Original or beverage columns. */

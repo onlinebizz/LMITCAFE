@@ -14,6 +14,7 @@ const state = {
   ...BREW_DEFAULTS,
   ...DUO_DEFAULTS,
   editTarget: "beverages",
+  styleTarget: "both",
   preset: "classic",
   paper: "a4",
   lang: "both",
@@ -401,6 +402,14 @@ function buildPages(fit = 1) {
 /* Opt-in print arrangements. Fit in the branded sheet, then add continuation
    pages if a custom catalog grows beyond it rather than clipping products. */
 function buildDuoPages(kind) {
+  const regular = paginateDuo(kind);
+  if (kind !== "desserts" || (regular.count === 1 && !regular.spill)) return regular.html;
+  const compact = paginateDuo(kind, true);
+  return (!compact.spill && regular.spill) || (compact.spill === regular.spill && compact.count < regular.count)
+    ? compact.html : regular.html;
+}
+
+function paginateDuo(kind, compact = false) {
   const probe = byId("probe");
   probe.replaceChildren();
   const pages = [];
@@ -422,6 +431,7 @@ function buildDuoPages(kind) {
     art.dataset.orientation = isLandscape() ? "landscape" : "portrait";
     art.dataset.dessertLayout = state.dessertLayout;
     art.dataset.dessertFraming = state.dessertFraming;
+    if (compact) art.dataset.dessertFit = "compact";
     if (state.paper === "a4") art.dataset.sectionColumns = state.sectionColumns;
     const label = kind === "beverages" ? ["Beverages", "المشروبات"] :
       [cat?.en || "Desserts", cat?.ar || "الحلويات"];
@@ -492,7 +502,7 @@ function buildDuoPages(kind) {
 
   function overflows(root) {
     return [...root.querySelectorAll(".s-name, .s-ar, .s-duo-desc")]
-      .some((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1);
+      .some((el) => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1);
   }
   function fitDrinkCaption(row) {
     delete row.dataset.captionRoomy;
@@ -503,7 +513,10 @@ function buildDuoPages(kind) {
   // Prefer whole words. Give the caption the price column first, then let an
   // unusually long word use more than one card column before breaking it.
   const fitCaption = (card) => {
+    delete card.dataset.captionSpan;
+    delete card.dataset.captionOverlong;
     for (const row of card.querySelectorAll(".s-duo-row")) {
+      delete row.dataset.captionRoomy;
       if (overflows(row)) row.dataset.captionRoomy = "";
     }
     if (overflows(card) && getComputedStyle(card.parentElement).gridTemplateColumns.trim().split(/\s+/).length > 1) card.dataset.captionSpan = "2";
@@ -516,6 +529,8 @@ function buildDuoPages(kind) {
   if (kind === "desserts" && !desserts.length) page("desserts").innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
   for (const cat of kind === "desserts" ? desserts : []) {
     let body = page("desserts", cat === desserts[0], cat);
+    const firstBody = body;
+    const hasFeature = Boolean(body.closest(".sheet").querySelector(".s-feature"));
     const entries = visible(cat);
     for (let i = 0; i < entries.length; i++) {
       const first = entries[i];
@@ -534,10 +549,11 @@ function buildDuoPages(kind) {
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
       fitCaption(card);
-      if (body.children.length > 1 && !fits(body)) {
+      if (!fits(body) && (body.children.length > 1 || (body === firstBody && hasFeature))) {
         card.remove();
         body = page("desserts", false, cat);
         body.append(card);
+        fitCaption(card);
       }
     }
   }
@@ -546,7 +562,7 @@ function buildDuoPages(kind) {
     return art.outerHTML;
   }).join("");
   probe.replaceChildren();
-  return html;
+  return { html, count: pages.length, spill: pages.some((art) => art.dataset.spill === "true") };
 }
 
 /* ---------------- live catalog ---------------- */
@@ -598,6 +614,7 @@ async function loadCatalog() {
 /* ---------------- registry ---------------- */
 
 const lookOf = (id) => ({ ...BASE_LOOK, ...((PRESETS.find((p) => p.id === id) || {}).look || {}) });
+const stylesBothSections = () => state.menuFormat === "duo" && state.styleTarget === "both";
 
 /* The active design renders with every tweak the owner made. Any other
    design renders with its own starting look, for comparison. */
@@ -612,14 +629,29 @@ function build(preset) {
   if (preset === state.preset) return buildCurrent();
   const saved = { ...state };
   Object.assign(state, lookOf(preset), { preset });
-  try { return buildCurrent(); }
+  try {
+    if (stylesBothSections()) return SCOPES.slice(1).map((kind) => withProfile(kind, () => {
+      Object.assign(state, lookOf(preset), { preset });
+      return buildDuoPages(kind);
+    })).join("");
+    return buildCurrent();
+  }
   finally { Object.assign(state, saved); }
 }
 
 const RENDERERS = new Proxy({}, { get: (_, id) => () => build(String(id)) });
 
 function applyPreset(id) {
-  Object.assign(state, lookOf(id), { preset: id });
+  applyStyle({ ...lookOf(id), preset: id, approved: false });
+}
+
+function applyStyle(style) {
+  if (stylesBothSections()) {
+    const other = activeScope() === "beverages" ? "desserts" : "beverages";
+    const profile = profiles[other];
+    profiles[other] = { ...profile, design: { ...profile?.design, ...style } };
+  }
+  Object.assign(state, style);
 }
 
 /* ---------------- canvas ---------------- */
@@ -686,10 +718,12 @@ function renderPresets() {
 
   byId("presets").querySelectorAll(".preset").forEach((b) =>
     b.addEventListener("click", () => {
+      saveEdits(true);
       applyPreset(b.dataset.preset);
       state.zoom = null;
       syncUI();
-      toast(`${PRESETS.find((p) => p.id === state.preset).name} applied. Every control can still be tuned.`);
+      saveEdits(true);
+      toast(`${PRESETS.find((p) => p.id === state.preset).name} applied${stylesBothSections() ? " to both sections" : ""}.`);
     })
   );
 }
@@ -760,7 +794,7 @@ function switchEditor(format, target = state.editTarget) {
 function snapshot() {
   const { design, brand, social } = captureProfile();
   const savedProfiles = { ...profiles, [activeScope()]: { design, brand, social } };
-  return JSON.stringify({ v: 1, design: { ...design, menuFormat: state.menuFormat, editTarget: state.editTarget },
+  return JSON.stringify({ v: 1, design: { ...design, menuFormat: state.menuFormat, editTarget: state.editTarget, styleTarget: state.styleTarget },
     cats: CATEGORIES, social, brand, profiles: savedProfiles });
 }
 
@@ -775,6 +809,7 @@ function restore(json) {
   const design = data.design || {};
   state.menuFormat = [...SCOPES, "duo"].includes(design.menuFormat) ? design.menuFormat : "classic";
   state.editTarget = design.editTarget === "desserts" ? "desserts" : "beverages";
+  state.styleTarget = design.styleTarget === "active" ? "active" : "both";
   profiles = seedProfiles({ design, brand: data.brand, social: data.social }, state.menuFormat);
   SCOPES.forEach((kind) => {
     if (data.profiles?.[kind]?.design) profiles[kind] = data.profiles[kind];
@@ -1378,6 +1413,7 @@ function wireContent() {
 function syncSegments() {
   const scope = activeScope();
   byId("sectionEditor").hidden = state.menuFormat !== "duo";
+  byId("styleScope").hidden = state.menuFormat !== "duo";
   const copyStyle = byId("copyStyle");
   copyStyle.hidden = state.menuFormat !== "duo";
   copyStyle.textContent = `Copy style from ${scope === "desserts" ? "Beverages" : "Desserts"}`;
@@ -1403,7 +1439,7 @@ function syncSegments() {
     seg.querySelectorAll("button").forEach((b) => {
       const active = String(state[key]) === b.dataset.value;
       b.classList.toggle("is-active", active);
-      if (key === "brewStyle" || key === "editTarget" || key in DUO_DEFAULTS) b.setAttribute("aria-pressed", String(active));
+      if (["brewStyle", "editTarget", "styleTarget"].includes(key) || key in DUO_DEFAULTS) b.setAttribute("aria-pressed", String(active));
     });
   });
   document.querySelectorAll("[data-font-pair]").forEach((b) =>

@@ -2,6 +2,9 @@
 
 ## Menu Studio editor
 
+- In Both, use Surprise me and a ready-made design. Verify both sections get the style without changing titles, items, paper sizes, or orientations. Undo once, then switch Preset and surprise scope to Editing section and verify the other section is not changed.
+- Preview dessert designs in portrait and landscape, Gallery and Tasting list, with long bilingual text. Confirm the layout gives captions room before breaking words and continues to a new page rather than clipping cards.
+
 - On desktop and at 375px, open Design or Content and use the setting shortcuts to jump to a section. Search from either tab, then clear search and confirm the full list returns.
 - In Beverages + desserts, scroll to a lower control and use the pinned section selector to change the active section. Verify the controls and preview reflect that section without jumping back to the top.
 - Apply a bilingual font pairing, then adjust item size and language spacing independently. Search the menu items in English or Arabic, edit a description, and verify Undo, saved files and print preview.

@@ -480,22 +480,24 @@ function newLayout() {
 function surprise() {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const base = pick(PRESETS);
-  Object.assign(state, lookOf(base.id), {
+  const previous = stylesBothSections()
+    ? [state, profiles[activeScope() === "beverages" ? "desserts" : "beverages"]?.design || PROFILE_DEFAULTS]
+    : [state];
+  const [ground, accent] = pick(PAIRS.filter(([g, a]) => previous.every((p) => p.ground !== g || p.accent !== a)));
+  const [latin, arfont] = pick(FONT_PAIRS.filter(([en, ar]) => previous.every((p) => p.latin !== en || p.arfont !== ar)));
+  saveEdits(true);
+  applyStyle({
+    ...lookOf(base.id),
     preset: base.id,
-    ...(() => {
-      const [ground, accent] = pick(PAIRS);
-      return { ground, accent };
-    })(),
+    ground, accent, latin, arfont,
     ...randomLayout(),
-    ...(() => {
-      const [latin, arfont] = pick(FONT_PAIRS);
-      return { latin, arfont };
-    })(),
     leaders: Math.random() < 0.5,
-    tint: Math.random() < 0.6
+    tint: Math.random() < 0.6,
+    approved: false
   });
   syncUI();
-  toast(`A mix built on ${base.name}. Undo goes back, Keep in My designs saves it.`);
+  saveEdits(true);
+  toast(`${stylesBothSections() ? "Both sections restyled" : "New style"} using ${base.name}. Undo restores the previous look.`);
 }
 
 function resetLook() {
