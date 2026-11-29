@@ -59,6 +59,8 @@
 
   // extra words people reach for, keyed by the group title
   const ALSO = {
+    "Smart edits": "automatic auto fit page copy borrow match style",
+    "Draft checks": "audit proofread fix missing translation price description cleanup whitespace smart",
     "Quick edits": "one click fit page bigger smaller swap ink surprise reset colours font pair round sort",
     "Ready made designs": "template preset style theme",
     "My designs": "save saved keep favourite",

@@ -541,7 +541,10 @@ function buildDuoPages(kind) {
       }
     }
   }
-  const html = pages.map((art) => art.outerHTML).join("");
+  const html = pages.map((art) => {
+    if (!fits(art.querySelector(".s-duo-content"))) art.dataset.spill = "true";
+    return art.outerHTML;
+  }).join("");
   probe.replaceChildren();
   return html;
 }
@@ -788,10 +791,10 @@ function restore(json) {
 }
 
 let saveTimer;
-function saveEdits() {
+function saveEdits(immediate = false) {
   if (history.busy) return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
+  const record = () => {
     const snap = snapshot();
     if (snap === history.last) return;
     if (history.last !== null) {
@@ -806,7 +809,9 @@ function saveEdits() {
       /* storage blocked: keep the session copy only */
     }
     syncHistoryButtons();
-  }, 300);
+  };
+  if (immediate) record();
+  else saveTimer = setTimeout(record, 300);
 }
 
 function loadEdits() {
@@ -1066,6 +1071,21 @@ function renderItemsEditor() {
   filterItemEditor();
 }
 
+const hasCopy = (value) => String(value ?? "").trim() !== "";
+const DRAFT_CHECKS = {
+  translation: (it) => !hasCopy(it.en) || !hasCopy(it.ar),
+  price: (it) => !hasCopy(it.price),
+  description: (it) => !hasCopy(it.descEn) || !hasCopy(it.descAr)
+};
+
+function syncDraftCounts() {
+  const items = CATEGORIES.filter((c) => inActiveSection(c) && !c.hidden)
+    .flatMap((c) => c.items.filter((it) => !it.off));
+  document.querySelectorAll("[data-audit-count]").forEach((badge) => {
+    badge.textContent = items.filter(DRAFT_CHECKS[badge.dataset.auditCount]).length;
+  });
+}
+
 function filterItemEditor() {
   const normalize = (value) => String(value ?? "").normalize("NFKD").replace(/\p{M}|\u0640/gu, "")
     .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").toLowerCase().trim();
@@ -1080,8 +1100,9 @@ function filterItemEditor() {
       const it = cat.items[+row.dataset.edItem];
       const searchable = normalize([it.en, it.ar, it.descEn, it.descAr, cat.en, cat.ar].join(" "));
       const hidden = Boolean(cat.hidden || it.off);
+      const check = DRAFT_CHECKS[visibility];
       const match = words.every((word) => searchable.includes(word)) &&
-        (visibility === "all" || hidden === (visibility === "hidden"));
+        (visibility === "all" || (check ? !hidden && check(it) : hidden === (visibility === "hidden")));
       row.hidden = !match;
       if (match) count += 1;
     });
@@ -1099,12 +1120,16 @@ function filterItemEditor() {
   });
   const status = byId("itemSearchStatus");
   status.hidden = !filtered;
-  status.textContent = total ? `${total} matching ${total === 1 ? "item" : "items"}` : "No items match. Try another name or visibility filter.";
+  status.textContent = total ? `${total} matching ${total === 1 ? "item" : "items"}` : "No items match this search or filter.";
+  syncDraftCounts();
 }
 
 function wireContent() {
   byId("itemSearch").addEventListener("input", filterItemEditor);
   byId("itemVisibility").addEventListener("change", filterItemEditor);
+  byId("itemsEditor").addEventListener("change", (e) => {
+    if (e.target.matches(".ed__in")) filterItemEditor();
+  });
   [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => byId(key).addEventListener("input", (e) => {
     BRAND[key] = e.target.value;
     if (key.startsWith("dessertFeat") && e.target.value.trim() && !state.dessertFeature) {
@@ -1353,6 +1378,9 @@ function wireContent() {
 function syncSegments() {
   const scope = activeScope();
   byId("sectionEditor").hidden = state.menuFormat !== "duo";
+  const copyStyle = byId("copyStyle");
+  copyStyle.hidden = state.menuFormat !== "duo";
+  copyStyle.textContent = `Copy style from ${scope === "desserts" ? "Beverages" : "Desserts"}`;
   byId("duoOptions").hidden = !usesPhotoPages();
   byId("orientationOptions").hidden = state.paper !== "a4";
   byId("originalColumns").hidden = usesPhotoPages();

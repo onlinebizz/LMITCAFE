@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=editor-fit">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=smart-edits">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=editor-tools">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
@@ -65,11 +65,18 @@
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
       <p class="fold__hint">One click edits, ready made designs and the looks you have kept.</p>
       <section class="group">
+        <h2 class="group__title">Smart edits</h2>
+        <p class="group__hint">Fit the current section without removing items or switching paper. In Both, borrow the other section’s colors, fonts and treatments without copying its content or layout.</p>
+        <div class="quick">
+          <button class="quick__b" type="button" data-quick="fit">Smart fit</button>
+          <button class="quick__b" type="button" data-quick="copyStyle" id="copyStyle" hidden>Copy other section’s style</button>
+        </div>
+      </section>
+      <section class="group">
         <h2 class="group__title">Quick edits</h2>
         <p class="note note--tight">Click any item, title, the masthead or the foot on the sheet to edit it right there.</p>
         <h3 class="quick__label">Look</h3>
         <div class="quick">
-          <button class="quick__b" data-quick="fit" title="Tightens spacing and type step by step until the menu fits one page">Fit one page</button>
           <button class="quick__b" data-quick="bigger" title="Latin and Arabic text one step larger">Bigger text</button>
           <button class="quick__b" data-quick="smaller" title="Latin and Arabic text one step smaller">Smaller text</button>
           <button class="quick__b" data-quick="swap" title="Arabic first or English first">Swap languages</button>
@@ -544,18 +551,28 @@
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Menu</span><span class="fold__meta" data-meta="menu"></span></summary>
       <p class="fold__hint">Categories and items, their names, prices and order.</p>
       <section class="group">
+        <h2 class="group__title">Draft checks</h2>
+        <p class="group__hint">Find gaps in the items on the menu, or clean up extra spaces without changing the wording.</p>
+        <div class="quick draft-checks">
+          <button class="quick__b" type="button" data-quick="auditNames">Missing translations <span data-audit-count="translation"></span></button>
+          <button class="quick__b" type="button" data-quick="auditPrices">Missing prices <span data-audit-count="price"></span></button>
+          <button class="quick__b" type="button" data-quick="auditDescriptions">Missing descriptions <span data-audit-count="description"></span></button>
+          <button class="quick__b" type="button" data-quick="cleanSpacing">Clean up spacing</button>
+        </div>
+      </section>
+      <section class="group">
         <h2 class="group__title">Categories</h2>
         <p class="note">Rename, hide or reorder categories. In the photo arrangements, choose which categories get dessert pages.</p>
         <div id="catsEditor"></div>
         <button class="ed__add" id="addCat">+ Add category</button>
       </section>
       <section class="group">
-        <h2 class="group__title">Menu items</h2>
+        <h2 class="group__title" id="menuItemsTitle">Menu items</h2>
         <p class="note" id="srcNote"></p>
         <p class="note">Edit names, prices and bilingual descriptions in this draft. ★ adds a label; ● hides an item without deleting it.</p>
         <div class="item-finder">
           <label class="field"><span>Find an item</span><input id="itemSearch" type="search" autocomplete="off" placeholder="English or Arabic name"></label>
-          <label class="field"><span>Visibility</span><select id="itemVisibility"><option value="all">All items</option><option value="shown">On the menu</option><option value="hidden">Hidden</option></select></label>
+          <label class="field"><span>Filter items</span><select id="itemVisibility"><option value="all">All items</option><option value="shown">On the menu</option><option value="hidden">Hidden</option><option value="translation">Missing translation</option><option value="price">Missing price</option><option value="description">Missing description</option></select></label>
         </div>
         <p class="item-finder__status" id="itemSearchStatus" role="status" hidden></p>
         <div id="itemsEditor"></div>
@@ -850,9 +867,9 @@
 
 <script src="/sheet/js/data.js?v=editor-tools"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=editor-tools"></script>
-<script src="/sheet/js/quick.js?v=editor-tools"></script>
-<script src="/sheet/js/panel.js?v=editor-tools"></script>
+<script src="/sheet/js/app.js?v=smart-edits"></script>
+<script src="/sheet/js/quick.js?v=smart-edits"></script>
+<script src="/sheet/js/panel.js?v=smart-edits"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>

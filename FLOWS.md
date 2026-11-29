@@ -5,6 +5,8 @@
 - On desktop and at 375px, open Design or Content and use the setting shortcuts to jump to a section. Search from either tab, then clear search and confirm the full list returns.
 - In Beverages + desserts, scroll to a lower control and use the pinned section selector to change the active section. Verify the controls and preview reflect that section without jumping back to the top.
 - Apply a bilingual font pairing, then adjust item size and language spacing independently. Search the menu items in English or Arabic, edit a description, and verify Undo, saved files and print preview.
+- Use Draft checks to find missing translations, prices and descriptions, then fix an item and confirm it leaves the filtered list. Clean repeated spaces and confirm Undo restores the previous text.
+- Use Smart fit in a section with multiple pages and verify other sections, prices, photos and languages do not change. Copy the other section's style and verify titles and paper sizes stay independent, including after Undo.
 
 ## Optional beverages and desserts set
 

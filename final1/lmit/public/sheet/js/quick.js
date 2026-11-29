@@ -351,35 +351,42 @@ function onBarInput(e) {
 
 /* ---------------- whole menu, one click ---------------- */
 
-const pageCount = () => ((usesPhotoPages() ? buildDuoPages(activeScope()) : buildPages()).match(/<article class="sheet"/g) || []).length;
+function fitsOnePage() {
+  const html = usesPhotoPages() ? buildDuoPages(activeScope()) : buildPages();
+  return (html.match(/<article class="sheet"/g) || []).length === 1 && !html.includes('data-spill="true"');
+}
 
 function fitOnePage() {
-  if (pageCount() === 1) return toast("The menu already fits one page.");
-  const steps = [
-    ["flow", "stack"],
-    ["density", "tight"],
-    ["logo", "s"],
-    ["scale", "s"],
-    ["arpos", "beside"],
-    ["ar", "s"]
-  ].filter(([key]) => activeScope() !== "desserts" || !["flow", "arpos"].includes(key));
-  const before = { ...state };
-  const changed = [];
-  for (const [k, v] of steps) {
-    if (state[k] === v) continue;
-    state[k] = v;
-    changed.push(k);
-    if (pageCount() === 1) break;
-  }
-  if (pageCount() === 1) {
+  if (fitsOnePage()) return toast("This section already fits one page.");
+  const flow = activeScope() === "desserts" ? {} : { flow: "stack" };
+  const compact = { density: "tight" };
+  const logo = { logo: "s" };
+  const names = { itemTypeSize: "compact" };
+  const trials = [flow, compact, logo, { ...flow, ...compact }, { ...flow, ...compact, ...logo },
+    names, { ...flow, ...compact, ...logo, ...names }, { ...flow, ...compact, ...logo, ...names, scale: "s" }];
+  const labels = { flow: "continuous columns", density: "tighter spacing", logo: "smaller logo", itemTypeSize: "smaller item names", scale: "smaller text" };
+  const tried = new Set();
+  for (const trial of trials) {
+    const changes = Object.fromEntries(Object.entries(trial).filter(([key, value]) => state[key] !== value));
+    const fingerprint = JSON.stringify(changes);
+    if (!Object.keys(changes).length || tried.has(fingerprint)) continue;
+    tried.add(fingerprint);
+    const before = Object.fromEntries(Object.keys(changes).map((key) => [key, state[key]]));
+    let fits;
+    try {
+      Object.assign(state, changes);
+      fits = fitsOnePage();
+    } finally {
+      Object.assign(state, before);
+    }
+    if (!fits) continue;
+    saveEdits(true);
+    Object.assign(state, changes);
     syncUI();
-    const names = { flow: "categories follow on", density: "compact spacing", logo: "small logo", scale: "small type", arpos: "Arabic beside English", ar: "smaller Arabic" };
-    toast(`Fits one page now: ${changed.map((k) => names[k]).join(", ")}. Undo reverses it.`);
-  } else {
-    Object.assign(state, before);
-    syncUI();
-    toast("The menu is too long for one page at a readable size. Try three columns or hide a category.");
+    saveEdits(true);
+    return toast(`Fits one page: ${Object.keys(changes).map((key) => labels[key]).join(", ")}. Undo reverses it.`);
   }
+  toast("Couldn’t fit this section on one page without cutting content. Your design was not changed.");
 }
 
 function stepText(dir) {
@@ -525,8 +532,61 @@ function allItems(fn, msg) {
   toast(n ? `${msg.text} (${n}).` : msg.none);
 }
 
+function openDraftCheck(filter) {
+  const finder = byId("findSetting");
+  if (finder.value) window.goToFold("menu");
+  byId("itemSearch").value = "";
+  const select = byId("itemVisibility");
+  select.value = filter;
+  filterItemEditor();
+  select.closest(".item-finder").scrollIntoView({ block: "start", behavior: "instant" });
+  select.focus({ preventScroll: true });
+}
+
+function cleanDraftSpacing() {
+  const normalize = (value, multiline) => multiline
+    ? value.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trim().replace(/[ \t]+/g, " ")).join("\n").trim()
+    : value.trim().replace(/\s+/g, " ");
+  const updates = [];
+  CATEGORIES.filter(inActiveSection).forEach((cat) => {
+    [cat, ...cat.items].forEach((entry) => {
+      ["en", "ar", "descEn", "descAr"].forEach((key) => {
+        if (typeof entry[key] !== "string") return;
+        const value = normalize(entry[key], key.startsWith("desc"));
+        if (value !== entry[key]) updates.push([entry, key, value]);
+      });
+    });
+  });
+  if (!updates.length) return toast("No extra spacing to clean in this section.");
+  saveEdits(true);
+  updates.forEach(([entry, key, value]) => (entry[key] = value));
+  refreshContent();
+  saveEdits(true);
+  toast(`Cleaned spacing in ${updates.length} ${updates.length === 1 ? "field" : "fields"}. Wording and prices were kept.`);
+}
+
+function copySectionStyle() {
+  if (state.menuFormat !== "duo") return;
+  const source = activeScope() === "desserts" ? "beverages" : "desserts";
+  const copyKeys = ["ground", "accent", "tint", "texture", "frame", "watermark", "latin", "arfont", "scale",
+    "ar", "itemTypeSize", "descriptionSize", "nameCase", "nameWeight", "catStyle", "titleSize", "priceWeight", "chip", "rules", "ruleTone"];
+  const look = profiles[source]?.design || PROFILE_DEFAULTS;
+  const patch = Object.fromEntries(copyKeys.map((key) => [key, look[key] ?? PROFILE_DEFAULTS[key]]));
+  if (copyKeys.every((key) => patch[key] === state[key])) return toast("Both sections already use these style settings.");
+  saveEdits(true);
+  Object.assign(state, patch);
+  syncUI();
+  saveEdits(true);
+  toast(`Copied style from ${SCOPE_LABEL[source]}. Content and layout stayed the same.`);
+}
+
 const QUICK = {
   fit: fitOnePage,
+  auditNames: () => openDraftCheck("translation"),
+  auditPrices: () => openDraftCheck("price"),
+  auditDescriptions: () => openDraftCheck("description"),
+  cleanSpacing: cleanDraftSpacing,
+  copyStyle: copySectionStyle,
   bigger: () => stepText(1),
   smaller: () => stepText(-1),
   ink: inkSaver,
