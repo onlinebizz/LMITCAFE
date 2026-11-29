@@ -6,9 +6,11 @@
 - In Content → Words on the page → Brew features, turn V60 and Espresso on
   independently. Edit their bilingual titles and notes, try each treatment,
   and turn the illustrations off and on. Search for “V60” from Design.
-- The features sit between the first masthead and menu columns, use the active
-  sheet fonts and palette, follow the selected languages and leading language,
-  and don't clip or repeat on later pages. Check A4, A5, and phone paper.
+- Auto fit places the brews after Hot Drinks, at the end, or in a usable gap
+  without covering menu items. End of menu places them once before contact.
+  They never sit under the masthead. Check A4, A5, and phone paper, long notes
+  and a dense layout. Click the brew section to open its settings; test order,
+  heading, hide-notes, size, and all seven designs and six new menu presets.
 - Check Compare, saved file round trip, reload, Undo/Redo and Reset content.
   Test older design imports and long custom notes. Print output includes only
   enabled features, never the editor controls.

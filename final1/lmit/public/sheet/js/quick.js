@@ -557,12 +557,21 @@ function wireQuick() {
     const top = e.target.closest(".s-top");
     const foot = e.target.closest(".s-foot, .s-note");
     const qr = e.target.closest(".s-qr");
-    if (qr) openBar("qr");
+    if (e.target.closest(".s-brews")) {
+      closeBar();
+      window.goToFold?.("brew");
+    } else if (qr) openBar("qr");
     else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
     else if (head) openBar("cat", +head.closest(".s-cat").dataset.ci);
     else if (top) openBar("top");
     else if (foot) openBar("foot");
     else closeBar();
+  });
+  canvas.addEventListener("keydown", (e) => {
+    if (!e.target.matches(".s-brews") || !["Enter", " "].includes(e.key)) return;
+    e.preventDefault();
+    closeBar();
+    window.goToFold?.("brew");
   });
 
   const bar = byId("qbar");

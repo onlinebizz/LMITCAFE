@@ -1,6 +1,9 @@
 /* Menu Studio: state, renderers, controls. */
 
-const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
+const BREW_DEFAULTS = {
+  v60: false, espresso: false, brewStyle: "list", brewIcons: true,
+  brewPlacement: "auto", brewOrder: "v60", brewSize: "regular", brewNotes: true
+};
 const state = {
   ...BASE_LOOK,
   ...BREW_DEFAULTS,
@@ -40,8 +43,9 @@ const TAGS = {
 };
 const TAG_ORDER = ["", "new", "sig", "season"];
 const BREWS = ["v60", "espresso"];
-const BREW_FIELDS = BREWS.flatMap((id) => ["TitleEn", "TitleAr", "NoteEn", "NoteAr"].map((field) => id + field));
-const BREW_STYLES = ["rule", "inset", "strip"];
+const BREW_FIELDS = ["brewTitleEn", "brewTitleAr", ...BREWS.flatMap((id) =>
+  ["TitleEn", "TitleAr", "NoteEn", "NoteAr"].map((field) => id + field))];
+const BREW_STYLES = ["list", "rule", "inset", "strip", "frame", "band", "editorial"];
 
 /* Every setting written onto the sheet as a data attribute. */
 const SHEET_ATTRS = [
@@ -106,24 +110,31 @@ const BREW_MARKS = {
   espresso: `<path d="M3 4h10v2.5A2.5 2.5 0 0 1 10.5 9h-5A2.5 2.5 0 0 1 3 6.5V4Zm10 1h7a1 1 0 0 1 0 2h-7M6 9v2h4V9m-2 2v2m-3 2h10v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-2Zm10 0h1.5a1.5 1.5 0 0 1 0 3h-1.7M4 22h13"/>`
 };
 
-function brewsHTML() {
+function brewsHTML(slot) {
   const langs = state.lang === "both" ? (state.lead === "ar" ? ["ar", "en"] : ["en", "ar"]) : [state.lang];
-  const entries = BREWS.filter((id) => state[id] === true).map((id) => {
+  const order = state.brewOrder === "espresso" ? [...BREWS].reverse() : BREWS;
+  const localize = (lang, value) => `<span lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(value)}</span>`;
+  const entries = order.filter((id) => state[id] === true).map((id) => {
     const copy = langs.map((lang) => {
       const suffix = lang === "ar" ? "Ar" : "En";
-      return { lang, title: String(BRAND[id + "Title" + suffix] ?? "").trim(), note: String(BRAND[id + "Note" + suffix] ?? "").trim() };
+      return { lang, title: String(BRAND[id + "Title" + suffix] ?? "").trim().slice(0, 64),
+        note: state.brewNotes ? String(BRAND[id + "Note" + suffix] ?? "").trim().slice(0, 140) : "" };
     }).filter(({ title, note }) => title || note);
     if (!copy.length) return "";
-    const group = (field) => copy.filter((entry) => entry[field]).map((entry) =>
-      `<span lang="${entry.lang}" dir="${entry.lang === "ar" ? "rtl" : "ltr"}">${esc(entry[field])}</span>`).join("");
+    const group = (field) => copy.filter((entry) => entry[field]).map(({ lang, [field]: value }) =>
+      localize(lang, value)).join("");
     const mark = state.brewIcons ? `<svg class="s-brew-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BREW_MARKS[id]}</svg>` : "";
     const titles = group("title");
     const notes = group("note");
-    return `<div class="s-brew">${titles ? `<h2 class="s-brew-name">${mark}${titles}</h2>` : ""}${notes ? `<p class="s-brew-note">${titles ? "" : mark}${notes}</p>` : ""}</div>`;
+    return `<div class="s-brew" data-brew="${id}">${titles ? `<h3 class="s-brew-name">${mark}${titles}</h3>` : ""}${notes ? `<p class="s-brew-note">${titles ? "" : mark}${notes}</p>` : ""}</div>`;
   }).filter(Boolean);
   if (!entries.length) return "";
   const style = BREW_STYLES.includes(state.brewStyle) ? state.brewStyle : BREW_DEFAULTS.brewStyle;
-  return `<section class="s-brews" data-brew-style="${style}" dir="${langs[0] === "ar" ? "rtl" : "ltr"}">${entries.join("")}</section>`;
+  const heading = langs.map((lang) => {
+    const value = String(BRAND[lang === "ar" ? "brewTitleAr" : "brewTitleEn"] ?? "").trim().slice(0, 48);
+    return value ? localize(lang, value) : "";
+  }).join("");
+  return `<section class="s-brews" data-brew-style="${style}" data-brew-slot="${slot}" data-brew-size="${state.brewSize === "compact" ? "compact" : "regular"}" dir="${langs[0] === "ar" ? "rtl" : "ltr"}">${heading ? `<h2 class="s-brews-heading">${heading}</h2>` : ""}<div class="s-brews-list">${entries.join("")}</div></section>`;
 }
 
 function masthead() {
@@ -220,11 +231,13 @@ function catSection(cat, continuation) {
 
 /* ---------------- pagination: categories in catalog order, columns filled top to bottom ---------------- */
 
-function buildPages(fit = 1) {
+function buildPages(fit = 1, reserveBrewFrom = null) {
   const probe = byId("probe");
   probe.innerHTML = "";
   const nCols = columnsFor(state.paper);
   const pages = [];
+  const endBrew = brewsHTML("end");
+  let lastHot;
 
   const newPage = (index) => {
     const art = document.createElement("article");
@@ -244,8 +257,9 @@ function buildPages(fit = 1) {
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
     art.innerHTML =
       masthead() +
-      (index === 0 ? featureHTML() + brewsHTML() : "") +
+      (index === 0 ? featureHTML() : "") +
       `<div class="s-grid">${'<div class="s-col"></div>'.repeat(nCols)}</div>` +
+      (reserveBrewFrom !== null && index >= reserveBrewFrom ? endBrew : "") +
       footer();
     probe.appendChild(art);
 
@@ -262,6 +276,7 @@ function buildPages(fit = 1) {
       page.col += 1;
       page.section = null;
     } else {
+      if (reserveBrewFrom !== null) page.art.querySelector(".s-brews")?.remove();
       page = newPage(pages.length);
       pages.push(page);
     }
@@ -316,7 +331,39 @@ function buildPages(fit = 1) {
         sec.querySelector(".s-items").appendChild(el);
       }
     });
+    if (isHot(cat) && sec.querySelector(".s-item")) lastHot = { page, section: sec };
   });
+
+  if (endBrew && reserveBrewFrom === null) {
+    const fits = (col, limit) => [...col.children].every((node) => {
+      const box = node.getBoundingClientRect();
+      const last = node.querySelector(".s-item:last-child, .s-cat-head");
+      const items = node.querySelector(".s-items");
+      const bottomPad = parseFloat(getComputedStyle(node).paddingBottom) || 0;
+      return Math.max(box.bottom, (items || last || node).getBoundingClientRect().bottom + bottomPad) <= limit + 0.5;
+    });
+    const tryAfter = (target, markup, ok) => {
+      target.insertAdjacentHTML("afterend", markup);
+      if (ok()) return true;
+      target.nextElementSibling.remove();
+      return false;
+    };
+    const automatic = state.brewPlacement !== "end";
+    let placed = false;
+    if (automatic && lastHot && !lastHot.section.nextElementSibling) {
+      const col = lastHot.section.parentElement;
+      placed = tryAfter(lastHot.section, brewsHTML("hot"), () => fits(col, lastHot.page.limit));
+    }
+    const grid = page.art.querySelector(".s-grid");
+    if (!placed) placed = tryAfter(grid, endBrew, () => page.cols.every((col) => fits(col, grid.getBoundingClientRect().bottom)));
+    if (!placed && automatic && nCols > 1) {
+      // Fill a real gap only after the hot-drinks and full-width positions have failed.
+      const candidates = page.cols.filter((col) => col.lastElementChild)
+        .sort((a, b) => a.lastElementChild.getBoundingClientRect().bottom - b.lastElementChild.getBoundingClientRect().bottom);
+      placed = candidates.some((col) => tryAfter(col.lastElementChild, brewsHTML("column"), () => fits(col, page.limit)));
+    }
+    if (!placed) return buildPages(fit, page.index);
+  }
 
   const spill = pages.length > 1;
   const html = pages.map((p) => p.art.outerHTML).join("");
@@ -410,6 +457,11 @@ function wrapSheets(html) {
 function renderCanvas() {
   const canvas = byId("canvas");
   canvas.innerHTML = wrapSheets(RENDERERS[state.preset]());
+  canvas.querySelectorAll(".s-brews").forEach((section) => {
+    section.tabIndex = 0;
+    section.title = "Edit brew features";
+    section.setAttribute("aria-label", "Brew features. Press Enter to edit.");
+  });
 
   const n = canvas.children.length;
   byId("stageMeta").textContent = `${PAPER_LABEL[state.paper]} · ${n} page${n > 1 ? "s" : ""}`;
@@ -1007,7 +1059,7 @@ function syncSegments() {
     seg.querySelectorAll("button").forEach((b) => {
       const active = String(state[key]) === b.dataset.value;
       b.classList.toggle("is-active", active);
-      if (key === "brewStyle") b.setAttribute("aria-pressed", String(active));
+      if (key.startsWith("brew")) b.setAttribute("aria-pressed", String(active));
     });
   });
 }

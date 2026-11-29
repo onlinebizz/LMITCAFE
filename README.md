@@ -172,12 +172,20 @@ page, and Opening hours adds a line under the address in the foot. Typing in
 either turns it on.
 
 In **Content → Words on the page → Brew features**, turn on V60 Pour Over,
-Espresso or both. Edit each title and note in Arabic and English, choose Fine
-rules, Soft panels or Tasting strip, and show or hide the line illustrations.
-The features are off by default. When enabled, they sit above the menu columns
-on the first page, take their typography and colours from the active design
-and stack on phone paper. The starting notes are editable; check the selection
-counts before printing. These features do not edit the live menu catalog.
+Espresso or both. Auto fit tries Hot Drinks first, then the end of the menu,
+then usable space in the final menu columns. End of menu keeps the brews together
+after the catalog and before the contact details. The section never sits under
+the masthead. It takes its typography and colours from the active design and
+stacks on phone paper.
+
+Choose Menu list, Fine rules, Soft panels, Tasting strip, Framed menu,
+Rule & accent or Editorial. Change the size, order, bilingual heading, titles
+and notes; hide notes or illustrations without losing their settings.
+Click the brews on the preview to jump straight to these controls. They are off
+by default and do not edit the live menu catalog. Check the editable selection
+counts before printing. The latest whole-menu designs in Design → Ready made
+designs are House Press, Forest Signature, Linen Service, Naskh Studio, Brass
+Ledger and Olive Paper.
 
 Further content controls: a bilingual note line above the foot (VAT or allergy
 note), a New, Signature or Seasonal label on any item, hiding an item without

@@ -248,7 +248,8 @@
   const scroller = document.querySelector(".panel");
 
   function goToFold(id) {
-    const f = document.querySelector(`.fold[data-fold="${id}"]`);
+    const group = id === "brew" ? byId("brewSettings") : null;
+    const f = group?.closest(".fold") || document.querySelector(`.fold[data-fold="${id}"]`);
     if (!f) return;
     const panel = f.closest(".tabpanel");
     if (!panel.classList.contains("is-active")) document.querySelector(`.tab[data-tab="${panel.dataset.panel}"]`).click();
@@ -258,20 +259,21 @@
     }
     f.open = true;
     saveFolds();
+    const target = group || f;
     // scroll so the section heading sits just under the sticky tabs
     const tabs = document.querySelector(".tabs");
     const pinned = (tabs ? tabs.offsetHeight : 0) + (jump ? jump.offsetHeight : 0);
     // On a phone the panel is part of the page, so the window scrolls instead.
     if (scroller.scrollHeight > scroller.clientHeight + 1) {
-      const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
       scroller.scrollTo({ top, behavior: "smooth" });
     } else {
-      window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - pinned - 4, behavior: "smooth" });
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - pinned - 4, behavior: "smooth" });
     }
     f.classList.remove("is-flash");
     void f.offsetWidth;
     f.classList.add("is-flash");
-    f.querySelector(".fold__sum").focus({ preventScroll: true });
+    (group?.querySelector("button") || f.querySelector(".fold__sum")).focus({ preventScroll: true });
   }
   window.goToFold = goToFold;
 

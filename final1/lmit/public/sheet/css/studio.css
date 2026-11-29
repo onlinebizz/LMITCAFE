@@ -821,6 +821,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .preset__sw[data-accent="olive"] i { background: #6d7a34; }
 .preset__sw[data-accent="teal"] i { background: #1c5c5a; }
 .preset__sw[data-accent="plum"] i { background: #6a3460; }
+
+.brew-settings .seg + .seg { margin-top: 0.5rem; }
+.brew-settings .seg--wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media screen {
+  #canvas .s-brews { cursor: pointer; }
+  #canvas .s-brews:hover, #canvas .s-brews:focus-visible {
+    outline: 1px dashed var(--accent);
+    outline-offset: 3px;
+  }
+}
 .preset__sw[data-ground="plum"][data-accent="rose"] i { background: #eba7b4; }
 .preset__sw[data-ground="coal"][data-accent="clay"] i { background: #e3a27f; }
 

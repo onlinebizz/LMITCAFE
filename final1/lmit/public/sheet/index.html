@@ -509,18 +509,42 @@
           <label class="switch"><input type="checkbox" data-bool="feature"><span></span></label>
         </div>
       </section>
-      <section class="group">
+      <section class="group brew-settings" id="brewSettings">
         <h2 class="group__title">Brew features</h2>
-        <p class="group__hint">Add either brew below the masthead. The illustrations, text and rules follow the current sheet design.</p>
-        <div class="seg" data-opt="brewStyle" role="group" aria-label="Brew feature design">
+        <p class="group__hint">Auto fits the brews near Hot Drinks or in available space. End of menu keeps them together above the contact details.</p>
+        <div class="seg" data-opt="brewPlacement" role="group" aria-label="Brew placement">
+          <button type="button" data-value="auto">Auto fit</button>
+          <button type="button" data-value="end">End of menu</button>
+        </div>
+        <h3 class="subhead subhead--block">Brew design</h3>
+        <div class="seg seg--wrap" data-opt="brewStyle" role="group" aria-label="Brew feature design">
+          <button type="button" data-value="list">Menu list</button>
           <button type="button" data-value="rule">Fine rules</button>
           <button type="button" data-value="inset">Soft panels</button>
           <button type="button" data-value="strip">Tasting strip</button>
+          <button type="button" data-value="frame">Framed menu</button>
+          <button type="button" data-value="band">Rule &amp; accent</button>
+          <button type="button" data-value="editorial">Editorial</button>
+        </div>
+        <h3 class="subhead subhead--block">Size and order</h3>
+        <div class="seg" data-opt="brewSize" role="group" aria-label="Brew size">
+          <button type="button" data-value="regular">Regular</button>
+          <button type="button" data-value="compact">Compact</button>
+        </div>
+        <div class="seg" data-opt="brewOrder" role="group" aria-label="Brew order">
+          <button type="button" data-value="v60">V60 first</button>
+          <button type="button" data-value="espresso">Espresso first</button>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show notes</h3>
+          <label class="switch"><input type="checkbox" data-bool="brewNotes" aria-label="Show brew notes"><span></span></label>
         </div>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show illustrations</h3>
           <label class="switch"><input type="checkbox" data-bool="brewIcons" aria-label="Show brew illustrations"><span></span></label>
         </div>
+        <label class="field field--stack"><span>Brew section heading, English</span><input id="brewTitleEn" type="text" maxlength="48" placeholder="Leave blank to hide"></label>
+        <label class="field field--stack"><span>Brew section heading, Arabic</span><input id="brewTitleAr" type="text" maxlength="48" placeholder="اتركه فارغًا لإخفائه" dir="rtl"></label>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show V60</h3>
           <label class="switch"><input type="checkbox" data-bool="v60" aria-label="Show V60"><span></span></label>

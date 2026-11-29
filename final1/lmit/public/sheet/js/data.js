@@ -16,6 +16,8 @@ const BRAND = {
   hoursAr: "",
   featEn: "",
   featAr: "",
+  brewTitleEn: "Brew bar",
+  brewTitleAr: "ركن القهوة",
   v60TitleEn: "V60 Pour Over",
   v60TitleAr: "ترشيح يدوي V60",
   v60NoteEn: "5 coffee selections. Price varies by coffee.",
@@ -329,5 +331,41 @@ const PRESETS = [
     name: "Café Board",
     note: "Charcoal panels, chalky capitals",
     look: { ground: "coal", accent: "olive", catStyle: "panel", nameCase: "caps", chip: "solid", latin: "josefin", arfont: "tajawal", texture: "dots", price: "bare", hotMode: false }
+  },
+  {
+    id: "housepress",
+    name: "House Press",
+    note: "Warm stationery, centred mark and fine rules",
+    look: { ground: "cream", accent: "forest", head: "center", latin: "cormorant", arfont: "markazi", frame: "line", colRule: true, tint: true, hotMode: false }
+  },
+  {
+    id: "forestsignature",
+    name: "Forest Signature",
+    note: "Forest and brass, inset category panels",
+    look: { ground: "dark", accent: "brass", frame: "corners", head: "center", catStyle: "panel", density: "tight", latin: "playfair", arfont: "plex", ruleTone: "accent", tint: true, hotMode: false }
+  },
+  {
+    id: "linenservice",
+    name: "Linen Service",
+    note: "Sand linen, two-column café ledger",
+    look: { ground: "sand", accent: "clay", texture: "linen", cols: "2", flow: "stack", arpos: "beside", leaders: true, latin: "fraunces", arfont: "tajawal", colRule: true, hotMode: false }
+  },
+  {
+    id: "naskhstudio",
+    name: "Naskh Studio",
+    note: "Arabic first, white paper and forest bands",
+    look: { ground: "white", accent: "forest", lead: "ar", arfont: "naskh", latin: "marcellus", catStyle: "band", tint: true, hotMode: false }
+  },
+  {
+    id: "brassledger",
+    name: "Brass Ledger",
+    note: "Navy board, cream masthead and numbered lists",
+    look: { ground: "navy", accent: "brass", head: "banner", catStyle: "number", arpos: "beside", leaders: true, colRule: true, latin: "jost", arfont: "cairo", tint: true, hotMode: false }
+  },
+  {
+    id: "olivepaper",
+    name: "Olive Paper",
+    note: "Sage paper, corner frame and outline prices",
+    look: { ground: "sage", accent: "olive", frame: "corners", catStyle: "ornament", chip: "pill", density: "tight", latin: "bodoni", arfont: "amiri", head: "center", hotMode: false }
   }
 ];

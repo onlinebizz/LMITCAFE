@@ -787,22 +787,56 @@
 
 /* Optional brew features use normal page flow and the sheet's live tokens. */
 .s-brews {
+  --brew-pad: 1.6mm;
+  --brew-align: flex-start;
   flex: none;
+  min-inline-size: 0;
+  margin-top: 4mm;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.s-brews-list {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 3mm;
-  margin-top: 3mm;
+  gap: 2.5mm;
+}
+.s-brews-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5mm 3mm;
+  align-items: baseline;
+  justify-content: var(--brew-align);
+  padding-block-end: 1.2mm;
+  border-block-end: 1px solid var(--rule);
+  margin: 0;
   color: var(--ink);
+  font: 500 0.72em/1.35 var(--name-font);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.s-brews-heading [lang="ar"] {
+  font-family: var(--ar-font);
+  font-size: calc(1em * var(--ar));
+  letter-spacing: 0;
+}
+.s-brews[data-brew-slot="end"] { --brew-align: center; margin-top: 3mm; }
+.s-brews[data-brew-slot="end"] .s-brews-heading { justify-content: center; }
+.s-brews[data-brew-slot="end"] .s-brew { text-align: center; }
+.sheet[data-tint="on"] .s-brews-heading { color: var(--accent); }
+.s-brews[data-brew-slot="hot"] .s-brews-list,
+.s-brews[data-brew-slot="column"] .s-brews-list,
+.sheet[data-paper="phone"] .s-brews-list {
+  grid-auto-flow: row;
+  gap: 0;
 }
 .s-brew {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-inline-size: 0;
-  padding: 1.8mm 2.5mm;
-  text-align: center;
-  overflow-wrap: anywhere;
+  padding: var(--brew-pad) 1.4mm;
+  text-align: start;
 }
 .s-brew-mark {
   flex: none;
@@ -815,31 +849,60 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: center;
+  justify-content: var(--brew-align);
   gap: 0.2mm 2mm;
   margin: 0;
 }
-.s-brew-name { font: 600 1em/1.2 var(--name-font); }
+.s-brew-name { font: 600 0.96em/1.2 var(--name-font); }
 .s-brew-note { font-size: 0.88em; line-height: 1.3; }
 .s-brew-name + .s-brew-note { margin-top: 0.5mm; }
 .s-brew [lang="ar"] { font-family: var(--ar-font); font-size: calc(1em * var(--ar)); }
-.s-brew [dir] { max-inline-size: 100%; }
-.s-brews[data-brew-style="rule"] .s-brew { border-block: 1px solid var(--rule); }
+.s-brews [dir] { max-inline-size: 100%; }
+.s-brews[data-brew-size="compact"] { --brew-pad: 0.9mm; margin-top: 2.5mm; }
+.s-brews[data-brew-size="compact"] .s-brew-mark { width: 3.6mm; height: 3.6mm; }
+.s-brews[data-brew-size="compact"] .s-brew-note { font-size: 0.83em; }
+.s-brews[data-brew-style="list"] .s-brew { border-block-end: 1px solid var(--rule); }
+.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name:has(.s-brew-mark) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.s-brews[data-brew-style="list"]:not([data-brew-slot="end"]) .s-brew-name:has(.s-brew-mark) [lang] {
+  grid-column: 2;
+}
+.s-brews[data-brew-style="rule"] .s-brew { border-block-end: 1px solid var(--rule); }
+.s-brews[data-brew-style="rule"],
+.s-brews[data-brew-style="inset"],
+.s-brews[data-brew-style="strip"],
+.s-brews[data-brew-style="editorial"] { --brew-align: center; }
+.s-brews:is([data-brew-style="rule"], [data-brew-style="inset"], [data-brew-style="strip"], [data-brew-style="editorial"]) .s-brew { text-align: center; }
 .s-brews[data-brew-style="inset"] .s-brew {
   border: 1px solid var(--rule);
   background: color-mix(in srgb, var(--ink) 4%, var(--paper));
 }
-.s-brews[data-brew-style="strip"] {
+.s-brews[data-brew-style="inset"] .s-brews-list { gap: 1mm; }
+.s-brews[data-brew-style="inset"] .s-brews-heading { border: 0; }
+.s-brews[data-brew-style="strip"] .s-brews-list {
   gap: 0;
   border-block: 1px solid var(--accent);
 }
+.s-brews[data-brew-style="strip"] .s-brews-heading { border: 0; }
 .s-brews[data-brew-style="strip"] .s-brew + .s-brew { border-inline-start: 1px solid var(--rule); }
-.sheet .s-brews + .s-grid { margin-top: 4mm; }
-.sheet[data-paper="phone"] .s-brews { grid-auto-flow: row; gap: 1mm; }
+.s-brews[data-brew-style="strip"]:not([data-brew-slot="end"]) .s-brew + .s-brew,
 .sheet[data-paper="phone"] .s-brews[data-brew-style="strip"] .s-brew + .s-brew {
   border-inline-start: 0;
   border-block-start: 1px solid var(--rule);
 }
+.s-brews[data-brew-style="frame"] { border: 1px solid var(--rule); padding: 1.5mm; }
+.s-brews[data-brew-style="frame"] .s-brew { padding-inline: 0; }
+.s-brews[data-brew-style="band"] .s-brew { border-inline-start: 2px solid var(--accent); }
+.s-brews[data-brew-style="band"] .s-brews-list { margin-top: 1.2mm; gap: 1.4mm; }
+.s-brews[data-brew-style="editorial"] .s-brews-heading { border: 0; }
+.s-brews[data-brew-style="editorial"] .s-brew-name { font-size: 1.09em; font-weight: 500; }
+.s-brews[data-brew-style="editorial"] .s-brews-list { border-block: 1px solid var(--rule); }
 
 /* ---------- opening hours, stacked under the address ---------- */
 
