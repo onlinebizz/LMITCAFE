@@ -939,3 +939,4 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fold > .group:last-child { border-bottom: 0; }
 
 .is-filtered { display: none !important; }
+.subhead--block { display: block; margin: 16px 0 8px; }

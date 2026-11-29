@@ -88,12 +88,42 @@ function qFootHTML() {
     </div>`;
 }
 
+const QR_LABEL = {
+  qrLook: { square: "squares", soft: "soft", dots: "dots" },
+  qrSize: { s: "small", m: "medium", l: "large" },
+  qrColor: { ink: "ink", eyes: "accent corners", accent: "accent" },
+  qrPos: { start: "start", mid: "middle", end: "end" }
+};
+
+function qQrHTML() {
+  const cyc = (key, title) =>
+    `<button class="qbar__b" data-q="cycle" data-key="${key}" data-vals="${Object.keys(QR_LABEL[key]).join(",")}">${title} ${esc(QR_LABEL[key][state[key]] || "")}</button>`;
+  return `<div class="qbar__head"><span>QR code</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields qbar__fields--one">
+      <input class="qbar__in" data-qf="qrUrl" value="${esc(BRAND.qrUrl || "")}" placeholder="Link" aria-label="QR link" dir="ltr">
+    </div>
+    <div class="qbar__fields">
+      <input class="qbar__in" data-qf="qrCapEn" value="${esc(BRAND.qrCapEn || "")}" placeholder="Caption" aria-label="Caption">
+      <input class="qbar__in qbar__in--ar" data-qf="qrCapAr" value="${esc(BRAND.qrCapAr || "")}" placeholder="التعليق" dir="rtl" aria-label="Arabic caption">
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      ${cyc("qrLook", "Shape")}
+      ${cyc("qrColor", "Colour")}
+      ${cyc("qrSize", "Size")}
+      ${cyc("qrPos", "Place")}
+      <button class="qbar__b${state.qrLogo ? " is-on" : ""}" data-q="toggle" data-key="qrLogo">Centre mark</button>
+      <button class="qbar__b${state.qrCap ? " is-on" : ""}" data-q="toggle" data-key="qrCap">Caption</button>
+      <button class="qbar__b" data-q="toggle" data-key="qr">Remove</button>
+    </div>`;
+}
+
 function targetEl() {
   const c = byId("canvas");
   if (quick.kind === "item") return c.querySelector(`.s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
   if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head`);
   if (quick.kind === "top") return c.querySelector(".s-top");
   if (quick.kind === "foot") return c.querySelector(".s-foot") || c.querySelector(".s-note");
+  if (quick.kind === "qr") return c.querySelector(".s-qr");
   return null;
 }
 
@@ -127,6 +157,7 @@ function renderBar(focusField) {
     html = qCatHTML(cat, quick.ci);
   } else if (quick.kind === "top") html = qTopHTML();
   else if (quick.kind === "foot") html = qFootHTML();
+  else if (quick.kind === "qr" && state.qr) html = qQrHTML();
   else return closeBar();
   bar.innerHTML = html;
   bar.hidden = false;
@@ -253,6 +284,12 @@ function onBarClick(e) {
       state.frame = { none: "line", line: "double", double: "corners", corners: "none" }[state.frame] || "none";
       syncUI();
       return renderBar();
+    case "cycle": {
+      const vals = b.dataset.vals.split(",");
+      state[b.dataset.key] = vals[(vals.indexOf(String(state[b.dataset.key])) + 1) % vals.length];
+      syncUI();
+      return renderBar();
+    }
     case "vat":
       BRAND.noteEn = "Prices include VAT";
       BRAND.noteAr = "الأسعار شاملة ضريبة القيمة المضافة";
@@ -275,7 +312,11 @@ function onBarInput(e) {
   else if (k === "cen") cat.en = f.value;
   else if (k === "car") cat.ar = f.value;
   else if (k === "tagline") state.taglineText = f.value;
-  else if (k === "noteEn" || k === "noteAr") {
+  else if (k === "qrUrl") BRAND.qrUrl = f.value.trim();
+  else if (k === "qrCapEn" || k === "qrCapAr") {
+    BRAND[k] = f.value;
+    if (f.value.trim()) state.qrCap = true;
+  } else if (k === "noteEn" || k === "noteAr") {
     BRAND[k] = f.value;
     if (f.value.trim()) state.noteOn = true;
     renderSocialFields();
@@ -482,7 +523,9 @@ function wireQuick() {
     const head = e.target.closest(".s-cat-head");
     const top = e.target.closest(".s-top");
     const foot = e.target.closest(".s-foot, .s-note");
-    if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
+    const qr = e.target.closest(".s-qr");
+    if (qr) openBar("qr");
+    else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
     else if (head) openBar("cat", +head.closest(".s-cat").dataset.ci);
     else if (top) openBar("top");
     else if (foot) openBar("foot");

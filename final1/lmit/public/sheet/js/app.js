@@ -13,6 +13,12 @@ const state = {
   socialIG: true,
   socialTT: true,
   qr: false,
+  qrLook: "soft",
+  qrLogo: true,
+  qrSize: "m",
+  qrColor: "eyes",
+  qrCap: true,
+  qrPos: "mid",
   showHours: false,
   feature: false,
   approved: false,
@@ -146,7 +152,16 @@ function footer() {
       : "";
   const qr =
     state.qr && BRAND.qrUrl && typeof QR !== "undefined"
-      ? `<span class="s-qr">${QR.svg(BRAND.qrUrl)}<span class="s-qr-cap"><span>Scan for the menu</span><span class="s-ar-inline">امسح لعرض القائمة</span></span></span>`
+      ? `<span class="s-qr" data-size="${state.qrSize}" data-color="${state.qrColor}" data-pos="${state.qrPos}">${QR.svg(BRAND.qrUrl, {
+          look: state.qrLook,
+          logo: state.qrLogo
+        })}${
+          state.qrCap && (BRAND.qrCapEn || BRAND.qrCapAr)
+            ? `<span class="s-qr-cap">${BRAND.qrCapEn ? `<span class="s-qr-en">${esc(BRAND.qrCapEn)}</span>` : ""}${
+                BRAND.qrCapAr ? `<span class="s-ar-inline s-qr-ar">${esc(BRAND.qrCapAr)}</span>` : ""
+              }</span>`
+            : ""
+        }</span>`
       : "";
   if (!left && !social && !qr) return note;
   return `${note}<footer class="s-foot${qr ? " s-foot--qr" : ""}">
@@ -420,7 +435,7 @@ function renderPresets() {
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
 const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
-  "tagline", "taglineText", "socialIG", "socialTT", "qr", "showHours", "feature", "approved"];
+  "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved"];
 const history = { past: [], future: [], last: null, busy: false };
 
 function snapshot() {
@@ -449,6 +464,8 @@ function restore(json) {
   );
   Object.assign(SOCIAL, data.social || {});
   Object.assign(BRAND, data.brand || {});
+  // the first QR default pointed at the site, which has no menu page; it now opens the map
+  if (!BRAND.qrUrl || BRAND.qrUrl === "https://l.lmitcafe.workers.dev/") BRAND.qrUrl = "https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA";
   return true;
 }
 

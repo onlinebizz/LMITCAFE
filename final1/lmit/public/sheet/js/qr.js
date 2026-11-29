@@ -1,13 +1,18 @@
 /* A small QR code maker for the foot of the sheet. Byte mode, error correction
-   level M, versions 1 to 10, which holds any web address up to 213 bytes.
+   level M or Q, versions 1 to 10 (up to 213 bytes at M, 151 at Q).
    It follows ISO/IEC 18004 and returns SVG markup with no style attributes, so
    it renders under the site CSP. No dependency and nothing fetched. */
 
 const QR = (() => {
-  // error correction level M, indexed by version
-  const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
-  const BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  // error correction per level, indexed by version; Q survives a logo in the middle
+  const LEVELS = {
+    M: { bits: 0, ecc: [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], blocks: [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5] },
+    Q: { bits: 3, ecc: [0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24], blocks: [0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8] }
+  };
   const MAX_VER = 10;
+  let ECC_PER_BLOCK = LEVELS.M.ecc;
+  let BLOCKS = LEVELS.M.blocks;
+  let LEVEL_BITS = 0;
 
   const gfMul = (x, y) => {
     let z = 0;
@@ -63,7 +68,11 @@ const QR = (() => {
     return out;
   }
 
-  function encode(text) {
+  function encode(text, level = "M") {
+    const L = LEVELS[level] || LEVELS.M;
+    ECC_PER_BLOCK = L.ecc;
+    BLOCKS = L.blocks;
+    LEVEL_BITS = L.bits;
     const bytes = Array.from(new TextEncoder().encode(text));
     let ver = 1;
     for (; ver <= MAX_VER; ver++) {
@@ -145,7 +154,7 @@ const QR = (() => {
     );
 
     const drawFormat = (mask) => {
-      const val = (0 << 3) | mask; // level M is 00
+      const val = (LEVEL_BITS << 3) | mask;
       let rem = val;
       for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
       const f = ((val << 10) | rem) ^ 0x5412;
@@ -257,21 +266,67 @@ const QR = (() => {
     }
     applyMask(best);
     drawFormat(best);
-    return { size, mod };
+    return { size, mod, fn };
   }
 
-  /* SVG with a four module quiet zone; the dark modules are one path. */
-  function svg(text, cls = "s-qr-code") {
-    const q = encode(text);
+  /* SVG with a four module quiet zone. Colours come from the stylesheet
+     through classes, so the code takes on the sheet's paper, ink and accent.
+     look: "square", "dots" or "soft"; logo: a centre mark (uses level Q). */
+  function svg(text, opts = {}) {
+    const look = opts.look || "square";
+    const logo = Boolean(opts.logo);
+    const q = encode(text, logo || look !== "square" ? "Q" : "M");
     if (!q) return "";
-    const n = q.size + 8;
+    const N = q.size;
+    const n = N + 8;
+    const inEye = (x, y) => (x < 8 && y < 8) || (x >= N - 8 && y < 8) || (x < 8 && y >= N - 8);
+    // the centre clearing for the logo, about a fifth of the width
+    const hole = logo ? Math.max(5, Math.round(N * 0.22) | 1) : 0;
+    const h0 = (N - hole) / 2;
+    const inHole = (x, y) => logo && x >= h0 - 0.5 && x < h0 + hole + 0.5 && y >= h0 - 0.5 && y < h0 + hole + 0.5;
+
     let d = "";
     q.mod.forEach((row, y) =>
       row.forEach((on, x) => {
-        if (on) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+        if (!on || inEye(x, y) || inHole(x, y)) return;
+        const X = x + 4;
+        const Y = y + 4;
+        // timing, alignment and format modules stay square in every look; scanners lock onto them
+        if (q.fn[y][x]) d += `M${X} ${Y}h1v1h-1z`;
+        else if (look === "dots") d += `M${X + 0.5} ${Y}a0.5 0.5 0 1 1 0 1a0.5 0.5 0 1 1 0-1z`;
+        else if (look === "soft") d += `M${X + 0.2} ${Y}h0.6a0.2 0.2 0 0 1 0.2 0.2v0.6a0.2 0.2 0 0 1-0.2 0.2h-0.6a0.2 0.2 0 0 1-0.2-0.2v-0.6a0.2 0.2 0 0 1 0.2-0.2z`;
+        else d += `M${X} ${Y}h1v1h-1z`;
       })
     );
-    return `<svg class="${cls}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n}" height="${n}" fill="#ffffff"/><path d="${d}" fill="#111511"/></svg>`;
+
+    // finder eyes: a ring of 7 and a core of 3, rounded when the look is not square
+    const r1 = look === "square" ? 0 : look === "dots" ? 1.2 : 0.8;
+    const r2 = look === "square" ? 0 : look === "dots" ? 0.7 : 0.4;
+    let eyes = "";
+    [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([ex, ey]) => {
+      const X = ex + 4;
+      const Y = ey + 4;
+      eyes += `<path class="qr-eye" fill-rule="evenodd" d="${rrect(X, Y, 7, 7, r1)}${rrect(X + 1, Y + 1, 5, 5, Math.max(0, r1 - 1))}"/>`;
+      eyes += `<path class="qr-eye-core" d="${rrect(X + 2, Y + 2, 3, 3, r2)}"/>`;
+    });
+
+    let mark = "";
+    if (logo) {
+      const w = hole - 1.2;
+      const hgt = Math.min(hole - 0.6, w * (416 / 252));
+      const iw = hgt * (252 / 416);
+      mark = `<rect class="qr-hole" x="${h0 + 4}" y="${h0 + 4}" width="${hole}" height="${hole}" rx="${look === "square" ? 0 : 1}"/>` +
+        `<image class="qr-logo" href="/sheet/assets/brand/mark-forest.png" x="${(n - iw) / 2}" y="${(n - hgt) / 2}" width="${iw}" height="${hgt}" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+
+    return `<svg class="${opts.cls || "s-qr-code"}" data-look="${look}" viewBox="0 0 ${n} ${n}"${look === "square" ? ' shape-rendering="crispEdges"' : ""} aria-hidden="true">` +
+      `<rect class="qr-tile" width="${n}" height="${n}" rx="${look === "square" ? 0 : 2}" fill="#ffffff"/>` +
+      `<path class="qr-mod" d="${d}" fill="#111511"/>${eyes}${mark}</svg>`;
+  }
+
+  function rrect(x, y, w, h, r) {
+    if (!r) return `M${x} ${y}h${w}v${h}h${-w}z`;
+    return `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
   }
 
   return { encode, svg };

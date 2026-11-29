@@ -86,7 +86,7 @@
     "Dot leaders to the price": "dots leaders lines",
     "Number the items": "numbers numbering",
     "Foot of the page": "address location instagram tiktok social footer",
-    "QR code": "qr scan link code online website",
+    "QR code": "qr scan link code map maps location google website logo dots caption",
     "Opening hours": "hours open close time timing",
     "Today's pick": "special feature highlight offer promotion pick banner",
     "Note line": "vat allergy note",
@@ -175,7 +175,7 @@
   const qrField = byId("qrUrl");
 
   /* bilingual text fields that switch their line on as soon as something is typed */
-  const TEXT_FIELDS = { hoursEn: "showHours", hoursAr: "showHours", featEn: "feature", featAr: "feature" };
+  const TEXT_FIELDS = { hoursEn: "showHours", hoursAr: "showHours", featEn: "feature", featAr: "feature", qrCapEn: "qrCap", qrCapAr: "qrCap" };
   Object.entries(TEXT_FIELDS).forEach(([id, flag]) => {
     const el = byId(id);
     if (!el) return;
@@ -221,7 +221,7 @@
     });
     qrField.addEventListener("change", () => {
       if (!qrField.value.trim()) {
-        BRAND.qrUrl = "https://l.lmitcafe.workers.dev/";
+        BRAND.qrUrl = "https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA";
         qrField.value = BRAND.qrUrl;
         renderCanvas();
       }

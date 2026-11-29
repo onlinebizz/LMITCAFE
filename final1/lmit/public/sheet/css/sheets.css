@@ -694,21 +694,47 @@
 .sheet[data-paper="phone"][data-frame="corners"]::before,
 .sheet[data-paper="a5"][data-frame="corners"]::before { --l: 9mm; }
 
-/* ---------- QR code in the foot ---------- */
+/* ---------- QR code in the foot ----------
+   The code takes the sheet's own paper and ink: dark modules on the light one
+   of the pair, so it stays dark on light and scans on boards as well. */
+
+.sheet {
+  --qr-light: var(--paper);
+  --qr-dark: var(--ink);
+  --qr-eye: var(--qr-dark);
+}
+.sheet[data-tone="dark"] { --qr-light: var(--ink); --qr-dark: var(--paper); }
+.sheet[data-tone="light"] .s-qr[data-color="eyes"],
+.sheet[data-tone="light"] .s-qr[data-color="accent"] { --qr-eye: var(--accent); }
+.sheet[data-tone="light"] .s-qr[data-color="accent"] { --qr-dark: var(--accent); }
+.sheet[data-tone="dark"] .s-qr[data-color="accent"] .qr-tile,
+.sheet[data-tone="dark"] .s-qr[data-color="accent"] .qr-hole { fill: var(--accent); }
+
+.s-qr-code .qr-tile,
+.s-qr-code .qr-hole { fill: var(--qr-light); }
+.s-qr-code .qr-mod { fill: var(--qr-dark); }
+.s-qr-code .qr-eye,
+.s-qr-code .qr-eye-core { fill: var(--qr-eye); }
 
 .s-qr {
   display: inline-flex;
   align-items: center;
   gap: 2.2mm;
   flex: none;
+  --qr-w: 16mm;
 }
+.s-qr[data-size="s"] { --qr-w: 13mm; }
+.s-qr[data-size="l"] { --qr-w: 21mm; }
+.s-qr[data-pos="start"] { order: -1; }
+.s-qr[data-pos="end"] { order: 9; }
 .s-qr-code {
   display: block;
-  width: 15mm;
-  height: 15mm;
+  width: var(--qr-w);
+  height: var(--qr-w);
   flex: none;
 }
-.sheet[data-paper="phone"] .s-qr-code { width: 13mm; height: 13mm; }
+.sheet[data-paper="phone"] .s-qr { --qr-w: 13mm; }
+.sheet[data-paper="phone"] .s-qr[data-size="l"] { --qr-w: 17mm; }
 .s-qr-cap {
   display: flex;
   flex-direction: column;
@@ -717,10 +743,11 @@
   letter-spacing: 0.08em;
   color: var(--soft);
   line-height: 1.3;
+  max-width: 34mm;
 }
 .s-qr-cap .s-ar-inline { letter-spacing: 0; }
-.sheet[data-lang="en"] .s-qr-cap .s-ar-inline { display: none; }
-.sheet[data-lang="ar"] .s-qr-cap > span:first-child { display: none; }
+.sheet[data-lang="en"] .s-qr-ar,
+.sheet[data-lang="ar"] .s-qr-en { display: none; }
 .sheet[data-paper="phone"] .s-foot--qr { flex-wrap: wrap; justify-content: center; }
 
 /* ---------- today's pick, under the masthead on the first page ---------- */

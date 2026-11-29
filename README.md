@@ -106,9 +106,14 @@ own line or beside the first, and dot leaders from name to price.
 
 Paper texture (plain, linen, dots, grid), a faint logo mark behind the menu,
 and a corner bracket page border sit with the other design controls. A QR code
-in the foot opens the online menu; its web address is editable, it is drawn
-on the page so it prints sharp, and it always prints dark on a white tile so
-it scans on dark boards too.
+in the foot opens the café on Google Maps by default; the link is editable and
+the code is drawn on the page so it prints sharp. It takes its colours from the
+menu (paper tile, ink modules, light on dark boards) and has its own options:
+shape (squares, soft, dots), colour (ink, accent corners, all accent), size,
+place in the foot (start, middle, end), the café mark in the centre and an
+editable two language caption. Click the code on the sheet to change any of
+these in one click. Timing and alignment modules stay square in every shape,
+and each shape and colour combination is checked to scan.
 
 Today's pick puts a highlighted bilingual line under the masthead on the first
 page, and Opening hours adds a line under the address in the foot. Typing in

@@ -459,14 +459,54 @@
       </section>
       <section class="group">
         <h2 class="group__title">QR code</h2>
-        <p class="note note--tight">A code in the foot that opens the online menu. It is drawn on the page, so it prints sharp at any size.</p>
-        <label class="field">
-          <span>Web address</span>
-          <input id="qrUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://l.lmitcafe.workers.dev/" dir="ltr">
-        </label>
+        <p class="note note--tight">A code in the foot that opens the café on Google Maps. It takes the colours of the design and stays dark on light so it always scans. Click it on the sheet for quick changes.</p>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show the QR code</h3>
           <label class="switch"><input type="checkbox" data-bool="qr"><span></span></label>
+        </div>
+        <label class="field">
+          <span>Link</span>
+          <input id="qrUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA" dir="ltr">
+        </label>
+        <h3 class="subhead subhead--block">Shape</h3>
+        <div class="seg" data-opt="qrLook">
+          <button data-value="square">Squares</button>
+          <button data-value="soft">Soft</button>
+          <button data-value="dots">Dots</button>
+        </div>
+        <h3 class="subhead subhead--block">Colour</h3>
+        <div class="seg" data-opt="qrColor">
+          <button data-value="ink">Ink</button>
+          <button data-value="eyes">Accent corners</button>
+          <button data-value="accent">Accent</button>
+        </div>
+        <h3 class="subhead subhead--block">Size</h3>
+        <div class="seg" data-opt="qrSize">
+          <button data-value="s">Small</button>
+          <button data-value="m">Medium</button>
+          <button data-value="l">Large</button>
+        </div>
+        <h3 class="subhead subhead--block">Place in the foot</h3>
+        <div class="seg" data-opt="qrPos">
+          <button data-value="start">Start</button>
+          <button data-value="mid">Middle</button>
+          <button data-value="end">End</button>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">LMIT mark in the centre</h3>
+          <label class="switch"><input type="checkbox" data-bool="qrLogo"><span></span></label>
+        </div>
+        <label class="field field--stack">
+          <span>Caption, English</span>
+          <input id="qrCapEn" type="text" autocomplete="off" placeholder="Find us on Google Maps">
+        </label>
+        <label class="field field--stack">
+          <span>Caption, Arabic</span>
+          <input id="qrCapAr" type="text" autocomplete="off" placeholder="موقعنا على خرائط Google" dir="rtl">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show the caption</h3>
+          <label class="switch"><input type="checkbox" data-bool="qrCap"><span></span></label>
         </div>
       </section>
       </details>
