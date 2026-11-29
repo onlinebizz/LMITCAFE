@@ -1,0 +1,64 @@
+name: Reset owner login
+
+# Sets the dashboard sign in name and password from the repository secrets
+# OWNER_LOGIN and OWNER_PASSWORD. Nothing about the login is stored in the
+# code. A random RESET_KEY is put on the Worker only for the length of this
+# run and is removed again at the end, so the reset route stays closed.
+# Run it by hand from the Actions tab after changing those two secrets.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: reset-owner
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: "13616fd19abf85a67f4bbb5d70a1ca5e"
+      SITE: https://l.lmitcafe.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+          cache: npm
+      - run: npm ci
+      - name: Open the reset route for this run
+        run: |
+          KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::$KEY"
+          echo "RESET_KEY_VALUE=$KEY" >> "$GITHUB_ENV"
+          printf '%s' "$KEY" | npx wrangler secret put RESET_KEY --name l
+      - name: Set the new sign in name and password
+        env:
+          OWNER_LOGIN: ${{ secrets.OWNER_LOGIN }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+        run: |
+          test -n "$OWNER_LOGIN" && test -n "$OWNER_PASSWORD"
+          for i in $(seq 1 20); do
+            code="$(curl -s -o /tmp/reset.json -w '%{http_code}' -X POST \
+              -u "$OWNER_LOGIN:$OWNER_PASSWORD" -H "x-reset-key: $RESET_KEY_VALUE" "$SITE/api/admin/reset")"
+            echo "attempt $i: $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            if [ "$code" = "400" ]; then cat /tmp/reset.json; exit 1; fi
+            sleep 6
+          done
+          exit 1
+      - name: Check the new login works
+        env:
+          OWNER_LOGIN: ${{ secrets.OWNER_LOGIN }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+        run: |
+          code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -u "$OWNER_LOGIN:$OWNER_PASSWORD" "$SITE/api/admin/login")"
+          echo "login: $code"
+          test "$code" = "200"
+      - name: Close the reset route
+        if: always()
+        run: echo y | npx wrangler secret delete RESET_KEY --name l

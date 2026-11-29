@@ -71,12 +71,14 @@ export async function resetOwner(req) {
   const hash = await hashPassword(password);
   const user = one('SELECT id,email FROM users ORDER BY id LIMIT 1');
   tx(() => {
-    if (user) run('UPDATE users SET pass=? WHERE id=?', hash, user.id);
+    // The reset sets both the sign in name and the password, so a lost or
+    // unwanted login can be replaced in one step.
+    if (user) run('UPDATE users SET email=?,pass=? WHERE id=?', email, hash, user.id);
     else run('INSERT INTO users(email,pass) VALUES(?,?)', email, hash);
     run('DELETE FROM sessions');
     run('DELETE FROM rate_limits');
   });
-  return { ok: true, email: user ? user.email : email };
+  return { ok: true, email };
 }
 
 // Persist rate limits so eviction and isolate restarts cannot reset a login lockout.

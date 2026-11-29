@@ -36,6 +36,10 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
 - The page lives in `final1/lmit/public/sheet/` and is served by the Worker, so
   it uses the site's own headers and needs no separate host. Edits are kept in
   the browser's local storage only; a reset returns to the live catalog.
+- Change the dashboard sign in name and password by setting the repository
+  secrets `OWNER_LOGIN` and `OWNER_PASSWORD`, then running the Reset owner login
+  workflow from the Actions tab. It opens the reset route with a random key for
+  that run only and closes it again, and it signs out every open session.
 - It is locked to the owner. Opening `/sheet` without a dashboard session goes
   to the sign in page (`/admin/?next=sheet`), which returns to the sheet after
   sign in. Reach it from the dashboard side bar (`Print the menu sheet`) or by

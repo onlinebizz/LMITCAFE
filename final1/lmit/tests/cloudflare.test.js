@@ -95,6 +95,7 @@ test('Cloudflare runtime preserves the public site and owner dashboard', { timeo
   const password = crypto.randomBytes(18).toString('hex');
   const changedPassword = crypto.randomBytes(18).toString('hex');
   const setupKey = crypto.randomBytes(32).toString('hex');
+  const resetKey = crypto.randomBytes(32).toString('hex');
   const reservation = createServer();
   await new Promise((resolve, reject) => {
     reservation.once('error', reject);
@@ -111,7 +112,7 @@ test('Cloudflare runtime preserves the public site and owner dashboard', { timeo
   async function start() {
     child = spawn(process.execPath, [
       'node_modules/wrangler/bin/wrangler.js', 'dev', '--local', '--ip', '127.0.0.1', '--port', String(port),
-      '--persist-to', dir, '--var', `ADMIN_EMAIL:${email}`, '--var', `ADMIN_PASSWORD:${password}`, '--var', `ADMIN_SETUP_KEY:${setupKey}`,
+      '--persist-to', dir, '--var', `ADMIN_EMAIL:${email}`, '--var', `ADMIN_PASSWORD:${password}`, '--var', `ADMIN_SETUP_KEY:${setupKey}`, '--var', `RESET_KEY:${resetKey}`,
     ], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
     child.stdout.on('data', (data) => { logs += data; });
     child.stderr.on('data', (data) => { logs += data; });
@@ -321,6 +322,20 @@ test('Cloudflare runtime preserves the public site and owner dashboard', { timeo
       });
       assert.equal(response.status, 429);
       assert.ok(Number(response.headers.get('retry-after')) > 0);
+    });
+    await t.test('Owner reset replaces both the sign in name and the password', async () => {
+      const name = 'new-owner-name';
+      const pw = crypto.randomBytes(12).toString('hex');
+      const authorization = `Basic ${Buffer.from(`${name}:${pw}`).toString('base64')}`;
+      assert.equal((await request('/api/admin/reset', { method: 'POST', auth: false, headers: { authorization, 'x-reset-key': 'wrong' } })).status, 403);
+      const done = await request('/api/admin/reset', { method: 'POST', auth: false, headers: { authorization, 'x-reset-key': resetKey } });
+      assert.equal(done.status, 200);
+      assert.equal(done.data.email, name);
+      assert.equal((await request('/api/admin/me')).status, 401);
+      assert.equal((await request('/api/admin/login', { method: 'POST', auth: false, body: { email, password: changedPassword } })).status, 401);
+      const signed = await request('/api/admin/login', { method: 'POST', auth: false, body: { email: name, password: pw } });
+      assert.equal(signed.status, 200);
+      assert.equal(signed.data.user.email, name);
     });
   } finally {
     await stop();
