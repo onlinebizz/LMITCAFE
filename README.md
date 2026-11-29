@@ -171,6 +171,16 @@ Today's pick puts a highlighted bilingual line under the masthead on the first
 page, and Opening hours adds a line under the address in the foot. Typing in
 either turns it on.
 
+For a separate dessert photo page, choose **Design → Page and spacing →
+Menu arrangement → Beverages + desserts**. Page one puts hot and cold drinks
+together; page two offers a Gallery or Tasting list with Fit photo or Fill
+frame. This is an optional A4 print set, not a change to the public menu. The
+original layout remains the default and its paper and column settings are kept.
+Each dessert uses the supplied menu photo where available; both cookie products
+share the original cookie photo. The classic tiramisu keeps its catalog name
+`Tiramisu`. The 3840 px photo exports are conventional upscales, not native 4K
+originals. See `final1/lmit/tools/crop-dessert-photos.sh` for the crop recipe.
+
 In **Content → Words on the page → Brew features**, turn on V60 Pour Over,
 Espresso or both. Use **Original** or **Best fit** directly above the preview.
 Original, the default, restores the full-width spot just below the masthead.
