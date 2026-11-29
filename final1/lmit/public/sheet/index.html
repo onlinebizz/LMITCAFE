@@ -72,6 +72,34 @@
       </section>
 
       <section class="group">
+        <h2 class="group__title">Arabic size</h2>
+        <div class="seg" data-opt="ar">
+          <button data-value="s">Small</button>
+          <button data-value="m">Larger</button>
+          <button data-value="l">Large</button>
+          <button data-value="xl">Largest</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Name font</h2>
+        <div class="seg" data-opt="latin">
+          <button data-value="bodoni">Bodoni</button>
+          <button data-value="marcellus">Marcellus</button>
+          <button data-value="jost">Jost</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Arabic font</h2>
+        <div class="seg" data-opt="arfont">
+          <button data-value="plex">Plex</button>
+          <button data-value="naskh">Naskh</button>
+          <button data-value="amiri">Amiri</button>
+        </div>
+      </section>
+
+      <section class="group">
         <h2 class="group__title">Density</h2>
         <div class="seg" data-opt="density">
           <button data-value="airy">Airy</button>
@@ -87,6 +115,31 @@
           <button data-value="ar">عربي</button>
           <button data-value="both">Both</button>
         </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Prices</h2>
+        <div class="seg" data-opt="price">
+          <button data-value="symbol">Riyal mark</button>
+          <button data-value="sar">SAR</button>
+          <button data-value="bare">Figure only</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Hairlines</h2>
+        <div class="seg" data-opt="rules">
+          <button data-value="hair">Rules on</button>
+          <button data-value="none">No rules</button>
+        </div>
+      </section>
+
+      <section class="group group--row">
+        <h2 class="group__title">Number the items</h2>
+        <label class="switch">
+          <input type="checkbox" id="numbersOn">
+          <span></span>
+        </label>
       </section>
 
       <section class="group group--row">
@@ -105,6 +158,19 @@
       <section class="group">
         <h2 class="group__title">Foot of the page</h2>
         <p class="note">The address sits on the left and the social handles close the sheet on the right. The phone number has been taken out of the sheet.</p>
+
+        <label class="field">
+          <span>Address, English</span>
+          <input id="placeEn" type="text" autocomplete="off" spellcheck="false" placeholder="Al Sad, Al Namas">
+        </label>
+        <label class="field">
+          <span>Address, Arabic</span>
+          <input id="placeAr" type="text" autocomplete="off" spellcheck="false" placeholder="السد، النماص" dir="rtl">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show the address</h3>
+          <label class="switch"><input type="checkbox" id="showPlace" checked><span></span></label>
+        </div>
 
         <label class="field">
           <span>Instagram</span>
@@ -131,6 +197,14 @@
           <span>Tagline under the logo</span>
           <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
         </label>
+        <label class="field">
+          <span>Menu word, English</span>
+          <input id="menuEn" type="text" autocomplete="off" spellcheck="false" placeholder="Menu">
+        </label>
+        <label class="field">
+          <span>Menu word, Arabic</span>
+          <input id="menuAr" type="text" autocomplete="off" spellcheck="false" placeholder="القائمة" dir="rtl">
+        </label>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show tagline</h3>
           <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
@@ -138,10 +212,25 @@
       </section>
 
       <section class="group">
+        <h2 class="group__title">Categories</h2>
+        <p class="note">Rename a category in either language, hide it from the sheet without losing its items, or move it up and down the page.</p>
+        <div id="catsEditor"></div>
+        <button class="ed__add" id="addCat">+ Add category</button>
+      </section>
+
+      <section class="group">
         <h2 class="group__title">Menu items</h2>
         <p class="note" id="srcNote"></p>
         <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. Edits apply live to the sheet; reloading returns to the catalog.</p>
         <div id="itemsEditor"></div>
+        <div class="price-tools">
+          <label class="field field--inline">
+            <span>Every price</span>
+            <input id="priceStep" type="number" step="1" value="1" inputmode="decimal" aria-label="Amount to add to every price">
+          </label>
+          <button class="btn" id="pricePlus">Add</button>
+          <button class="btn" id="priceMinus">Take off</button>
+        </div>
         <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
       </section>
 

@@ -24,6 +24,11 @@ name in both languages, price, order, add and remove. Edits apply live to the
 sheet for the current session, and a reset button returns to the supplied
 catalog. The hosting sandbox blocks browser storage, so no draft is written.
 
+The live copy adds Arabic size steps, name and Arabic font pairs (including the
+self hosted Marcellus and Amiri), price style, hairlines, item numbering, a
+category editor with rename, reorder, hide and add, item duplication, and a
+price shift across the whole catalog.
+
 Content rules are unchanged from the main site: the live catalog supplies every
 category, the two Italianos lead the hot list at 15 and 17 SAR because the owner
 specified them, empty categories are held back rather than printed blank, and no

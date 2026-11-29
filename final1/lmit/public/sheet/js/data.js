@@ -6,6 +6,8 @@ const BRAND = {
   nameAr: "لميت",
   place: "Al Sad, Al Namas",
   placeAr: "السد، النماص",
+  menuEn: "Menu",
+  menuAr: "القائمة",
   phone: "0590206880"
 };
 

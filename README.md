@@ -39,6 +39,25 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
 - Reach it from the owner dashboard side bar (`Print the menu sheet`) or by
   opening `/sheet` directly.
 
+### What the owner can change
+
+Design tab: direction preset, paper, ground, type scale, Arabic size (four
+steps, Arabic already runs a little larger than the Latin above it), name font
+(Bodoni Moda, Marcellus, Jost), Arabic font (Plex Arabic, Naskh, Amiri), density,
+language, price style (riyal mark, SAR, figure only), hairlines on or off, item
+numbering, and the white card behind hot drinks.
+
+Content tab: the address in both languages, its visibility, the menu word in both
+languages, the tagline, Instagram and TikTok handles with their switches,
+category names in both languages, category order, hiding a category without
+losing its items, adding a category, every item name and price, item order,
+duplicating and removing items, and a shift applied to every price at once.
+
+The two new faces, Marcellus and Amiri, are self hosted under
+`public/sheet/assets/fonts/` with their SIL Open Font License files beside them.
+Nothing is fetched from a font CDN, so the page still runs under
+`style-src 'self'` and `font-src 'self'`.
+
 ## Counter screen, customer menu and owner account
 
 - `/screen` is the Arabic counter display; `/en/screen` is its English version.

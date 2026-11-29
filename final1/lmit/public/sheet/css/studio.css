@@ -6,6 +6,8 @@
 @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/plex-arabic-400.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/plex-arabic-500.woff") format("woff"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Naskh"; src: url("../assets/fonts/noto-naskh-arabic.woff") format("woff"); font-display: swap; }
+@font-face { font-family: "Marcellus"; src: url("../assets/fonts/marcellus.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Amiri"; src: url("../assets/fonts/amiri.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --forest-950: #04170f;
@@ -490,7 +492,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ed__rows { padding: 0 10px 10px; }
 .ed__row {
   display: grid;
-  grid-template-columns: 1fr 1fr 46px 20px 20px 20px;
+  grid-template-columns: 1fr 1fr 46px 20px 20px 20px 20px;
   gap: 4px;
   align-items: center;
   padding: 3px 0;
@@ -540,6 +542,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   cursor: pointer;
 }
 .ed__add:hover { color: var(--brass); border-color: var(--brass); }
+.catrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 20px 20px 34px;
+  gap: 4px;
+  align-items: center;
+  padding: 4px 0;
+}
+.switch--mini { width: 28px; height: 17px; }
+.switch--mini span::after { top: 3px; left: 3px; width: 9px; height: 9px; }
+.switch--mini input:checked + span::after { transform: translateX(11px); }
+
+.price-tools {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 14px;
+}
+.price-tools .field { margin-top: 0; flex: 1; }
+.price-tools .btn { padding: 9px 12px; font-size: 11px; }
+
 .btn--wide {
   width: 100%;
   margin-top: 16px;

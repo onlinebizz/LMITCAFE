@@ -7,6 +7,13 @@ const state = {
   scale: "m",
   density: "std",
   lang: "both",
+  ar: "m",
+  latin: "bodoni",
+  arfont: "plex",
+  price: "symbol",
+  rules: "hair",
+  numbers: false,
+  showPlace: true,
   hotMode: true,
   tagline: true,
   socialIG: true,
@@ -22,17 +29,21 @@ const PAPER_LABEL = { a4: "A4 portrait", phone: "Phone" };
 
 const byId = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const priceHTML = (v) =>
-  v === "" || v === null || v === undefined
-    ? ""
-    : `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
-const itemHTML = (it) =>
-  `<span class="s-name">${esc(it.en)}</span><span class="s-ar">${esc(it.ar)}</span>${priceHTML(it.price)}`;
+const priceHTML = (v) => {
+  if (v === "" || v === null || v === undefined) return "";
+  if (state.price === "sar") return `<span class="s-price">${v}<em>SAR</em></span>`;
+  if (state.price === "bare") return `<span class="s-price">${v}</span>`;
+  return `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
+};
+const itemHTML = (it, index) =>
+  `<span class="s-num">${String(index + 1).padStart(2, "0")}</span><span class="s-name">${esc(it.en)}</span><span class="s-ar">${esc(it.ar)}</span>${priceHTML(it.price)}`;
 const columnsFor = (paper) => (paper === "phone" ? 1 : 3);
 
 function attrs(ground) {
   return `data-preset="${state.preset}" data-ground="${ground}" data-scale="${state.scale}"
     data-density="${state.density}" data-lang="${state.lang}" data-paper="${state.paper}"
+    data-ar="${state.ar}" data-latin="${state.latin}" data-arfont="${state.arfont}"
+    data-price="${state.price}" data-rules="${state.rules}" data-numbers="${state.numbers ? "on" : "off"}"
     data-hot="${state.hotMode ? "on" : "off"}"`;
 }
 
@@ -64,7 +75,7 @@ function masthead() {
       ${state.tagline ? `<small class="s-tag">${esc(state.taglineText || TAGLINE)}</small>` : ""}
     </div>
     <div class="s-kicker">
-      <strong><span class="s-ar-inline">القائمة</span> Menu</strong>
+      <strong><span class="s-ar-inline">${esc(BRAND.menuAr)}</span> ${esc(BRAND.menuEn)}</strong>
       <span>${esc(BRAND.place)}</span>
       <span class="s-ar-inline">${esc(BRAND.placeAr)}</span>
     </div>
@@ -83,9 +94,14 @@ function socialHTML() {
 }
 
 function footer() {
+  const place = state.showPlace
+    ? `<span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>`
+    : "";
+  const social = socialHTML();
+  if (!place && !social) return "";
   return `<footer class="s-foot">
-    <span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>
-    ${socialHTML()}
+    ${place}
+    ${social}
   </footer>`;
 }
 
@@ -119,6 +135,12 @@ function buildPages(fit = 1) {
     art.setAttribute("data-density", state.density);
     art.setAttribute("data-lang", state.lang);
     art.setAttribute("data-paper", state.paper);
+    art.setAttribute("data-ar", state.ar);
+    art.setAttribute("data-latin", state.latin);
+    art.setAttribute("data-arfont", state.arfont);
+    art.setAttribute("data-price", state.price);
+    art.setAttribute("data-rules", state.rules);
+    art.setAttribute("data-numbers", state.numbers ? "on" : "off");
     art.setAttribute("data-hot", state.hotMode ? "on" : "off");
     if (fit !== 1) art.style.setProperty("--fit", String(fit));
     art.innerHTML =
@@ -146,7 +168,7 @@ function buildPages(fit = 1) {
     return page.cols[page.col];
   };
 
-  CATEGORIES.forEach((cat) => {
+  CATEGORIES.filter((cat) => !cat.hidden).forEach((cat) => {
     // one category per column group, so the hierarchy reads in catalog order
     if (page.cols[page.col].children.length > 0) nextColumn(cat);
     let target = page.cols[page.col];
@@ -156,11 +178,11 @@ function buildPages(fit = 1) {
 
     cat.items
       .filter((it) => String(it.en || "").trim() || String(it.ar || "").trim())
-      .forEach((it) => {
+      .forEach((it, index) => {
       const el = document.createElement("div");
       el.className = "s-item";
       if (it.variant) el.dataset.variant = "true";
-      el.innerHTML = itemHTML(it);
+      el.innerHTML = itemHTML(it, index);
       sec.querySelector(".s-items").appendChild(el);
 
       if (el.getBoundingClientRect().bottom > page.limit) {
@@ -328,12 +350,33 @@ function rerenderSheet() {
 }
 
 function renderSocialFields() {
+  if (byId("placeEn")) byId("placeEn").value = BRAND.place;
+  if (byId("placeAr")) byId("placeAr").value = BRAND.placeAr;
+  if (byId("menuEn")) byId("menuEn").value = BRAND.menuEn;
+  if (byId("menuAr")) byId("menuAr").value = BRAND.menuAr;
   byId("igHandle").value = SOCIAL.instagram;
   byId("ttHandle").value = SOCIAL.tiktok;
   byId("taglineText").value = state.taglineText || TAGLINE;
   byId("showIG").checked = state.socialIG;
   byId("showTT").checked = state.socialTT;
   byId("showTagline").checked = state.tagline;
+}
+
+function renderCatsEditor() {
+  const el = byId("catsEditor");
+  if (!el) return;
+  el.innerHTML = CATEGORIES.map(
+    (c, ci) => `<div class="catrow">
+      <input class="ed__in" data-ci="${ci}" data-ck="en" value="${esc(c.en)}" placeholder="Category" aria-label="Category name">
+      <input class="ed__in ed__in--ar" data-ci="${ci}" data-ck="ar" value="${esc(c.ar)}" placeholder="القسم" aria-label="Arabic category name">
+      <button class="ed__btn" data-cmove="-1" data-ci="${ci}" aria-label="Move category up">↑</button>
+      <button class="ed__btn" data-cmove="1" data-ci="${ci}" aria-label="Move category down">↓</button>
+      <label class="switch switch--mini" title="Hide this category on the sheet">
+        <input type="checkbox" data-chide="1" data-ci="${ci}" ${c.hidden ? "checked" : ""} aria-label="Hide category">
+        <span></span>
+      </label>
+    </div>`
+  ).join("");
 }
 
 function renderItemsEditor() {
@@ -349,6 +392,7 @@ function renderItemsEditor() {
               <input class="ed__in ed__in--p" data-ci="${ci}" data-ii="${ii}" data-k="price" value="${it.price === "" ? "" : it.price}" inputmode="decimal" placeholder="0" aria-label="Price">
               <button class="ed__btn" data-move="-1" data-ci="${ci}" data-ii="${ii}" aria-label="Move up">↑</button>
               <button class="ed__btn" data-move="1" data-ci="${ci}" data-ii="${ii}" aria-label="Move down">↓</button>
+              <button class="ed__btn" data-dup="1" data-ci="${ci}" data-ii="${ii}" aria-label="Duplicate">⧉</button>
               <button class="ed__btn ed__btn--del" data-del="1" data-ci="${ci}" data-ii="${ii}" aria-label="Remove">×</button>
             </div>`
           )
@@ -360,6 +404,94 @@ function renderItemsEditor() {
 }
 
 function wireContent() {
+  byId("catsEditor").addEventListener("input", (e) => {
+    const el = e.target.closest(".ed__in");
+    if (!el) return;
+    const ci = +el.dataset.ci;
+    const cat = CATEGORIES[ci];
+    if (!cat) return;
+    cat[el.dataset.ck] = el.value;
+    const head = byId("itemsEditor").querySelectorAll(".ed__head span")[ci];
+    if (head) head.textContent = cat.en;
+    saveEdits();
+    rerenderSheet();
+  });
+
+  byId("catsEditor").addEventListener("click", (e) => {
+    const mv = e.target.closest("[data-cmove]");
+    if (!mv) return;
+    const i = +mv.dataset.ci;
+    const j = i + (+mv.dataset.cmove);
+    if (j < 0 || j >= CATEGORIES.length) return;
+    [CATEGORIES[i], CATEGORIES[j]] = [CATEGORIES[j], CATEGORIES[i]];
+    saveEdits();
+    renderCatsEditor();
+    renderItemsEditor();
+    renderCanvas();
+  });
+
+  byId("catsEditor").addEventListener("change", (e) => {
+    const hide = e.target.closest("[data-chide]");
+    if (!hide) return;
+    const cat = CATEGORIES[+hide.dataset.ci];
+    if (!cat) return;
+    cat.hidden = hide.checked;
+    saveEdits();
+    renderCanvas();
+    toast(hide.checked ? `${cat.en} is hidden from the sheet.` : `${cat.en} is back on the sheet.`);
+  });
+
+  byId("addCat").addEventListener("click", () => {
+    CATEGORIES.push({ id: `custom-${Date.now()}`, en: "New category", ar: "قسم جديد", items: [] });
+    saveEdits();
+    renderCatsEditor();
+    renderItemsEditor();
+    renderCanvas();
+    toast("Category added. Rename it and add its items.");
+  });
+
+  ["placeEn", "placeAr", "menuEn", "menuAr"].forEach((id) =>
+    byId(id).addEventListener("input", (e) => {
+      if (id === "placeEn") BRAND.place = e.target.value;
+      else if (id === "placeAr") BRAND.placeAr = e.target.value;
+      else if (id === "menuEn") BRAND.menuEn = e.target.value;
+      else BRAND.menuAr = e.target.value;
+      saveEdits();
+      rerenderSheet();
+    })
+  );
+
+  byId("showPlace").addEventListener("change", (e) => {
+    state.showPlace = e.target.checked;
+    saveEdits();
+    renderCanvas();
+  });
+
+  byId("numbersOn").addEventListener("change", (e) => {
+    state.numbers = e.target.checked;
+    saveEdits();
+    renderCanvas();
+  });
+
+  const shiftPrices = (dir) => {
+    const step = Number(byId("priceStep").value) || 0;
+    if (!step) return;
+    let touched = 0;
+    CATEGORIES.forEach((c) =>
+      c.items.forEach((it) => {
+        if (it.price === "" || it.price === null || it.price === undefined) return;
+        it.price = Math.max(0, Math.round((Number(it.price) + dir * step) * 100) / 100);
+        touched += 1;
+      })
+    );
+    saveEdits();
+    renderItemsEditor();
+    renderCanvas();
+    toast(`${dir > 0 ? "Added" : "Took off"} ${step} on ${touched} prices.`);
+  };
+  byId("pricePlus").addEventListener("click", () => shiftPrices(1));
+  byId("priceMinus").addEventListener("click", () => shiftPrices(-1));
+
   byId("itemsEditor").addEventListener("input", (e) => {
     const el = e.target.closest(".ed__in");
     if (!el) return;
@@ -375,6 +507,17 @@ function wireContent() {
     const add = e.target.closest("[data-add]");
     const del = e.target.closest("[data-del]");
     const mv = e.target.closest("[data-move]");
+    const dup = e.target.closest("[data-dup]");
+
+    if (dup) {
+      const list = CATEGORIES[+dup.dataset.ci].items;
+      const i = +dup.dataset.ii;
+      list.splice(i + 1, 0, { ...list[i] });
+      saveEdits();
+      renderItemsEditor();
+      renderCanvas();
+      return;
+    }
 
     if (add) {
       const list = CATEGORIES[+add.dataset.add].items;
@@ -427,16 +570,20 @@ function wireContent() {
   );
 
   byId("resetContent").addEventListener("click", () => {
-    CATEGORIES.forEach((c, i) => {
-      c.items = ORIGINAL_CATS[i].items.map((it) => ({ ...it }));
-    });
+    CATEGORIES.length = 0;
+    ORIGINAL_CATS.forEach((c) =>
+      CATEGORIES.push({ ...c, hidden: false, items: c.items.map((it) => ({ ...it })) })
+    );
     Object.assign(SOCIAL, ORIGINAL_SOCIAL);
+    Object.assign(BRAND, ORIGINAL_BRAND);
+    state.showPlace = true;
     state.taglineText = "";
     state.tagline = true;
     state.socialIG = true;
     state.socialTT = true;
     saveEdits();
     renderSocialFields();
+    renderCatsEditor();
     renderItemsEditor();
     renderCanvas();
     toast("Back to the catalog as it was supplied.");
@@ -459,6 +606,10 @@ function syncSocialSwitches() {
   if (ig) ig.checked = state.socialIG;
   if (tt) tt.checked = state.socialTT;
   if (tg) tg.checked = state.tagline;
+  const sp = byId("showPlace");
+  const nb = byId("numbersOn");
+  if (sp) sp.checked = state.showPlace;
+  if (nb) nb.checked = state.numbers;
 }
 
 function syncUI() {
@@ -574,6 +725,7 @@ if (byId("emptyNote")) byId("emptyNote").textContent =
   "V60 Drinks and Espresso exist in the catalog with no products yet, so they are held back rather than printed empty.";
 let ORIGINAL_CATS = CATEGORIES.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it })) }));
 const ORIGINAL_SOCIAL = { ...SOCIAL };
+const ORIGINAL_BRAND = { ...BRAND };
 
 async function bootSheet() {
   const live = await loadCatalog();
@@ -587,8 +739,10 @@ async function bootSheet() {
   }
 
   ORIGINAL_CATS = CATEGORIES.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it })) }));
+  Object.assign(ORIGINAL_BRAND, BRAND);
 
   loadEdits();
+  renderCatsEditor();
   wire();
   wireContent();
   renderSocialFields();
