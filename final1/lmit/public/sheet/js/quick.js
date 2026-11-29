@@ -127,7 +127,7 @@ function qQrHTML() {
 function targetEl() {
   const c = byId("canvas");
   if (quick.kind === "item") return c.querySelector(`.s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
-  if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head`);
+  if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head, .s-duo-title[data-ci="${quick.ci}"]`);
   if (quick.kind === "top") return c.querySelector(".s-top");
   if (quick.kind === "foot") return c.querySelector(".s-foot") || c.querySelector(".s-note");
   if (quick.kind === "qr") return c.querySelector(".s-qr");
@@ -573,6 +573,7 @@ function wireQuick() {
     if (qr) openBar("qr");
     else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
     else if (title) {
+      if (title.hasAttribute("data-ci")) return openBar("cat", +title.dataset.ci);
       closeBar();
       if (window.goToFold) window.goToFold("words");
     }

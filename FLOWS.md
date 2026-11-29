@@ -11,6 +11,7 @@
 - In Content → Words on the page, change the bilingual page titles and toggle printed descriptions. Click an item or dessert photo to edit bilingual descriptions or hide/restore its photo. Check that drafts survive arrangement switches, reload, Undo/Redo and a saved-file round trip, without changing the live catalog.
 - At phone width, switch between Edit and Preview, tap a dessert card and check the editor and document fit the screen. Confirm Original still prints in its own paper size.
 - With both languages and “Beside, one line” selected, verify narrow dessert captions stack the names and keep prices separate. Check both leading languages, optional item numbers and dot leaders, and confirm beverage and Original columns still honor the beside setting.
+- Edit a dessert name with a long word and check the card expands before a word can split. Test heading styles, title size, spacing and dividers, and add a category with “Include in dessert pages.” Check that a separate bilingual dessert pick survives a reload and prints only on the first dessert page in Both.
 
 ## Optional brew features on the menu sheet
 - Sign in as owner and open the sheet. With both features off, Classic still

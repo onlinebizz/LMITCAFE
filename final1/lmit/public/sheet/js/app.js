@@ -2,10 +2,10 @@
 
 const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
 const DUO_DEFAULTS = {
-  menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true,
+  menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true, dessertFeature: false,
   dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview"
 };
-const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr"];
+const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr", "dessertFeatEn", "dessertFeatAr"];
 const state = {
   ...BASE_LOOK,
   ...BREW_DEFAULTS,
@@ -70,7 +70,7 @@ const itemHTML = (it, index) =>
 /* The live catalog names the category "hot-drinks"; the committed copy uses "hot". */
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
-const isDesserts = (cat) => /^(dessert|desserts)$/i.test(cat.id) || /^desserts?$/i.test(cat.en);
+const isDesserts = (cat) => cat.dessertSection ?? (/^desserts?$/i.test(cat.id) || /^desserts?$/i.test(cat.en));
 const usesPhotoPages = () => state.menuFormat === "duo" || state.menuFormat === "desserts";
 const isLandscape = () => usesPhotoPages() && state.duoOrientation === "landscape";
 const isCold = (cat) => /(^|-)cold(-|$)/i.test(cat.id) || /cold drinks/i.test(cat.en);
@@ -196,12 +196,12 @@ function socialHTML() {
 }
 
 /* a highlighted line under the masthead on the first page, such as a pick of the day */
-function featureHTML() {
-  if (!state.feature || !(BRAND.featEn || BRAND.featAr)) return "";
+function featureHTML(en = BRAND.featEn, ar = BRAND.featAr, enabled = state.feature) {
+  if (!enabled || !(en || ar)) return "";
   return `<p class="s-feature"><span class="s-feature-k"><span class="s-feature-en">Today's pick</span><span class="s-ar-inline s-feature-ar">اختيار اليوم</span></span>${
-    BRAND.featEn ? `<span class="s-feature-en">${esc(BRAND.featEn)}</span>` : ""
-  }${BRAND.featEn && BRAND.featAr ? `<i class="s-dot s-feature-dot">·</i>` : ""}${
-    BRAND.featAr ? `<span class="s-ar-inline s-feature-ar">${esc(BRAND.featAr)}</span>` : ""
+    en ? `<span class="s-feature-en">${esc(en)}</span>` : ""
+  }${en && ar ? `<i class="s-dot s-feature-dot">·</i>` : ""}${
+    ar ? `<span class="s-ar-inline s-feature-ar">${esc(ar)}</span>` : ""
   }</p>`;
 }
 
@@ -388,26 +388,34 @@ function buildDuoPages() {
   probe.replaceChildren();
   const pages = [];
   const drinks = CATEGORIES.filter((cat) => !cat.hidden && !isDesserts(cat));
-  const desserts = CATEGORIES.filter((cat) => !cat.hidden && isDesserts(cat));
   const visible = (cat) => cat.items.map((it, index) => ({ it, index }))
     .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()));
+  const desserts = CATEGORIES.filter((cat) => !cat.hidden && isDesserts(cat) && visible(cat).length);
   const rows = (cat, entries) => entries.map(({ it, index }) => {
-    const descriptions = !state.duoDescriptions ? "" : [["en", it.descEn], ["ar", it.descAr]].map(([lang, text]) => text
+    const copies = [["en", it.descEn], ["ar", it.descAr]];
+    if (state.lead === "ar" && isDesserts(cat)) copies.reverse();
+    const descriptions = !state.duoDescriptions ? "" : copies.map(([lang, text]) => text
       ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(text)}</span>` : "").join("");
     return `<div class="s-duo-row" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"><div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
   }).join("");
-  const page = (kind, first = false) => {
+  const page = (kind, first = false, cat = null) => {
     const art = sheetArticle("a4", 2);
     art.dataset.duo = kind;
     art.dataset.orientation = isLandscape() ? "landscape" : "portrait";
     art.dataset.dessertLayout = state.dessertLayout;
     art.dataset.dessertFraming = state.dessertFraming;
     const label = kind === "beverages" ? ["Beverages", "المشروبات"] :
-      [desserts[0]?.en || "Desserts", desserts[0]?.ar || "الحلويات"];
-    const en = String(BRAND[kind + "TitleEn"] ?? "").trim() || label[0];
-    const ar = String(BRAND[kind + "TitleAr"] ?? "").trim() || label[1];
-    const title = `<header class="s-duo-title"><h1 lang="en">${esc(en)}</h1><p lang="ar" dir="rtl">${esc(ar)}</p></header>`;
-    art.innerHTML = masthead() + (first ? featureHTML() + (kind === "beverages" ? brewsHTML() : "") : "") + title +
+      [cat?.en || "Desserts", cat?.ar || "الحلويات"];
+    const customTitle = kind === "beverages" || !cat || cat === desserts[0];
+    const en = (customTitle ? String(BRAND[kind + "TitleEn"] ?? "").trim() : "") || label[0];
+    const ar = (customTitle ? String(BRAND[kind + "TitleAr"] ?? "").trim() : "") || label[1];
+    const number = cat ? ` data-n="${String(desserts.indexOf(cat) + 1).padStart(2, "0")}"` : "";
+    const editableCategory = cat && !customTitle ? ` data-ci="${CATEGORIES.indexOf(cat)}"` : "";
+    const title = `<header class="s-duo-title"${number}${editableCategory}><h1 lang="en" dir="ltr">${esc(en)}</h1><p lang="ar" dir="rtl">${esc(ar)}</p></header>`;
+    const feature = !first ? "" : kind === "beverages" ? featureHTML() + brewsHTML() :
+      state.dessertFeature ? featureHTML(BRAND.dessertFeatEn || "", BRAND.dessertFeatAr || "", true) :
+      state.menuFormat === "desserts" ? featureHTML() : "";
+    art.innerHTML = masthead() + feature + title +
       `<div class="s-duo-body"><div class="s-duo-content"></div></div>` +
       footer();
     probe.append(art);
@@ -458,7 +466,6 @@ function buildDuoPages() {
     }
   }
 
-  let body = page("desserts", state.menuFormat === "desserts");
   const visiblePhoto = (it) => it.sheetPhotoHidden ? "" : itemPhoto(it);
   // Prefer whole words. Give the caption the price column first, then let an
   // unusually long word use more than one card column before breaking it.
@@ -472,8 +479,9 @@ function buildDuoPages() {
     if (overflows(card)) card.dataset.captionSpan = "all";
     if (overflows(card)) card.dataset.captionOverlong = "";
   };
-  let hasDesserts = false;
+  if (!desserts.length) page("desserts").innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
   for (const cat of desserts) {
+    let body = page("desserts", cat === desserts[0], cat);
     const entries = visible(cat);
     for (let i = 0; i < entries.length; i++) {
       const first = entries[i];
@@ -492,15 +500,13 @@ function buildDuoPages() {
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
       fitCaption(card);
-      hasDesserts = true;
       if (body.children.length > 1 && !fits(body)) {
         card.remove();
-        body = page("desserts");
+        body = page("desserts", false, cat);
         body.append(card);
       }
     }
   }
-  if (!hasDesserts) body.innerHTML = `<p class="s-duo-desc" lang="en">No desserts to show.</p><p class="s-duo-desc" lang="ar" dir="rtl">لا توجد حلويات لعرضها.</p>`;
   const html = pages.map((art) => art.outerHTML).join("");
   probe.replaceChildren();
   return html;
@@ -934,6 +940,7 @@ function renderCatsEditor() {
         <input type="checkbox" data-chide="1" data-ci="${ci}" ${c.hidden ? "checked" : ""} aria-label="Hide category">
         <span></span>
       </label>
+      <label class="catrow__desserts"><input type="checkbox" data-dessert-section data-ci="${ci}" ${isDesserts(c) ? "checked" : ""}> Include in dessert pages</label>
     </div>`
   ).join("");
 }
@@ -970,6 +977,10 @@ function renderItemsEditor() {
 function wireContent() {
   [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => byId(key).addEventListener("input", (e) => {
     BRAND[key] = e.target.value;
+    if (key.startsWith("dessertFeat") && e.target.value.trim() && !state.dessertFeature) {
+      state.dessertFeature = true;
+      syncBools();
+    }
     rerenderSheet();
   }));
   byId("catsEditor").addEventListener("input", (e) => {
@@ -979,6 +990,8 @@ function wireContent() {
     const cat = CATEGORIES[ci];
     if (!cat) return;
     cat[el.dataset.ck] = el.value;
+    const dessert = el.closest(".catrow")?.querySelector("[data-dessert-section]");
+    if (dessert) dessert.checked = isDesserts(cat);
     const head = byId("itemsEditor").querySelectorAll(".ed__head span")[ci];
     if (head) head.textContent = cat.en;
     saveEdits();
@@ -999,6 +1012,13 @@ function wireContent() {
   });
 
   byId("catsEditor").addEventListener("change", (e) => {
+    const section = e.target.closest("[data-dessert-section]");
+    if (section) {
+      const cat = CATEGORIES[+section.dataset.ci];
+      if (cat) cat.dessertSection = section.checked;
+      renderCanvas();
+      return;
+    }
     const hide = e.target.closest("[data-chide]");
     if (!hide) return;
     const cat = CATEGORIES[+hide.dataset.ci];
@@ -1171,6 +1191,7 @@ function wireContent() {
     Object.assign(BRAND, ORIGINAL_BRAND);
     DUO_TITLE_FIELDS.forEach((key) => delete BRAND[key]);
     Object.assign(state, BREW_DEFAULTS);
+    state.dessertFeature = false;
     syncFeatureFields();
     syncSegments();
     syncBools();
@@ -1196,6 +1217,9 @@ function syncSegments() {
   byId("originalPageOptions").hidden = usesPhotoPages();
   byId("duoWords").hidden = !usesPhotoPages();
   byId("beverageTitles").hidden = state.menuFormat !== "duo";
+  byId("brewFeatures").hidden = state.menuFormat === "desserts";
+  byId("hotCardControl").hidden = usesPhotoPages();
+  byId("catsEditor").dataset.photoPages = String(usesPhotoPages());
   document.querySelectorAll(".seg").forEach((seg) => {
     const key = seg.dataset.opt;
     seg.querySelectorAll("button").forEach((b) => {
@@ -1343,9 +1367,12 @@ function openCompare() {
     .map((id) => {
       const markup = RENDERERS[id]();
       const first = markup.slice(0, markup.indexOf("</article>") + 10);
+      const dessert = state.menuFormat === "duo"
+        ? markup.split("</article>").find((part) => part.includes('data-duo="desserts"'))
+        : null;
       return `<div class="compare__cell">
         <h3>${esc(PRESETS.find((p) => p.id === id).name)}</h3>
-        <div class="compare__frame"><div class="sheet-wrap">${first}</div></div>
+        <div class="compare__frame"><div class="sheet-wrap">${first}</div>${dessert ? `<div class="sheet-wrap">${dessert}</article></div>` : ""}</div>
       </div>`;
     })
     .join("");

@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=photo-pages">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=photo-caption-room">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=dessert-controls">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=dessert-controls">
 <link rel="stylesheet" href="/sheet/css/print-common.css" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -183,7 +183,7 @@
       </section>
       <section class="group">
         <h2 class="group__title">Space between categories</h2>
-        <p class="group__hint">The gap above each new category.</p>
+        <p class="group__hint">The space above categories and around dessert page headings.</p>
         <div class="seg" data-opt="catGap">
           <button data-value="tight">Close</button>
           <button data-value="std">Standard</button>
@@ -257,7 +257,7 @@
         <div class="group__txt"><h2 class="group__title">Faint logo behind the menu</h2><p class="group__hint">A very light LMIT mark in the middle of the page.</p></div>
         <label class="switch"><input type="checkbox" data-bool="watermark"><span></span></label>
       </section>
-      <section class="group group--row">
+      <section class="group group--row" id="hotCardControl">
         <div class="group__txt"><h2 class="group__title">Hot drinks in white and grey</h2><p class="group__hint">Hot drinks sit on their own white card.</p></div>
         <label class="switch">
           <input type="checkbox" id="hotMode" checked>
@@ -494,7 +494,7 @@
       <p class="fold__hint">Categories and items, their names, prices and order.</p>
       <section class="group">
         <h2 class="group__title">Categories</h2>
-        <p class="note">Rename a category in either language, hide it from the sheet without losing its items, or move it up and down the page.</p>
+        <p class="note">Rename, hide or reorder categories. In the photo arrangements, choose which categories get dessert pages.</p>
         <div id="catsEditor"></div>
         <button class="ed__add" id="addCat">+ Add category</button>
       </section>
@@ -521,13 +521,19 @@
       <p class="fold__hint">The tagline, today's pick and the note line.</p>
       <section class="group" id="duoWords" hidden>
         <h2 class="group__title">Beverage and dessert pages</h2>
-        <p class="group__hint">Leave a title blank to use the default. Click an item in the preview to edit its description.</p>
+        <p class="group__hint">Leave a title blank to use the default. The dessert title applies to the first dessert category; additional categories use their own names. Click an item in the preview to edit its description.</p>
         <div id="beverageTitles">
           <label class="field"><span>Beverage title, English</span><input id="beveragesTitleEn" type="text" maxlength="80" placeholder="Beverages"></label>
           <label class="field"><span>Beverage title, Arabic</span><input id="beveragesTitleAr" type="text" maxlength="80" placeholder="المشروبات" dir="rtl"></label>
         </div>
         <label class="field"><span>Dessert title, English</span><input id="dessertsTitleEn" type="text" maxlength="80" placeholder="Desserts"></label>
         <label class="field"><span>Dessert title, Arabic</span><input id="dessertsTitleAr" type="text" maxlength="80" placeholder="الحلويات" dir="rtl"></label>
+        <label class="field"><span>Dessert pick, English</span><input id="dessertFeatEn" type="text" maxlength="160"></label>
+        <label class="field"><span>Dessert pick, Arabic</span><input id="dessertFeatAr" type="text" maxlength="160" dir="rtl"></label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show dessert pick</h3>
+          <label class="switch"><input type="checkbox" data-bool="dessertFeature" aria-label="Show dessert pick"><span></span></label>
+        </div>
         <div class="group--row group--row--flat">
           <h3 class="subhead">Show item descriptions</h3>
           <label class="switch"><input type="checkbox" data-bool="duoDescriptions" aria-label="Show item descriptions"><span></span></label>
@@ -569,7 +575,7 @@
           <label class="switch"><input type="checkbox" data-bool="feature"><span></span></label>
         </div>
       </section>
-      <section class="group">
+      <section class="group" id="brewFeatures">
         <h2 class="group__title">Brew features</h2>
         <p class="group__hint">Add either brew below the masthead. The illustrations, text and rules follow the current sheet design.</p>
         <div class="seg" data-opt="brewStyle" role="group" aria-label="Brew feature design">
@@ -770,8 +776,8 @@
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=photo-caption-room"></script>
-<script src="/sheet/js/quick.js?v=photo-pages"></script>
+<script src="/sheet/js/app.js?v=dessert-controls"></script>
+<script src="/sheet/js/quick.js?v=dessert-controls"></script>
 <script src="/sheet/js/panel.js?v=photo-pages"></script>
 <script src="/sheet/js/check.js?v=photo-pages"></script>
 <script src="/sheet/js/mobile.js"></script>
