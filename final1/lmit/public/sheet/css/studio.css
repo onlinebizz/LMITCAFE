@@ -259,6 +259,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 .seg button:last-child { border-right: 0; }
+.seg--rows { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg--rows button:nth-child(3n) { border-right: 0; }
+.seg--rows button:nth-child(n + 4) { border-top: 1px solid var(--line); }
 .seg button:hover { color: var(--cream); }
 .seg button.is-active { background: rgba(201, 162, 87, 0.14); color: var(--cream); }
 

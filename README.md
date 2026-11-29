@@ -104,6 +104,14 @@ a centred masthead, logo size, category title style (capitals, ornament, band,
 framed), a line or double page border, Arabic first, the second language on its
 own line or beside the first, and dot leaders from name to price.
 
+Structural options change the layout itself, not just colours: a banner
+masthead (a solid band across the top of the page), numbered or soft panel
+category titles, item names in capitals, prices in outline or solid pills and
+thin lines between the columns. New layout in Quick edits picks a fresh
+combination of these and keeps the colours and fonts. Eight presets are built
+on them: Poster, Gallery, Bulletin, Atelier, Stamp, Index, Banner Night and
+Café Board.
+
 Paper texture (plain, linen, dots, grid), a faint logo mark behind the menu,
 and a corner bracket page border sit with the other design controls. A QR code
 in the foot opens the café on Google Maps by default; the link is editable and

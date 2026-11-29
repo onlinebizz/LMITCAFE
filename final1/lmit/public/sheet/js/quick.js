@@ -378,7 +378,9 @@ function stepText(dir) {
 
 function inkSaver() {
   Object.assign(state, { ground: "white", accent: "ink", tint: false, frame: "none" });
-  if (state.catStyle === "band") state.catStyle = "caps";
+  if (state.catStyle === "band" || state.catStyle === "panel") state.catStyle = "caps";
+  if (state.head === "banner") state.head = "split";
+  if (state.chip === "solid") state.chip = "pill";
   syncUI();
   toast("Ink saver: white paper, no filled bands or coloured accents.");
 }
@@ -424,6 +426,29 @@ function fonts() {
   toast(`${name}. Press again for another pairing, Undo goes back.`);
 }
 
+/* the structural settings, picked so they sit together */
+function randomLayout() {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  return {
+    catStyle: pick(["caps", "ornament", "band", "box", "number", "panel"]),
+    head: pick(["split", "center", "banner"]),
+    chip: pick(["none", "none", "pill", "solid"]),
+    nameCase: pick(["normal", "normal", "caps"]),
+    colRule: Math.random() < 0.4
+  };
+}
+
+const LAYOUT_KEYS = ["catStyle", "head", "chip", "nameCase", "colRule"];
+function newLayout() {
+  const now = LAYOUT_KEYS.map((k) => state[k]).join("/");
+  let next = randomLayout();
+  for (let i = 0; i < 6 && LAYOUT_KEYS.map((k) => next[k]).join("/") === now; i++) next = randomLayout();
+  Object.assign(state, next);
+  syncUI();
+  const names = { split: "logo left", center: "centred", banner: "banner" };
+  toast(`New layout: ${names[state.head]} masthead, ${{ caps: "capital", ornament: "ornament", band: "band", box: "framed", number: "numbered", panel: "panel" }[state.catStyle]} titles. Press again for another, Undo goes back.`);
+}
+
 function surprise() {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const base = pick(PRESETS);
@@ -433,8 +458,7 @@ function surprise() {
       const [ground, accent] = pick(PAIRS);
       return { ground, accent };
     })(),
-    catStyle: pick(["caps", "ornament", "band", "box"]),
-    head: pick(["split", "center"]),
+    ...randomLayout(),
     ...(() => {
       const [latin, arfont] = pick(FONT_PAIRS);
       return { latin, arfont };
@@ -490,6 +514,7 @@ const QUICK = {
     toast(state.lead === "ar" ? "Arabic now leads." : "English now leads.");
   },
   surprise,
+  layout: newLayout,
   colours,
   fonts,
   resetLook,

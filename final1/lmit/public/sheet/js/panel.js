@@ -74,13 +74,16 @@
     "Columns on A4": "column two three",
     "Category placement": "flow stack follow",
     Density: "spacing space compact airy tight",
-    Masthead: "header top centre center logo",
+    Masthead: "header top centre center logo banner band strip",
     "Logo size": "logo small large",
     "Page border": "frame border corners line double",
     Language: "english arabic both",
     "Leading language": "order first rtl arabic",
     "Second language": "beside below line",
-    "Category titles": "heading title band box ornament caps",
+    "Category titles": "heading title band box ornament caps number numbered panel card",
+    "Item names": "name case capitals uppercase caps",
+    "Price style": "price chip pill tag badge solid outline",
+    "Lines between columns": "column rule divider line vertical separator",
     Prices: "riyal sar currency price",
     Hairlines: "rules lines divider",
     "Dot leaders to the price": "dots leaders lines",
@@ -163,7 +166,8 @@
     type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`),
     layout: () => join(seg("paper"), state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`),
     lang: () => join(seg("lang"), state.lang === "both" && seg("lead")),
-    detail: () => join(seg("catStyle"), seg("price"), on(state.leaders, "Leaders"), on(state.numbers, "Numbered")),
+    detail: () =>
+      join(seg("catStyle"), seg("price"), state.chip !== "none" ? seg("chip") : "", on(state.leaders, "Leaders"), on(state.colRule, "Column lines"), on(state.numbers, "Numbered")),
     menu: () => {
       const items = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
       return join(`${CATEGORIES.length} categories`, `${items} items`);

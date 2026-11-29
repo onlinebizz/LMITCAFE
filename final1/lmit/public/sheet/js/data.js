@@ -120,7 +120,10 @@ const BASE_LOOK = {
   arpos: "below",
   hotMode: true,
   texture: "none",
-  watermark: false
+  watermark: false,
+  chip: "none",
+  nameCase: "normal",
+  colRule: false
 };
 
 const PRESETS = [
@@ -264,5 +267,53 @@ const PRESETS = [
     name: "Ledger",
     note: "Two columns, one line per item",
     look: { cols: "2", flow: "stack", arpos: "beside", leaders: true, latin: "jost", accent: "forest", tint: true, catStyle: "caps" }
+  },
+  {
+    id: "poster",
+    name: "Poster",
+    note: "Forest banner, big numbered sections",
+    look: { head: "banner", catStyle: "number", latin: "playfair", accent: "brass", colRule: true, rules: "none", tint: true }
+  },
+  {
+    id: "gallery",
+    name: "Gallery",
+    note: "White panels, capital names, airy",
+    look: { ground: "white", accent: "ink", catStyle: "panel", nameCase: "caps", latin: "josefin", arfont: "tajawal", density: "airy", rules: "none", price: "bare", hotMode: false }
+  },
+  {
+    id: "bulletin",
+    name: "Bulletin",
+    note: "Banner, column lines, solid price pills",
+    look: { ground: "stone", accent: "navy", head: "banner", chip: "solid", colRule: true, latin: "jost", arfont: "cairo", price: "bare", catStyle: "caps", hotMode: false }
+  },
+  {
+    id: "atelier",
+    name: "Atelier",
+    note: "Blush panels, Cormorant, outline prices",
+    look: { ground: "blush", accent: "rose", catStyle: "panel", chip: "pill", latin: "cormorant", arfont: "markazi", head: "center", rules: "none", tint: true, hotMode: false }
+  },
+  {
+    id: "stamp",
+    name: "Stamp",
+    note: "Clay numerals, capitals, corner marks",
+    look: { ground: "sand", accent: "clay", catStyle: "number", nameCase: "caps", frame: "corners", latin: "fraunces", arfont: "messiri", texture: "linen", tint: true, hotMode: false }
+  },
+  {
+    id: "index",
+    name: "Index",
+    note: "Two columns, numbered, ruled between",
+    look: { ground: "white", accent: "teal", cols: "2", flow: "stack", arpos: "beside", catStyle: "number", colRule: true, leaders: true, latin: "jost", arfont: "kufi", price: "bare", hotMode: false }
+  },
+  {
+    id: "bannernight",
+    name: "Banner Night",
+    note: "Navy board, cream banner, brass pills",
+    look: { ground: "navy", accent: "brass", head: "banner", chip: "pill", catStyle: "ornament", latin: "bodoni", arfont: "amiri", tint: true, rules: "none", hotMode: false }
+  },
+  {
+    id: "chalk",
+    name: "Café Board",
+    note: "Charcoal panels, chalky capitals",
+    look: { ground: "coal", accent: "olive", catStyle: "panel", nameCase: "caps", chip: "solid", latin: "josefin", arfont: "tajawal", texture: "dots", price: "bare", hotMode: false }
   }
 ];

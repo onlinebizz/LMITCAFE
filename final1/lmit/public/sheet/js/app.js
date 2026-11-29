@@ -41,7 +41,8 @@ const TAG_ORDER = ["", "new", "sig", "season"];
 /* Every setting written onto the sheet as a data attribute. */
 const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
-  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture"
+  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture",
+  "chip", "nameCase"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -95,7 +96,8 @@ const ICON = {
 };
 
 function masthead() {
-  const dark = isDarkGround(state.ground);
+  // a banner masthead is a solid ink band, so the lockup flips to the other colour
+  const dark = isDarkGround(state.ground) !== (state.head === "banner");
   const logo = dark ? "lockup-cream" : "lockup-forest";
   return `<header class="s-top">
     <div>
@@ -179,7 +181,8 @@ function catSection(cat, continuation) {
   sec.setAttribute("data-cat", cat.id);
   sec.setAttribute("data-ci", String(CATEGORIES.indexOf(cat)));
   if (card) sec.setAttribute("data-card", "true");
-  sec.innerHTML = `<div class="s-cat-head"><h2>${esc(cat.en)}</h2>${cont}<span class="s-ar-title">${esc(cat.ar)}</span></div>
+  const n = String(CATEGORIES.indexOf(cat) + 1).padStart(2, "0");
+  sec.innerHTML = `<div class="s-cat-head" data-n="${n}"><h2>${esc(cat.en)}</h2>${cont}<span class="s-ar-title">${esc(cat.ar)}</span></div>
     <div class="s-items"></div>`;
   return sec;
 }
@@ -203,6 +206,7 @@ function buildPages(fit = 1) {
     art.setAttribute("data-ncols", String(nCols));
     art.setAttribute("data-tone", isDarkGround(state.ground) ? "dark" : "light");
     art.setAttribute("data-watermark", state.watermark ? "on" : "off");
+    art.setAttribute("data-col-rule", state.colRule ? "on" : "off");
     // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
     // for styles, so a style attribute is dropped once the markup is re-parsed
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));

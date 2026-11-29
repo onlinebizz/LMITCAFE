@@ -64,7 +64,8 @@
           <button class="quick__b" data-quick="ink" title="White paper, no filled bands, for cheap printing">Ink saver</button>
           <button class="quick__b" data-quick="colours" title="A new paper and accent pairing that reads well">New colours</button>
           <button class="quick__b" data-quick="fonts" title="A new English and Arabic font pairing chosen to sit well together">New font pair</button>
-          <button class="quick__b" data-quick="surprise" title="A random mix of fonts, colours and title styles">Surprise me</button>
+          <button class="quick__b" data-quick="layout" title="A new masthead, title style, price style and column lines, keeping colours and fonts">New layout</button>
+          <button class="quick__b quick__b--wide" data-quick="surprise" title="A random mix of fonts, colours, layout and title styles">Surprise me</button>
           <button class="quick__b quick__b--wide" data-quick="resetLook" title="Undo every design tweak since the design was chosen">Reset this design</button>
         </div>
         <h3 class="quick__label">Menu</h3>
@@ -233,6 +234,7 @@
         <div class="seg" data-opt="head">
           <button data-value="split">Logo left</button>
           <button data-value="center">Centred</button>
+          <button data-value="banner">Banner</button>
         </div>
       </section>
       <section class="group">
@@ -284,11 +286,28 @@
         <summary class="fold__sum"><span class="fold__name">Titles, prices and lines</span><span class="fold__meta" data-meta="detail"></span></summary>
       <section class="group">
         <h2 class="group__title">Category titles</h2>
-        <div class="seg" data-opt="catStyle">
+        <div class="seg seg--rows" data-opt="catStyle">
           <button data-value="caps">Capitals</button>
           <button data-value="ornament">Ornament</button>
           <button data-value="band">Band</button>
           <button data-value="box">Framed</button>
+          <button data-value="number">Numbered</button>
+          <button data-value="panel">Panel</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Item names</h2>
+        <div class="seg" data-opt="nameCase">
+          <button data-value="normal">As written</button>
+          <button data-value="caps">Capitals</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Price style</h2>
+        <div class="seg" data-opt="chip">
+          <button data-value="none">Plain</button>
+          <button data-value="pill">Outline pill</button>
+          <button data-value="solid">Solid pill</button>
         </div>
       </section>
       <section class="group">
@@ -309,6 +328,10 @@
       <section class="group group--row">
         <h2 class="group__title">Dot leaders to the price</h2>
         <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
+      </section>
+      <section class="group group--row">
+        <h2 class="group__title">Lines between columns</h2>
+        <label class="switch"><input type="checkbox" data-bool="colRule"><span></span></label>
       </section>
       <section class="group group--row">
         <h2 class="group__title">Number the items</h2>
