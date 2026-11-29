@@ -140,7 +140,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .shell {
   display: grid;
-  grid-template-columns: 304px minmax(0, 1fr);
+  grid-template-columns: 336px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: calc(100dvh - 64px);
 }
 
