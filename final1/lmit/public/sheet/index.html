@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="/sheet/css/studio.css">
 <link rel="stylesheet" href="/sheet/css/sheets.css">
 <link rel="stylesheet" href="/sheet/css/print-common.css" media="print">
-<link rel="stylesheet" href="/sheet/css/print-a4.css" media="print">
+<link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
+<link rel="stylesheet" href="/sheet/css/print-a5.css" media="print not all" id="a5Rule">
 <link rel="stylesheet" href="/sheet/css/print-phone.css" media="print not all" id="phoneRule">
 </head>
 <body>
@@ -24,6 +25,11 @@
   <div class="bar__mid" id="barTitle">House</div>
 
   <div class="bar__actions">
+    <button class="btn btn--icon" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+    <button class="btn btn--icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+    <button class="btn" id="exportBtn" title="Save this design and its content as a file">Save file</button>
+    <button class="btn" id="importBtn" title="Open a design saved as a file">Open file</button>
+    <input type="file" id="importFile" accept="application/json,.json" hidden>
     <button class="btn" id="compareBtn">Compare</button>
     <button class="btn" id="printBtn">Print</button>
     <button class="btn btn--solid" id="approveBtn">Approve design</button>
@@ -41,7 +47,8 @@
     <div class="tabpanel is-active" data-panel="design">
 
       <section class="group">
-        <h2 class="group__title">Direction</h2>
+        <h2 class="group__title">Ready made designs</h2>
+        <p class="note note--tight">Choose a starting design, then tune it with the controls below.</p>
         <div class="presets" id="presets"></div>
       </section>
 
@@ -49,6 +56,7 @@
         <h2 class="group__title">Paper</h2>
         <div class="seg" data-opt="paper">
           <button data-value="a4">A4</button>
+          <button data-value="a5">A5</button>
           <button data-value="phone">Phone</button>
         </div>
       </section>
@@ -58,8 +66,89 @@
         <div class="seg" data-opt="ground">
           <button data-value="cream">Cream</button>
           <button data-value="white">White</button>
+          <button data-value="sand">Sand</button>
           <button data-value="dark">Forest</button>
         </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Accent colour</h2>
+        <div class="seg" data-opt="accent">
+          <button data-value="brass">Brass</button>
+          <button data-value="forest">Forest</button>
+          <button data-value="clay">Clay</button>
+          <button data-value="ink">Ink</button>
+        </div>
+      </section>
+
+      <section class="group group--row">
+        <h2 class="group__title">Accent on titles and prices</h2>
+        <label class="switch"><input type="checkbox" data-bool="tint"><span></span></label>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Columns on A4</h2>
+        <div class="seg" data-opt="cols">
+          <button data-value="3">Three</button>
+          <button data-value="2">Two</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Category placement</h2>
+        <div class="seg" data-opt="flow">
+          <button data-value="column">Own column</button>
+          <button data-value="stack">Follow on</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Masthead</h2>
+        <div class="seg" data-opt="head">
+          <button data-value="split">Logo left</button>
+          <button data-value="center">Centred</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Logo size</h2>
+        <div class="seg" data-opt="logo">
+          <button data-value="s">Small</button>
+          <button data-value="m">Standard</button>
+          <button data-value="l">Large</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Category titles</h2>
+        <div class="seg" data-opt="catStyle">
+          <button data-value="caps">Capitals</button>
+          <button data-value="ornament">Ornament</button>
+          <button data-value="band">Band</button>
+          <button data-value="box">Framed</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Page border</h2>
+        <div class="seg" data-opt="frame">
+          <button data-value="none">None</button>
+          <button data-value="line">Line</button>
+          <button data-value="double">Double</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2 class="group__title">Leading language</h2>
+        <div class="seg" data-opt="lead">
+          <button data-value="en">English first</button>
+          <button data-value="ar">العربية أولا</button>
+        </div>
+      </section>
+
+      <section class="group group--row">
+        <h2 class="group__title">Dot leaders to the price</h2>
+        <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
       </section>
 
       <section class="group">
@@ -192,6 +281,23 @@
       </section>
 
       <section class="group">
+        <h2 class="group__title">Note line</h2>
+        <p class="note">A short line above the foot, such as a VAT or allergy note. Typing turns it on.</p>
+        <label class="field field--stack">
+          <span>Note, English</span>
+          <input id="noteEn" type="text" autocomplete="off" placeholder="Prices include VAT">
+        </label>
+        <label class="field field--stack">
+          <span>Note, Arabic</span>
+          <input id="noteAr" type="text" autocomplete="off" placeholder="الأسعار شاملة الضريبة" dir="rtl">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show the note</h3>
+          <label class="switch"><input type="checkbox" data-bool="noteOn"><span></span></label>
+        </div>
+      </section>
+
+      <section class="group">
         <h2 class="group__title">Masthead line</h2>
         <label class="field field--stack">
           <span>Tagline under the logo</span>
@@ -221,7 +327,7 @@
       <section class="group">
         <h2 class="group__title">Menu items</h2>
         <p class="note" id="srcNote"></p>
-        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. Edits apply live to the sheet; reloading returns to the catalog.</p>
+        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. ★ gives an item a New, Signature or Seasonal label; ● hides it from the sheet without deleting it. Edits are kept in this browser.</p>
         <div id="itemsEditor"></div>
         <div class="price-tools">
           <label class="field field--inline">
@@ -231,6 +337,7 @@
           <button class="btn" id="pricePlus">Add</button>
           <button class="btn" id="priceMinus">Take off</button>
         </div>
+        <button class="btn btn--wide" id="livePrices">Update prices from the live menu</button>
         <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
       </section>
 

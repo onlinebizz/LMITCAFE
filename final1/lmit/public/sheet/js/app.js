@@ -1,18 +1,12 @@
 /* Menu Studio: state, renderers, controls. */
 
 const state = {
+  ...BASE_LOOK,
   preset: "classic",
   paper: "a4",
-  ground: "cream",
-  scale: "m",
-  density: "std",
   lang: "both",
-  ar: "m",
-  latin: "bodoni",
-  arfont: "plex",
-  price: "symbol",
-  rules: "hair",
   numbers: false,
+  noteOn: false,
   showPlace: true,
   hotMode: true,
   tagline: true,
@@ -24,8 +18,22 @@ const state = {
 };
 
 const PX = 96 / 25.4;
-const PAPER = { a4: { w: 210, h: 297 }, phone: { w: 118, h: 236 } };
-const PAPER_LABEL = { a4: "A4 portrait", phone: "Phone" };
+const PAPER = { a4: { w: 210, h: 297 }, a5: { w: 148, h: 210 }, phone: { w: 118, h: 236 } };
+const PAPER_LABEL = { a4: "A4 portrait", a5: "A5 table card", phone: "Phone" };
+
+/* Small labels a dish can carry, in both languages. */
+const TAGS = {
+  new: { en: "New", ar: "جديد" },
+  sig: { en: "Signature", ar: "مميز" },
+  season: { en: "Seasonal", ar: "موسمي" }
+};
+const TAG_ORDER = ["", "new", "sig", "season"];
+
+/* Every setting written onto the sheet as a data attribute. */
+const SHEET_ATTRS = [
+  "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
+  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead"
+];
 
 const byId = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -35,11 +43,13 @@ const priceHTML = (v) => {
   if (state.price === "bare") return `<span class="s-price">${v}</span>`;
   return `<span class="s-price"><i class="s-cur" role="img" aria-label="Saudi riyal"></i>${v}</span>`;
 };
+const badge = (it, lang) => (TAGS[it.tag] ? `<b class="s-badge">${esc(TAGS[it.tag][lang])}</b>` : "");
 const itemHTML = (it, index) =>
-  `<span class="s-num">${String(index + 1).padStart(2, "0")}</span><span class="s-name">${esc(it.en)}</span><span class="s-ar">${esc(it.ar)}</span>${priceHTML(it.price)}`;
+  `<span class="s-num">${String(index + 1).padStart(2, "0")}</span><span class="s-name">${esc(it.en)}${badge(it, "en")}</span><span class="s-lead" aria-hidden="true"></span><span class="s-ar">${esc(it.ar)}${badge(it, "ar")}</span>${priceHTML(it.price)}`;
 /* The live catalog names the category "hot-drinks"; the committed copy uses "hot". */
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
-const columnsFor = (paper) => (paper === "phone" ? 1 : 3);
+const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
+const attrName = (k) => "data-" + k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase());
 
 function attrs(ground) {
   return `data-preset="${state.preset}" data-ground="${ground}" data-scale="${state.scale}"
@@ -69,7 +79,7 @@ const ICON = {
 };
 
 function masthead() {
-  const dark = state.preset === "night" || state.ground === "dark";
+  const dark = state.ground === "dark";
   const logo = dark ? "lockup-cream" : "lockup-forest";
   return `<header class="s-top">
     <div>
@@ -100,8 +110,14 @@ function footer() {
     ? `<span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>`
     : "";
   const social = socialHTML();
-  if (!place && !social) return "";
-  return `<footer class="s-foot">
+  const note =
+    state.noteOn && (BRAND.noteEn || BRAND.noteAr)
+      ? `<p class="s-note">${BRAND.noteEn ? `<span class="s-note-en">${esc(BRAND.noteEn)}</span>` : ""}${
+          BRAND.noteEn && BRAND.noteAr ? `<i class="s-dot s-note-dot">·</i>` : ""
+        }${BRAND.noteAr ? `<span class="s-ar-inline s-note-ar">${esc(BRAND.noteAr)}</span>` : ""}</p>`
+      : "";
+  if (!place && !social) return note;
+  return `${note}<footer class="s-foot">
     ${place}
     ${social}
   </footer>`;
@@ -128,22 +144,14 @@ function buildPages(fit = 1) {
   const pages = [];
 
   const newPage = (index) => {
-    const ground = state.preset === "night" ? "dark" : state.ground;
     const art = document.createElement("article");
     art.className = "sheet";
-    art.setAttribute("data-preset", state.preset);
-    art.setAttribute("data-ground", ground);
-    art.setAttribute("data-scale", state.scale);
-    art.setAttribute("data-density", state.density);
-    art.setAttribute("data-lang", state.lang);
-    art.setAttribute("data-paper", state.paper);
-    art.setAttribute("data-ar", state.ar);
-    art.setAttribute("data-latin", state.latin);
-    art.setAttribute("data-arfont", state.arfont);
-    art.setAttribute("data-price", state.price);
-    art.setAttribute("data-rules", state.rules);
+    SHEET_ATTRS.forEach((k) => art.setAttribute(attrName(k), String(state[k])));
     art.setAttribute("data-numbers", state.numbers ? "on" : "off");
     art.setAttribute("data-hot", state.hotMode ? "on" : "off");
+    art.setAttribute("data-leaders", state.leaders ? "on" : "off");
+    art.setAttribute("data-tint", state.tint ? "on" : "off");
+    art.setAttribute("data-ncols", String(nCols));
     // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
     // for styles, so a style attribute is dropped once the markup is re-parsed
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
@@ -174,14 +182,15 @@ function buildPages(fit = 1) {
 
   CATEGORIES.filter((cat) => !cat.hidden).forEach((cat) => {
     // one category per column group, so the hierarchy reads in catalog order
-    if (page.cols[page.col].children.length > 0) nextColumn(cat);
+    // "stack" lets a category follow the one above it in the same column
+    if (state.flow !== "stack" && page.cols[page.col].children.length > 0) nextColumn(cat);
     let target = page.cols[page.col];
     let sec = catSection(cat, false);
     target.appendChild(sec);
     page.section = { cat, sec };
 
     cat.items
-      .filter((it) => String(it.en || "").trim() || String(it.ar || "").trim())
+      .filter((it) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()))
       .forEach((it, index) => {
       const el = document.createElement("div");
       el.className = "s-item";
@@ -196,7 +205,8 @@ function buildPages(fit = 1) {
 
         target = nextColumn(cat);
         if (!page.section || page.section.cat !== cat) {
-          sec = catSection(cat, true);
+          // a heading left alone at the foot of a column moves on with its first item
+          sec = catSection(cat, !empty);
           target.appendChild(sec);
           page.section = { cat, sec };
         } else {
@@ -265,19 +275,24 @@ async function loadCatalog() {
 
 /* ---------------- registry ---------------- */
 
+const lookOf = (id) => ({ ...BASE_LOOK, ...((PRESETS.find((p) => p.id === id) || {}).look || {}) });
+
+/* The active design renders with every tweak the owner made. Any other
+   design renders with its own starting look, for comparison. */
 function build(preset) {
-  const saved = state.preset;
-  state.preset = preset;
+  if (preset === state.preset) return buildPages();
+  const saved = { ...state };
+  Object.assign(state, lookOf(preset), { preset });
   const html = buildPages();
-  state.preset = saved;
+  Object.assign(state, saved);
   return html;
 }
 
-const RENDERERS = {
-  classic: () => build("classic"),
-  price: () => build("price"),
-  night: () => build("night")
-};
+const RENDERERS = new Proxy({}, { get: (_, id) => () => build(String(id)) });
+
+function applyPreset(id) {
+  Object.assign(state, lookOf(id), { preset: id });
+}
 
 /* ---------------- canvas ---------------- */
 
@@ -300,11 +315,16 @@ function renderCanvas() {
     hint.textContent =
       state.paper === "phone"
         ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
+        : state.paper === "a5"
+        ? "A5 prints two columns per page, sized for a table card or a folded menu."
         : "Saving a PDF? Set margins to None. The ground prints even with background graphics off.";
   }
-  const phoneRule = byId("phoneRule");
-  if (phoneRule) phoneRule.media = state.paper === "phone" ? "print" : "print not all";
+  [["a4Rule", "a4"], ["a5Rule", "a5"], ["phoneRule", "phone"]].forEach(([id, paper]) => {
+    const rule = byId(id);
+    if (rule) rule.media = state.paper === paper ? "print" : "print not all";
+  });
   applyZoom();
+  saveEdits();
 }
 
 function sheetWidthPx() {
@@ -327,25 +347,179 @@ function renderPresets() {
     (p, i) => `<button class="preset${p.id === state.preset ? " is-active" : ""}" data-preset="${p.id}">
       <span class="preset__num">${String(i + 1).padStart(2, "0")}</span>
       <span><span class="preset__name">${esc(p.name)}</span><span class="preset__note">${esc(p.note)}</span></span>
+      <span class="preset__sw" data-ground="${lookOf(p.id).ground}" data-accent="${lookOf(p.id).accent}" data-cat-style="${lookOf(p.id).catStyle}" aria-hidden="true"><i></i></span>
     </button>`
   ).join("");
 
   byId("presets").querySelectorAll(".preset").forEach((b) =>
     b.addEventListener("click", () => {
-      state.preset = b.dataset.preset;
+      applyPreset(b.dataset.preset);
       state.zoom = null;
       syncUI();
+      toast(`${PRESETS.find((p) => p.id === state.preset).name} applied. Every control can still be tuned.`);
     })
   );
 }
 
 /* ---------------- content editing ---------------- */
 
-/* Edits live in memory for this session. The preview sandbox blocks browser
-   storage, so nothing is written to disk and a reload returns to the catalog. */
-function saveEdits() {}
+/* Edits are kept in this browser, so a reload or a closed tab keeps the work.
+   Storage can be blocked (a preview frame, private mode); then edits simply
+   last for the session. A file export carries a design to another device. */
+const STORE_KEY = "lmit-sheet-v1";
+const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
+  "tagline", "taglineText", "socialIG", "socialTT", "approved"];
+const history = { past: [], future: [], last: null, busy: false };
 
-function loadEdits() {}
+function snapshot() {
+  const design = {};
+  DESIGN_KEYS.forEach((k) => (design[k] = state[k]));
+  return JSON.stringify({ v: 1, design, cats: CATEGORIES, social: SOCIAL, brand: BRAND });
+}
+
+function restore(json) {
+  let data;
+  try {
+    data = typeof json === "string" ? JSON.parse(json) : json;
+  } catch (e) {
+    return false;
+  }
+  if (!data || data.v !== 1 || !Array.isArray(data.cats)) return false;
+  const design = data.design || {};
+  DESIGN_KEYS.forEach((k) => {
+    if (k in design) state[k] = design[k];
+  });
+  if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
+  if (!PAPER[state.paper]) state.paper = "a4";
+  CATEGORIES.length = 0;
+  data.cats.forEach((c) =>
+    CATEGORIES.push({ ...c, items: (c.items || []).map((it) => ({ ...it })) })
+  );
+  Object.assign(SOCIAL, data.social || {});
+  Object.assign(BRAND, data.brand || {});
+  return true;
+}
+
+let saveTimer;
+function saveEdits() {
+  if (history.busy) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const snap = snapshot();
+    if (snap === history.last) return;
+    if (history.last !== null) {
+      history.past.push(history.last);
+      if (history.past.length > 80) history.past.shift();
+      history.future.length = 0;
+    }
+    history.last = snap;
+    try {
+      localStorage.setItem(STORE_KEY, snap);
+    } catch (e) {
+      /* storage blocked: keep the session copy only */
+    }
+    syncHistoryButtons();
+  }, 300);
+}
+
+function loadEdits() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(STORE_KEY);
+  } catch (e) {
+    saved = null;
+  }
+  const ok = saved && restore(saved);
+  history.last = snapshot();
+  return Boolean(ok);
+}
+
+function refreshAll() {
+  renderSocialFields();
+  renderCatsEditor();
+  renderItemsEditor();
+  syncUI();
+}
+
+function stepHistory(dir) {
+  const from = dir < 0 ? history.past : history.future;
+  const to = dir < 0 ? history.future : history.past;
+  if (!from.length) return;
+  clearTimeout(saveTimer);
+  to.push(history.last);
+  history.last = from.pop();
+  history.busy = true;
+  restore(history.last);
+  refreshAll();
+  history.busy = false;
+  try {
+    localStorage.setItem(STORE_KEY, history.last);
+  } catch (e) {
+    /* storage blocked */
+  }
+  syncHistoryButtons();
+  toast(dir < 0 ? "Undone." : "Redone.");
+}
+
+function syncHistoryButtons() {
+  const u = byId("undoBtn");
+  const r = byId("redoBtn");
+  if (u) u.disabled = !history.past.length;
+  if (r) r.disabled = !history.future.length;
+}
+
+function exportDesign() {
+  const blob = new Blob([snapshot()], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lmit-menu-sheet-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Design saved as a file. Open it here on any device to carry on.");
+}
+
+function importDesign(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (restore(String(reader.result))) {
+      refreshAll();
+      toast("Design opened from the file.");
+    } else {
+      toast("That file is not a saved menu sheet.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* Saved prices can drift from the dashboard. This copies the live price onto
+   every saved item whose English or Arabic name matches a catalog product. */
+function pullLivePrices() {
+  const live = new Map();
+  ORIGINAL_CATS.forEach((c) =>
+    c.items.forEach((it) => {
+      if (it.en) live.set("en:" + it.en.trim().toLowerCase(), it.price);
+      if (it.ar) live.set("ar:" + it.ar.trim(), it.price);
+    })
+  );
+  let changed = 0;
+  CATEGORIES.forEach((c) =>
+    c.items.forEach((it) => {
+      const key = live.has("en:" + String(it.en || "").trim().toLowerCase())
+        ? "en:" + String(it.en).trim().toLowerCase()
+        : "ar:" + String(it.ar || "").trim();
+      if (live.has(key) && live.get(key) !== it.price) {
+        it.price = live.get(key);
+        changed += 1;
+      }
+    })
+  );
+  renderItemsEditor();
+  renderCanvas();
+  toast(changed ? `${changed} price${changed > 1 ? "s" : ""} updated from the live menu.` : "Every price already matches the live menu.");
+}
 
 let renderTimer;
 function rerenderSheet() {
@@ -358,6 +532,8 @@ function renderSocialFields() {
   if (byId("placeAr")) byId("placeAr").value = BRAND.placeAr;
   if (byId("menuEn")) byId("menuEn").value = BRAND.menuEn;
   if (byId("menuAr")) byId("menuAr").value = BRAND.menuAr;
+  if (byId("noteEn")) byId("noteEn").value = BRAND.noteEn || "";
+  if (byId("noteAr")) byId("noteAr").value = BRAND.noteAr || "";
   byId("igHandle").value = SOCIAL.instagram;
   byId("ttHandle").value = SOCIAL.tiktok;
   byId("taglineText").value = state.taglineText || TAGLINE;
@@ -384,19 +560,24 @@ function renderCatsEditor() {
 }
 
 function renderItemsEditor() {
-  byId("itemsEditor").innerHTML = CATEGORIES.map(
-    (c, ci) => `<details class="ed" ${ci === 0 ? "open" : ""}>
+  const box = byId("itemsEditor");
+  const wasOpen = [...box.querySelectorAll("details.ed")].map((d) => d.open);
+  const isOpen = (ci) => (wasOpen.length ? Boolean(wasOpen[ci]) : ci === 0);
+  box.innerHTML = CATEGORIES.map(
+    (c, ci) => `<details class="ed" ${isOpen(ci) ? "open" : ""}>
       <summary class="ed__head"><span>${esc(c.en)}</span><span class="ed__count">${c.items.length}</span></summary>
       <div class="ed__rows">
         ${c.items
           .map(
-            (it, ii) => `<div class="ed__row">
+            (it, ii) => `<div class="ed__row${it.off ? " is-off" : ""}">
               <input class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
               <input class="ed__in ed__in--ar" data-ci="${ci}" data-ii="${ii}" data-k="ar" value="${esc(it.ar)}" placeholder="الاسم" aria-label="Arabic name">
               <input class="ed__in ed__in--p" data-ci="${ci}" data-ii="${ii}" data-k="price" value="${it.price === "" ? "" : it.price}" inputmode="decimal" placeholder="0" aria-label="Price">
               <button class="ed__btn" data-move="-1" data-ci="${ci}" data-ii="${ii}" aria-label="Move up">↑</button>
               <button class="ed__btn" data-move="1" data-ci="${ci}" data-ii="${ii}" aria-label="Move down">↓</button>
               <button class="ed__btn" data-dup="1" data-ci="${ci}" data-ii="${ii}" aria-label="Duplicate">⧉</button>
+              <button class="ed__btn ed__btn--tag${it.tag ? " is-on" : ""}" data-tag="1" data-ci="${ci}" data-ii="${ii}" title="${it.tag ? `Label: ${TAGS[it.tag].en}. Click for the next label` : "Add a label: New, Signature or Seasonal"}" aria-label="Item label">${it.tag ? esc(TAGS[it.tag].en.charAt(0)) : "★"}</button>
+              <button class="ed__btn ed__btn--off${it.off ? " is-on" : ""}" data-off="1" data-ci="${ci}" data-ii="${ii}" title="${it.off ? "Hidden from the sheet. Click to show" : "Hide from the sheet, keep in the list"}" aria-pressed="${it.off ? "true" : "false"}" aria-label="Hide item">${it.off ? "○" : "●"}</button>
               <button class="ed__btn ed__btn--del" data-del="1" data-ci="${ci}" data-ii="${ii}" aria-label="Remove">×</button>
             </div>`
           )
@@ -453,6 +634,18 @@ function wireContent() {
     renderCanvas();
     toast("Category added. Rename it and add its items.");
   });
+
+  ["noteEn", "noteAr"].forEach((id) =>
+    byId(id).addEventListener("input", (e) => {
+      BRAND[id] = e.target.value;
+      if (e.target.value.trim() && !state.noteOn) {
+        state.noteOn = true;
+        syncBools();
+      }
+      rerenderSheet();
+    })
+  );
+  byId("livePrices").addEventListener("click", pullLivePrices);
 
   ["placeEn", "placeAr", "menuEn", "menuAr"].forEach((id) =>
     byId(id).addEventListener("input", (e) => {
@@ -512,6 +705,19 @@ function wireContent() {
     const del = e.target.closest("[data-del]");
     const mv = e.target.closest("[data-move]");
     const dup = e.target.closest("[data-dup]");
+    const tag = e.target.closest("[data-tag]");
+    const off = e.target.closest("[data-off]");
+
+    if (tag || off) {
+      const btn = tag || off;
+      const it = CATEGORIES[+btn.dataset.ci].items[+btn.dataset.ii];
+      if (tag) it.tag = TAG_ORDER[(TAG_ORDER.indexOf(it.tag || "") + 1) % TAG_ORDER.length];
+      else it.off = !it.off;
+      renderItemsEditor();
+      renderCanvas();
+      if (tag) toast(it.tag ? `${it.en || "Item"} is labelled ${TAGS[it.tag].en}.` : `${it.en || "Item"} has no label.`);
+      return;
+    }
 
     if (dup) {
       const list = CATEGORIES[+dup.dataset.ci].items;
@@ -585,6 +791,9 @@ function wireContent() {
     state.tagline = true;
     state.socialIG = true;
     state.socialTT = true;
+    state.noteOn = false;
+    BRAND.noteEn = "";
+    BRAND.noteAr = "";
     saveEdits();
     renderSocialFields();
     renderCatsEditor();
@@ -616,9 +825,15 @@ function syncSocialSwitches() {
   if (nb) nb.checked = state.numbers;
 }
 
+/* Switches marked data-bool="key" map straight onto state[key]. */
+function syncBools() {
+  document.querySelectorAll("[data-bool]").forEach((el) => (el.checked = Boolean(state[el.dataset.bool])));
+}
+
 function syncUI() {
   renderPresets();
   syncSegments();
+  syncBools();
   byId("hotMode").checked = state.hotMode;
   syncSocialSwitches();
   byId("barTitle").textContent = PRESETS.find((p) => p.id === state.preset).name;
@@ -645,6 +860,28 @@ function wire() {
       );
     })
   );
+
+  document.querySelectorAll("[data-bool]").forEach((el) =>
+    el.addEventListener("change", () => {
+      state[el.dataset.bool] = el.checked;
+      syncUI();
+    })
+  );
+
+  byId("undoBtn").addEventListener("click", () => stepHistory(-1));
+  byId("redoBtn").addEventListener("click", () => stepHistory(1));
+  byId("exportBtn").addEventListener("click", exportDesign);
+  byId("importBtn").addEventListener("click", () => byId("importFile").click());
+  byId("importFile").addEventListener("change", (e) => {
+    importDesign(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+    if (e.target.closest("input, textarea, select")) return; // fields keep their own undo
+    e.preventDefault();
+    stepHistory(e.shiftKey ? 1 : -1);
+  });
 
   byId("hotMode").addEventListener("change", (e) => {
     state.hotMode = e.target.checked;
@@ -745,13 +982,15 @@ async function bootSheet() {
   ORIGINAL_CATS = CATEGORIES.map((c) => ({ ...c, items: c.items.map((it) => ({ ...it })) }));
   Object.assign(ORIGINAL_BRAND, BRAND);
 
-  loadEdits();
+  const restored = loadEdits();
   renderCatsEditor();
   wire();
   wireContent();
   renderSocialFields();
   renderItemsEditor();
   syncUI();
+  syncHistoryButtons();
+  if (restored) toast("Your last design and edits are back. Reset in Content returns to the live catalog.");
 }
 
 bootSheet();

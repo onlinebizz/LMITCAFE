@@ -88,20 +88,87 @@ const CATEGORIES = [
   }
 ];
 
+/* Ready made designs. Each one is a starting set of the same controls the
+   Design tab exposes, so anything a template does can be tuned afterwards.
+   Keys that a template leaves out fall back to BASE_LOOK. */
+const BASE_LOOK = {
+  ground: "cream",
+  scale: "m",
+  density: "std",
+  ar: "m",
+  latin: "bodoni",
+  arfont: "plex",
+  price: "symbol",
+  rules: "hair",
+  cols: "3",
+  flow: "column",
+  leaders: false,
+  head: "split",
+  logo: "m",
+  frame: "none",
+  catStyle: "caps",
+  accent: "brass",
+  tint: false,
+  lead: "en",
+  hotMode: true
+};
+
 const PRESETS = [
+  { id: "classic", name: "Classic", note: "Three columns, hairline rules", look: {} },
+  { id: "price", name: "Price Led", note: "Large prices, ruled rows", look: {} },
+  { id: "night", name: "Night", note: "Forest ground, brass rules", look: { ground: "dark", tint: true } },
   {
-    id: "classic",
-    name: "House",
-    note: "Three columns, hairline rules"
+    id: "leader",
+    name: "Dot Leader",
+    note: "Dotted lines from name to price",
+    look: { leaders: true, head: "center", latin: "marcellus", catStyle: "ornament", rules: "none" }
   },
   {
-    id: "price",
-    name: "Price Led",
-    note: "Price first, name beneath"
+    id: "pane",
+    name: "Window Pane",
+    note: "Each category in its own frame",
+    look: { catStyle: "box", accent: "forest", tint: true, hotMode: false }
   },
   {
-    id: "night",
-    name: "Night",
-    note: "Forest ground, brass rules"
+    id: "band",
+    name: "Forest Bands",
+    note: "Solid green title bands",
+    look: { catStyle: "band", latin: "jost", accent: "forest", hotMode: false }
+  },
+  {
+    id: "frame",
+    name: "Brass Frame",
+    note: "Double border, centred, Amiri",
+    look: { frame: "double", head: "center", latin: "marcellus", arfont: "amiri", catStyle: "ornament", tint: true, logo: "l" }
+  },
+  {
+    id: "minimal",
+    name: "Minimal White",
+    note: "White paper, no rules, Jost",
+    look: { ground: "white", latin: "jost", rules: "none", price: "bare", accent: "ink", density: "airy", hotMode: false }
+  },
+  {
+    id: "large",
+    name: "Easy Read",
+    note: "Two wide columns, large type",
+    look: { cols: "2", flow: "stack", scale: "l", ar: "l", leaders: true, rules: "none", catStyle: "band", hotMode: false }
+  },
+  {
+    id: "arabic",
+    name: "Arabic First",
+    note: "Arabic leads, English beneath",
+    look: { lead: "ar", arfont: "amiri", ar: "l", head: "center", catStyle: "ornament", tint: true }
+  },
+  {
+    id: "kraft",
+    name: "Kraft",
+    note: "Sand paper, ink lines, leaders",
+    look: { ground: "sand", accent: "clay", leaders: true, latin: "jost", catStyle: "box", tint: true, hotMode: false, rules: "none" }
+  },
+  {
+    id: "board",
+    name: "Counter Board",
+    note: "Dark board, centred, two columns",
+    look: { ground: "dark", cols: "2", flow: "stack", head: "center", catStyle: "ornament", leaders: true, tint: true, scale: "l", hotMode: false, rules: "none" }
   }
 ];

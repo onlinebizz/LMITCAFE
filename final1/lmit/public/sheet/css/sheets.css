@@ -81,7 +81,7 @@
   flex: none;
 }
 
-.s-logo { display: block; height: 14mm; width: auto; }
+.s-logo { display: block; height: calc(var(--logo-h, 14mm) * var(--logo-k, 1)); width: auto; }
 .s-tag {
   display: block;
   font-size: 0.62em;
@@ -90,7 +90,7 @@
   color: var(--soft);
   margin-top: 2.4mm;
 }
-.sheet[data-paper="phone"] .s-logo { height: 10mm; }
+.sheet[data-paper="phone"] { --logo-k: 0.715; }
 
 .s-kicker {
   font-size: 0.6em;
@@ -165,15 +165,16 @@
 .s-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name price" "ar price";
   column-gap: 3mm;
   align-items: baseline;
   padding-block: calc(var(--gap) * 0.5);
 }
 
-.s-name { grid-area: 1 / 1; font-family: var(--name-font); font-size: 0.84em; line-height: 1.35; }
+.s-name { grid-area: name; font-family: var(--name-font); font-size: 0.84em; line-height: 1.35; }
 .s-ar {
   display: block;
-  grid-area: 2 / 1;
+  grid-area: ar;
   font-family: var(--ar-font);
   font-size: calc(0.72em * var(--ar));
   line-height: 1.6;
@@ -183,7 +184,7 @@
   margin-top: 0.5mm;
 }
 .s-price {
-  grid-area: 1 / 2 / span 2 / 2;
+  grid-area: price;
   justify-self: end;
   align-self: baseline;
   direction: ltr;
@@ -219,7 +220,7 @@
 /* optional running numbers, one series per category */
 .s-num {
   display: none;
-  grid-area: 1 / 1;
+  grid-area: num;
   font-size: 0.6em;
   line-height: 1.35;
   letter-spacing: 0.06em;
@@ -227,11 +228,31 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
-.sheet[data-numbers="on"] .s-item { grid-template-columns: 6mm minmax(0, 1fr) auto; }
+.sheet[data-numbers="on"] .s-item {
+  grid-template-columns: 6mm minmax(0, 1fr) auto;
+  grid-template-areas: "num name price" ". ar price";
+}
 .sheet[data-numbers="on"] .s-num { display: block; }
-.sheet[data-numbers="on"] .s-name { grid-area: 1 / 2; }
-.sheet[data-numbers="on"] .s-ar { grid-area: 2 / 2; }
-.sheet[data-numbers="on"] .s-price { grid-area: 1 / 3 / span 2 / 3; }
+
+/* dot leaders run from the name to the price on the first line */
+.s-lead { display: none; grid-area: lead; }
+.sheet[data-leaders="on"] .s-item {
+  grid-template-columns: minmax(0, max-content) minmax(4mm, 1fr) auto;
+  grid-template-areas: "name lead price" "ar ar .";
+}
+.sheet[data-leaders="on"][data-numbers="on"] .s-item {
+  grid-template-columns: 6mm minmax(0, max-content) minmax(4mm, 1fr) auto;
+  grid-template-areas: "num name lead price" ". ar ar .";
+}
+.sheet[data-leaders="on"] .s-lead {
+  display: block;
+  align-self: end;
+  height: 0;
+  margin-bottom: 0.42em;
+  border-bottom: 1px dotted var(--soft);
+  opacity: 0.75;
+}
+.sheet[data-leaders="on"] .s-price { align-self: end; }
 
 /* riyal mark, plain SAR, or the bare figure */
 .sheet[data-price="sar"] .s-cur { display: none; }
@@ -331,8 +352,6 @@
 /* ---------- 2. price led ---------- */
 
 .sheet[data-preset="price"] .s-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   padding-block: calc(var(--gap) * 0.3);
   border-bottom: 1px solid var(--rule);
 }
@@ -366,3 +385,170 @@
 @media print {
   .sheet { box-shadow: none; break-inside: avoid; }
 }
+
+/* ================= additions: more grounds, layouts and treatments ================= */
+
+.sheet[data-ground="sand"] {
+  --paper: #efe4cc;
+  --ink: #16261c;
+  --soft: #5f6656;
+  --rule: rgba(22, 38, 28, 0.2);
+  --accent: #8a6730;
+}
+
+/* accent colour; brass keeps each ground's own accent */
+.sheet[data-accent="forest"] { --accent: #1f4a33; }
+.sheet[data-accent="clay"] { --accent: #9a4a2a; }
+.sheet[data-accent="ink"] { --accent: var(--ink); }
+.sheet[data-ground="dark"][data-accent="forest"] { --accent: #a8cdb2; }
+.sheet[data-ground="dark"][data-accent="clay"] { --accent: #e3a27f; }
+
+.sheet[data-tint="on"] .s-cat-head h2,
+.sheet[data-tint="on"] .s-price { color: var(--accent); }
+
+/* columns follow the paper: A4 three or two, A5 two, phone one */
+.sheet[data-ncols="2"] .s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9mm; }
+.sheet[data-ncols="1"] .s-grid { grid-template-columns: 1fr; gap: 0; }
+.sheet[data-flow="stack"] .s-col > .s-cat + .s-cat { margin-top: 6mm; }
+
+/* A5 table card */
+.sheet[data-paper="a5"] { width: 148mm; height: 210mm; padding: 10mm 10mm 9mm; --logo-k: 0.78; }
+.sheet[data-paper="a5"] .s-grid { gap: 6mm; margin-top: 6mm; }
+
+/* logo size */
+.sheet[data-logo="s"] { --logo-h: 10.5mm; }
+.sheet[data-logo="l"] { --logo-h: 19mm; }
+
+/* centred masthead */
+.sheet[data-head="center"] .s-top {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3mm;
+}
+.sheet[data-head="center"] .s-logo { margin-inline: auto; }
+.sheet[data-head="center"] .s-kicker { text-align: center; line-height: 1.7; }
+.sheet[data-head="center"] .s-kicker span { display: inline; }
+.sheet[data-head="center"] .s-kicker span + span::before { content: "  ·  "; white-space: pre; color: var(--rule); }
+
+/* page border */
+.sheet[data-frame="line"]::before,
+.sheet[data-frame="double"]::before {
+  content: "";
+  position: absolute;
+  inset: 6mm;
+  border: 1px solid var(--accent);
+  pointer-events: none;
+  z-index: -1;
+}
+.sheet[data-frame="double"]::before { border: 3px double var(--accent); inset: 5.5mm; }
+.sheet[data-paper="phone"][data-frame]::before,
+.sheet[data-paper="a5"][data-frame]::before { inset: 4mm; }
+
+/* category title: ornament, centred between two short brass strokes */
+.sheet[data-cat-style="ornament"] .s-cat-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6mm;
+  border-bottom: 0;
+  padding-bottom: 1mm;
+  text-align: center;
+}
+.sheet[data-cat-style="ornament"] .s-cat-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+}
+.sheet[data-cat-style="ornament"] .s-cat-head h2::before,
+.sheet[data-cat-style="ornament"] .s-cat-head h2::after {
+  content: "";
+  width: 7mm;
+  height: 1px;
+  background: var(--accent);
+}
+
+/* category title: solid band */
+.sheet[data-cat-style="band"] .s-cat-head {
+  background: var(--band, var(--ink));
+  color: var(--paper);
+  padding: 2mm 3mm 1.8mm;
+  border-bottom: 0;
+}
+.sheet[data-cat-style="band"][data-accent="forest"],
+.sheet[data-cat-style="band"][data-accent="clay"] { --band: var(--accent); }
+.sheet[data-cat-style="band"] .s-cat-head h2,
+.sheet[data-tint="on"][data-cat-style="band"] .s-cat-head h2 { color: var(--paper); }
+.sheet[data-cat-style="band"] .s-ar-title,
+.sheet[data-cat-style="band"] .s-cont { color: var(--paper); opacity: 0.82; }
+.sheet[data-hot="on"][data-cat-style="band"] .s-cat[data-card="true"] .s-cat-head { background: #1a1e1c; border-bottom: 0; }
+.sheet[data-hot="on"][data-cat-style="band"] .s-cat[data-card="true"] .s-cat-head h2,
+.sheet[data-hot="on"][data-cat-style="band"] .s-cat[data-card="true"] .s-ar-title,
+.sheet[data-hot="on"][data-cat-style="band"] .s-cat[data-card="true"] .s-cont { color: #ffffff; }
+
+/* category title: each category framed like a window pane */
+.sheet[data-cat-style="box"] .s-cat {
+  border: 1px solid var(--accent);
+  padding: 4mm 4mm 3.4mm;
+}
+.sheet[data-cat-style="box"] .s-cat-head { border-bottom-color: var(--rule); }
+
+/* Arabic leads: Arabic on the first line at full ink, English beneath */
+.sheet[data-lead="ar"] { direction: rtl; }
+.sheet[data-lead="ar"] .s-ar,
+.sheet[data-lang="ar"] .s-ar { grid-area: name; }
+.sheet[data-lead="ar"] .s-name { grid-area: ar; }
+.sheet[data-lead="ar"][data-lang="both"] .s-ar {
+  font-size: calc(0.84em * var(--ar));
+  line-height: 1.5;
+  color: var(--ink);
+  margin-top: 0;
+}
+.sheet[data-lead="ar"][data-lang="both"] .s-name {
+  direction: ltr;
+  text-align: right;
+  font-size: 0.7em;
+  color: var(--soft);
+  margin-top: 0.3mm;
+}
+.sheet[data-lead="ar"] .s-cat-head h2 { letter-spacing: 0.14em; }
+.sheet[data-lead="ar"][data-lang="both"] .s-ar-title { color: var(--ink); font-size: calc(0.86em * var(--ar)); }
+.sheet[data-lead="ar"][data-tint="on"] .s-ar-title { color: var(--accent); }
+.sheet[data-lead="ar"] .s-cat-head h2 { order: 2; }
+.sheet[data-lead="ar"] .s-cat-head .s-ar-title { order: 1; }
+.sheet[data-lead="ar"] .s-cat-head .s-cont { order: 3; }
+
+/* item labels: New, Signature, Seasonal */
+.s-badge {
+  display: inline-block;
+  margin-inline-start: 1.6mm;
+  padding: 0.12em 0.5em 0.08em;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: "Jost", "Helvetica Neue", sans-serif;
+  font-weight: 500;
+  font-size: 0.6em;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  vertical-align: 0.14em;
+  white-space: nowrap;
+}
+.s-ar .s-badge { font-family: var(--ar-font); letter-spacing: 0; text-transform: none; font-size: 0.66em; }
+.sheet[data-lang="both"][data-lead="en"] .s-ar .s-badge,
+.sheet[data-lang="both"][data-lead="ar"] .s-name .s-badge { display: none; }
+
+/* note line above the foot */
+.s-note {
+  flex: none;
+  margin: 5mm 0 0;
+  text-align: center;
+  font-size: 0.62em;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+}
+.s-note + .s-foot { margin-top: 3mm; }
+.s-note .s-dot { margin-inline: 1.6mm; }
+.sheet[data-lang="en"] .s-note-ar,
+.sheet[data-lang="en"] .s-note-dot,
+.sheet[data-lang="ar"] .s-note-en,
+.sheet[data-lang="ar"] .s-note-dot { display: none; }
