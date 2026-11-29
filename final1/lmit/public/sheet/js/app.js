@@ -397,6 +397,7 @@ function renderCanvas() {
   });
   applyZoom();
   saveEdits();
+  if (window.afterRender) window.afterRender();
 }
 
 function sheetWidthPx() {
@@ -1155,3 +1156,17 @@ async function bootSheet() {
 }
 
 bootSheet();
+
+/* A typeface that arrives after the first layout changes how much fits on a
+   page, so the sheet is laid out again once the new fonts are in. */
+if (document.fonts && document.fonts.addEventListener) {
+  let fontTimer = null;
+  document.fonts.addEventListener("loadingdone", () => {
+    clearTimeout(fontTimer);
+    fontTimer = setTimeout(() => {
+      if (!byId("canvas").children.length) return;
+      renderCanvas();
+      if (typeof placeBar === "function") placeBar();
+    }, 60);
+  });
+}

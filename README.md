@@ -137,6 +137,18 @@ editable two language caption. Click the code on the sheet to change any of
 these in one click. Timing and alignment modules stay square in every shape,
 and each shape and colour combination is checked to scan.
 
+### Design check
+
+Above the page, a chip reads Ready to print or lists how many things to check.
+It reads the rendered sheet after every change: an A4 menu over one page,
+missing prices or names, prices that are not whole riyals, repeated names in a
+category, text contrast below WCAG levels, printed text under about 6.5 pt, a
+QR link that is not https or a dotted code printed small, hidden items and ink
+heavy grounds. Each finding has a one click fix (Fit one page, Edit it, Round
+prices, Bigger text, Use squares, Show hidden, Ink saver). The sheet is laid out
+again when a web font finishes loading, so the page count is always measured
+with the real typeface.
+
 Today's pick puts a highlighted bilingual line under the masthead on the first
 page, and Opening hours adds a line under the address in the foot. Typing in
 either turns it on.

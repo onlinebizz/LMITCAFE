@@ -641,7 +641,10 @@
 
   <main class="stage">
     <div class="stage__bar">
-      <div class="stage__meta" id="stageMeta">A4 · 4 pages</div>
+      <div class="stage__left">
+        <div class="stage__meta" id="stageMeta">A4 · 4 pages</div>
+        <button class="check-chip" id="checkChip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="checks" title="Design check: what to look at before printing">Checking</button>
+      </div>
       <p class="stage__hint" id="printHint">Saving a PDF? Set margins to None. The ground prints even with background graphics off.</p>
       <div class="zoom">
         <button id="zoomOut" aria-label="Zoom out">−</button>
@@ -649,6 +652,7 @@
         <button id="zoomIn" aria-label="Zoom in">+</button>
       </div>
     </div>
+    <div class="checks" id="checks" role="dialog" aria-label="Design check" hidden></div>
     <div class="stage__scroll" id="canvas"></div>
   </main>
 </div>
@@ -675,5 +679,6 @@
 <script src="/sheet/js/app.js"></script>
 <script src="/sheet/js/quick.js"></script>
 <script src="/sheet/js/panel.js"></script>
+<script src="/sheet/js/check.js"></script>
 </body>
 </html>

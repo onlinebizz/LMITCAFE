@@ -283,8 +283,8 @@ const PRESETS = [
   {
     id: "gallery",
     name: "Gallery",
-    note: "White panels, capital names, airy",
-    look: { ground: "white", accent: "ink", catStyle: "panel", nameCase: "caps", latin: "josefin", arfont: "tajawal", density: "airy", rules: "none", price: "bare", hotMode: false }
+    note: "White panels, capital names, open spacing",
+    look: { ground: "white", accent: "ink", catStyle: "panel", nameCase: "caps", latin: "josefin", arfont: "tajawal", rules: "none", price: "bare", hotMode: false }
   },
   {
     id: "bulletin",
