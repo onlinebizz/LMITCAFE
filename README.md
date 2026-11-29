@@ -6,11 +6,13 @@ The original Node application remains available in `final1/lmit`.
 
 ## Cloudflare deployment
 
-Connect this repository in Workers Builds with the repository root as the root
-directory. Use `npx wrangler deploy` as the deploy command. No separate build
-command is necessary: `wrangler.toml` runs `npm run build` before deployment.
-Use Node 22.13 or newer. The Worker name in Cloudflare must match
-`name = "l"` in `wrangler.toml`. The current live address is
+The [Deploy café Worker workflow](.github/workflows/deploy.yml) runs on pushes
+to `main` and can also be started manually in GitHub Actions. It uses Node
+22.13.0, installs dependencies, runs the tests, then deploys with
+`npx wrangler deploy` using the `CLOUDFLARE_API_TOKEN` repository secret.
+No separate build step is necessary: `wrangler.toml` runs `npm run build`
+before deployment. The Worker name in Cloudflare must match `name = "l"` in
+`wrangler.toml`. The current live address is
 [l.lmitcafe.workers.dev](https://l.lmitcafe.workers.dev).
 
 Wrangler is a development and deployment tool only. There are no third-party
@@ -243,16 +245,16 @@ It creates a random one-time setup secret, provisions only an empty installation
 verifies sign-in, and deletes that setup secret. Passwords and session tokens
 stay in process memory. Existing owner accounts are never reset.
 
-### Automatic builds need a token refresh
+### Cloudflare Workers Builds is separate from GitHub Actions
 
-As of 2026-11-06, the live app has been deployed through the API fallback.
-The GitHub-triggered Workers Build still fails before deployment with:
-“The build token selected for this build has been deleted or rolled.”
-The currently valid API credential does not refresh the secret already saved
-in Workers Builds. In this Worker's **Settings → Builds → API token**, replace
-the saved build token and retry the build. Do not revoke the working API token
-or change the Durable Object identity. Until this is repaired, a pushed commit
-is saved in GitHub but is not automatically deployed.
+Check the **Deploy café Worker** run in GitHub Actions to confirm that a push
+to `main` reached production. The Cloudflare dashboard's Workers Builds
+integration uses a separate token and is not required for this workflow.
+If Workers Builds reports “The build token selected for this build has been
+deleted or rolled,” that error does not mean the GitHub Actions deploy failed.
+If intentionally switching to Workers Builds, replace its token in
+**Settings → Builds → API token** and avoid running both deploy pipelines
+for the same push. Do not change the Durable Object identity to fix a build.
 
 ## Storage and the free plan
 
