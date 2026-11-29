@@ -68,7 +68,7 @@
   const visibleItems = () => {
     const out = [];
     CATEGORIES.forEach((cat, ci) => {
-      if (cat.hidden || (usesPhotoPages() && (isDesserts(cat) ? !includesDesserts() : !includesBeverages()))) return;
+      if (cat.hidden || !inActiveSection(cat)) return;
       cat.items.forEach((it, ii) => {
         if (!it.off && (String(it.en || "").trim() || String(it.ar || "").trim())) out.push({ it, ci, ii, cat });
       });
@@ -101,7 +101,7 @@
   function runChecks() {
     const res = [];
     const add = (level, title, detail, fixes = []) => res.push({ level, title, detail, fixes });
-    const sheets = [...byId("canvas").querySelectorAll(".sheet")];
+    const sheets = [...byId("canvas").querySelectorAll(usesPhotoPages() ? `.sheet[data-duo="${activeScope()}"]` : ".sheet")];
     const first = sheets[0];
     if (!first) return res;
     const items = visibleItems();
@@ -109,9 +109,8 @@
     // 1 pages
     const n = sheets.length;
     if (usesPhotoPages()) {
-      const target = state.menuFormat === "duo" ? 2 : 1;
-      if (n > target) add("warn", `The A4 layout runs to ${n} pages`, "Continuation pages keep additional products from being cut off.");
-      else add("ok", `Fits ${n === 1 ? "one A4 page" : "the two-page A4 set"}`, "");
+      if (n > 1) add("info", `${SCOPE_LABEL[activeScope()]} use ${n} pages`, "Continuation pages keep extra products visible.");
+      else add("ok", `${SCOPE_LABEL[activeScope()]} fit on one page`, "");
     } else if (state.paper === "a4" && n > 1) add("warn", `The A4 menu runs to ${n} pages`, "Most counters want the whole menu on one sheet.", [quickFix("Fit one page", "fit")]);
     else add("ok", state.paper === "a4" ? "Fits one A4 page" : `${n} ${state.paper === "a5" ? "A5" : "phone"} page${n > 1 ? "s" : ""}`, "");
 

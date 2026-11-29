@@ -17,7 +17,7 @@ function refreshContent() {
 function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
-  const photoControl = usesPhotoPages() && isDesserts(CATEGORIES[ci]) && itemPhoto(it)
+  const photoControl = usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos) && itemPhoto(it)
     ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "";
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields">
@@ -128,9 +128,10 @@ function targetEl() {
   const c = byId("canvas");
   if (quick.kind === "item") return c.querySelector(`.s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
   if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head, .s-duo-title[data-ci="${quick.ci}"]`);
-  if (quick.kind === "top") return c.querySelector(".s-top");
-  if (quick.kind === "foot") return c.querySelector(".s-foot") || c.querySelector(".s-note");
-  if (quick.kind === "qr") return c.querySelector(".s-qr");
+  const sheet = usesPhotoPages() ? c.querySelector(`[data-duo="${activeScope()}"]`) : c;
+  if (quick.kind === "top") return sheet?.querySelector(".s-top");
+  if (quick.kind === "foot") return sheet?.querySelector(".s-foot") || sheet?.querySelector(".s-note");
+  if (quick.kind === "qr") return sheet?.querySelector(".s-qr");
   return null;
 }
 
@@ -350,10 +351,9 @@ function onBarInput(e) {
 
 /* ---------------- whole menu, one click ---------------- */
 
-const pageCount = () => (buildPages().match(/<article class="sheet"/g) || []).length;
+const pageCount = () => ((usesPhotoPages() ? buildDuoPages(activeScope()) : buildPages()).match(/<article class="sheet"/g) || []).length;
 
 function fitOnePage() {
-  if (usesPhotoPages()) return toast("This arrangement adds pages as needed. Try Horizontal or change the spacing.");
   if (pageCount() === 1) return toast("The menu already fits one page.");
   const steps = [
     ["flow", "stack"],
@@ -362,7 +362,7 @@ function fitOnePage() {
     ["scale", "s"],
     ["arpos", "beside"],
     ["ar", "s"]
-  ];
+  ].filter(([key]) => activeScope() !== "desserts" || !["flow", "arpos"].includes(key));
   const before = { ...state };
   const changed = [];
   for (const [k, v] of steps) {
@@ -497,7 +497,7 @@ function resetLook() {
 
 function allPrices(fn, msg) {
   let n = 0;
-  CATEGORIES.forEach((c) =>
+  CATEGORIES.filter(inActiveSection).forEach((c) =>
     c.items.forEach((it) => {
       if (!hasPrice(it)) return;
       const next = fn(Number(it.price));
@@ -511,8 +511,9 @@ function allPrices(fn, msg) {
 
 function allItems(fn, msg) {
   let n = 0;
-  CATEGORIES.forEach((c) => c.items.forEach((it) => (n += fn(it) ? 1 : 0)));
-  CATEGORIES.forEach((c) => {
+  const cats = CATEGORIES.filter(inActiveSection);
+  cats.forEach((c) => c.items.forEach((it) => (n += fn(it) ? 1 : 0)));
+  cats.forEach((c) => {
     if (msg.cats && c.hidden) {
       c.hidden = false;
       n += 1;
@@ -541,7 +542,7 @@ const QUICK = {
   down5: () => allPrices((p) => Math.max(0, Math.round(p * 0.95)), "Down 5 percent, rounded to the riyal."),
   round: () => allPrices((p) => Math.round(p), "Rounded to the whole riyal."),
   sortPrice: () => {
-    CATEGORIES.forEach((c) => c.items.sort((a, b) => (hasPrice(a) ? Number(a.price) : 1e9) - (hasPrice(b) ? Number(b.price) : 1e9)));
+    CATEGORIES.filter(inActiveSection).forEach((c) => c.items.sort((a, b) => (hasPrice(a) ? Number(a.price) : 1e9) - (hasPrice(b) ? Number(b.price) : 1e9)));
     refreshContent();
     toast("Every category sorted by price, lowest first.");
   },
@@ -570,6 +571,8 @@ function wireQuick() {
     const top = e.target.closest(".s-top");
     const foot = e.target.closest(".s-foot, .s-note");
     const qr = e.target.closest(".s-qr");
+    const section = e.target.closest(".sheet[data-duo]")?.dataset.duo;
+    if (state.menuFormat === "duo" && section && (item || title || head || top || foot || qr)) switchEditor("duo", section);
     if (qr) openBar("qr");
     else if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
     else if (title) {

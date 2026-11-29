@@ -32,3 +32,14 @@ body {
 /* the on screen selection outline never reaches paper */
 .is-picked { outline: none !important; }
 .qbar { display: none !important; }
+
+/* Named pages let each section keep its own sheet dimensions in one PDF. */
+@page section-a4 { size: A4 portrait; margin: 0; }
+@page section-a4-wide { size: A4 landscape; margin: 0; }
+@page section-a5 { size: A5; margin: 0; }
+@page section-phone { size: 118mm 236mm; margin: 0; }
+.sheet-wrap:has(.sheet[data-duo]) { width: max-content; }
+.sheet-wrap:has(.sheet[data-duo][data-paper="a4"]) { page: section-a4; }
+.sheet-wrap:has(.sheet[data-duo][data-orientation="landscape"]) { page: section-a4-wide; }
+.sheet-wrap:has(.sheet[data-duo][data-paper="a5"]) { page: section-a5; }
+.sheet-wrap:has(.sheet[data-duo][data-paper="phone"]) { page: section-phone; }

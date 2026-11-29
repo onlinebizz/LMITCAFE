@@ -172,17 +172,17 @@
     colour: () => join(seg("ground"), seg("accent"), on(state.tint, "Accent titles"), on(state.watermark, "Watermark")),
     type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`),
     layout: () =>
-      join(usesPhotoPages() ? join(`A4 ${seg("duoOrientation")}`, includesDesserts() && seg("dessertLayout")) : seg("paper"), !usesPhotoPages() && state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
+      join(usesPhotoPages() ? join(SCOPE_LABEL[activeScope()], state.paper === "a4" ? `A4 ${seg("duoOrientation")}` : seg("paper"), activeScope() === "desserts" && seg("dessertLayout")) : seg("paper"), !usesPhotoPages() && state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
     head: () => join(seg("head"), `Logo ${seg("logo").toLowerCase()}`, !state.kicker && "No menu lines"),
     cats: () => join(seg("catStyle"), state.titleSize !== "m" && `${seg("titleSize")} titles`, state.nameCase === "caps" && "Capital names", state.nameWeight === "bold" && "Bold names", on(state.numbers, "Numbered")),
     lang: () => join(seg("lang"), state.lang === "both" && seg("lead")),
     detail: () =>
       join(seg("price"), state.chip !== "none" && seg("chip"), state.priceWeight === "bold" && "Bold", state.rules === "none" ? "No rules" : state.ruleTone === "accent" && "Accent lines", on(state.leaders, "Leaders"), on(state.colRule, "Column lines")),
     menu: () => {
-      const items = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
-      return join(`${CATEGORIES.length} categories`, `${items} items`);
+      const cats = CATEGORIES.filter(inActiveSection);
+      return join(`${cats.length} categories`, `${cats.reduce((n, c) => n + c.items.length, 0)} items`);
     },
-    words: () => join(on(state.tagline, "Tagline"), on(state.feature, "Today's pick"), on(state.noteOn, "Note")) || "All off",
+    words: () => join(on(state.tagline, "Tagline"), on(state.feature || (activeScope() === "desserts" && state.dessertFeature), "Today's pick"), on(state.noteOn, "Note")) || "All off",
     foot: () => join(on(state.showPlace, "Address"), on(state.showHours, "Hours"), on(state.socialIG, "Instagram"), on(state.socialTT, "TikTok"), on(state.qr, "QR")) || "Foot off"
   };
 

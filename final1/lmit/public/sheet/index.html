@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=dessert-controls">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=dessert-controls">
-<link rel="stylesheet" href="/sheet/css/print-common.css" media="print">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=section-designs">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=section-designs">
+<link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
 <link rel="stylesheet" href="/sheet/css/print-a5.css" media="print not all" id="a5Rule">
@@ -111,14 +111,26 @@
           <button data-value="duo">Beverages + desserts</button>
         </div>
       </section>
+      <section class="group" id="sectionEditor" hidden>
+        <h2 class="group__title">Customize section</h2>
+        <p class="group__hint">Design and page text changes apply only to the selected section. Both sections stay in the preview.</p>
+        <div class="seg" data-opt="editTarget" role="group" aria-label="Customize section">
+          <button data-value="beverages">Beverages</button>
+          <button data-value="desserts">Desserts</button>
+        </div>
+      </section>
       <div id="duoOptions" hidden>
-        <section class="group">
+        <section class="group" id="orientationOptions">
           <h2 class="group__title">Page orientation</h2>
           <p class="group__hint">Choose how the A4 pages appear in the preview and in print.</p>
           <div class="seg" data-opt="duoOrientation" role="group" aria-label="Page orientation">
             <button data-value="portrait">Vertical</button>
             <button data-value="landscape">Horizontal</button>
           </div>
+        </section>
+        <section class="group group--row" id="beverageOptions" hidden>
+          <div class="group__txt"><h2 class="group__title">Show beverage photos</h2><p class="group__hint">Show catalog photos where available. Click a photo to hide it on this draft.</p></div>
+          <label class="switch"><input type="checkbox" data-bool="beveragePhotos" aria-label="Show beverage photos"><span></span></label>
         </section>
         <div id="dessertOptions">
         <section class="group">
@@ -135,7 +147,6 @@
             <button data-value="whole">Fit photo</button>
             <button data-value="fill">Fill frame</button>
           </div>
-          <p class="group__hint">Both arrangements print on A4. Your Original paper and column settings are kept when you switch back.</p>
         </section>
         <section class="group">
           <h2 class="group__title">Dessert photo quality</h2>
@@ -157,7 +168,7 @@
           <button data-value="phone">Phone</button>
         </div>
       </section>
-      <section class="group">
+      <section class="group" id="originalColumns">
         <h2 class="group__title">Columns on A4</h2>
         <p class="group__hint">How many columns the A4 page is split into.</p>
         <div class="seg" data-opt="cols">
@@ -165,7 +176,17 @@
           <button data-value="2">Two</button>
         </div>
       </section>
-      <section class="group">
+      <section class="group" id="sectionColumns" hidden>
+        <h2 class="group__title">Columns on A4</h2>
+        <p class="group__hint">Automatic uses the recommended count for the selected section and layout.</p>
+        <div class="seg" data-opt="sectionColumns" role="group" aria-label="Section columns on A4">
+          <button data-value="auto">Automatic</button>
+          <button data-value="2">Two</button>
+          <button data-value="3">Three</button>
+          <button data-value="4">Four</button>
+        </div>
+      </section>
+      <section class="group" id="categoryFlow">
         <h2 class="group__title">Category placement</h2>
         <p class="group__hint">Own column starts each category at the top of a column. Follow on packs them one after another.</p>
         <div class="seg" data-opt="flow">
@@ -504,7 +525,7 @@
       <section class="group">
         <h2 class="group__title">Menu items</h2>
         <p class="note" id="srcNote"></p>
-        <p class="note">Every name and price is editable. Add, remove or reorder items inside a category. ★ adds a label; ● hides the item without deleting it. In Desserts only or Beverages + desserts, click a printed item or photo to edit its description or photo visibility. Edits are kept in this browser.</p>
+        <p class="note">Every name and price is editable. Add, remove or reorder items inside a category. ★ adds a label; ● hides the item without deleting it. In a section layout, click a printed item or photo to edit its description or photo visibility. Edits are kept in this browser, not in the live catalog.</p>
         <div id="itemsEditor"></div>
         <div class="price-tools">
           <label class="field field--inline">
@@ -564,7 +585,7 @@
           <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
         </div>
       </section>
-      <section class="group">
+      <section class="group" id="generalPick">
         <h2 class="group__title">Today's pick</h2>
         <p class="note note--tight">A highlighted line under the masthead on the first page, for a special or a new drink. Typing turns it on.</p>
         <label class="field field--stack">
@@ -781,10 +802,10 @@
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=beverages-only"></script>
-<script src="/sheet/js/quick.js?v=dessert-controls"></script>
-<script src="/sheet/js/panel.js?v=beverages-only"></script>
-<script src="/sheet/js/check.js?v=beverages-only"></script>
+<script src="/sheet/js/app.js?v=section-designs"></script>
+<script src="/sheet/js/quick.js?v=section-designs"></script>
+<script src="/sheet/js/panel.js?v=section-designs"></script>
+<script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>
 </html>
