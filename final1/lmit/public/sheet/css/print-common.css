@@ -1,0 +1,30 @@
+/* Rules that have to hold whatever paper size is chosen. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+}
+
+/* The ground is part of the design, so it has to reach the PDF even when the
+   print dialog leaves background graphics switched off. */
+.sheet,
+.sheet *,
+.sheet *::before,
+.sheet *::after {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* The measuring surface holds spare copies of the sheet. Left in the flow it
+   adds one printed page per copy. */
+.probe {
+  display: none !important;
+}
+
+.sheet {
+  box-shadow: none;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}

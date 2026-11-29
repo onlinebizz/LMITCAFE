@@ -290,6 +290,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .stage { display: flex; flex-direction: column; min-width: 0; background: var(--forest-950); }
 
+.stage__hint {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
 .stage__bar {
   height: 44px;
   display: flex;
@@ -392,6 +399,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .stage__scroll { padding: 20px 12px 48px; gap: 18px; }
   .compare { padding: 12px; }
   .compare__grid { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 1180px) {
+  .stage__hint { display: none; }
 }
 
 @media (max-width: 560px) {

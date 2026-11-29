@@ -269,6 +269,13 @@ function renderCanvas() {
 
   const n = canvas.children.length;
   byId("stageMeta").textContent = `${PAPER_LABEL[state.paper]} · ${n} page${n > 1 ? "s" : ""}`;
+  const hint = byId("printHint");
+  if (hint) {
+    hint.textContent =
+      state.paper === "phone"
+        ? "The phone card prints on narrow pages. A4 fits the whole menu on one page."
+        : "Saving a PDF? Set margins to None. The ground prints even with background graphics off.";
+  }
   const phoneRule = byId("phoneRule");
   if (phoneRule) phoneRule.media = state.paper === "phone" ? "print" : "print not all";
   applyZoom();
