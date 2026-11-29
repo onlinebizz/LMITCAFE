@@ -171,7 +171,7 @@
   background: color-mix(in srgb, var(--accent) 6%, var(--paper));
 }
 .sheet[data-dessert-framing="fill"] .s-duo-photo { object-fit: cover; }
-.s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; }
+.s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; container: dessert-label / inline-size; }
 .s-duo-card .s-item { column-gap: 1.4mm; padding-block: 0.8mm; overflow-wrap: anywhere; }
 .s-duo-card .s-duo-row + .s-duo-row { border-top: 1px solid var(--rule); }
 [data-dessert-layout="list"] .s-duo-card {
@@ -702,6 +702,32 @@
 .sheet[data-lang="both"][data-arpos="beside"] .s-name + .s-lead + .s-ar { justify-self: start; }
 .sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-name { text-align: start; padding-inline-start: 2.2mm; }
 .sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-ar { padding-inline-start: 0; }
+
+/* Narrow photo captions have less room than a menu column. Keep the leading
+   language and price together, and put the translation on its own full line. */
+@container dessert-label (width < 60mm) {
+  .sheet[data-lang="both"][data-arpos="beside"] .s-duo-label .s-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name price" "ar ar";
+  }
+  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"] .s-duo-label .s-item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "num name price" ". ar ar";
+  }
+  .sheet[data-lang="both"][data-arpos="beside"][data-leaders="on"] .s-duo-label .s-item {
+    grid-template-columns: minmax(0, max-content) minmax(2mm, 1fr) auto;
+    grid-template-areas: "name lead price" "ar ar ar";
+  }
+  .sheet[data-lang="both"][data-arpos="beside"][data-numbers="on"][data-leaders="on"] .s-duo-label .s-item {
+    grid-template-columns: auto minmax(0, max-content) minmax(2mm, 1fr) auto;
+    grid-template-areas: "num name lead price" ". ar ar ar";
+  }
+  .sheet[data-lang="both"][data-arpos="beside"] .s-duo-label .s-item :is(.s-ar, .s-name) {
+    padding-inline-start: 0;
+    justify-self: stretch;
+  }
+  .sheet[data-lang="both"][data-arpos="beside"][data-lead="en"] .s-duo-label .s-ar { text-align: left; }
+}
 
 /* ---------- paper texture, drawn in the ink colour at a whisper ---------- */
 
