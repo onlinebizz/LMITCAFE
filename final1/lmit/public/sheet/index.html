@@ -43,9 +43,15 @@
       <button class="tab is-active" data-tab="design" role="tab">Design</button>
       <button class="tab" data-tab="content" role="tab">Content</button>
     </div>
+    <div class="finder">
+      <input id="findSetting" class="finder__input" type="search" autocomplete="off" spellcheck="false" placeholder="Find a setting, e.g. font, border, QR" aria-label="Find a setting">
+      <button class="finder__b" id="foldAll" type="button">Open all</button>
+    </div>
+    <p class="finder__none" id="findNone" hidden>No setting matches. Try a simpler word.</p>
 
     <div class="tabpanel is-active" data-panel="design">
-
+      <details class="fold" data-fold="start" open>
+        <summary class="fold__sum"><span class="fold__name">Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
       <section class="group">
         <h2 class="group__title">Quick edits</h2>
         <p class="note note--tight">Click any item, title, the masthead or the foot on the sheet to edit it right there.</p>
@@ -71,13 +77,11 @@
           <button class="quick__b" data-quick="clearTags" title="Remove every New, Signature and Seasonal label">Clear labels</button>
         </div>
       </section>
-
       <section class="group">
         <h2 class="group__title">Ready made designs</h2>
         <p class="note note--tight">Choose a starting design, then tune it with the controls below.</p>
         <div class="presets" id="presets"></div>
       </section>
-
       <section class="group">
         <h2 class="group__title">My designs</h2>
         <p class="note note--tight">Keep the current look under a name and return to it later. Content is not changed when a saved design is applied.</p>
@@ -87,7 +91,10 @@
         </div>
         <div class="mine" id="mineList"></div>
       </section>
+      </details>
 
+      <details class="fold" data-fold="colour">
+        <summary class="fold__sum"><span class="fold__name">Paper and colour</span><span class="fold__meta" data-meta="colour"></span></summary>
       <section class="group">
         <h2 class="group__title">Paper</h2>
         <div class="seg" data-opt="paper">
@@ -96,7 +103,6 @@
           <button data-value="phone">Phone</button>
         </div>
       </section>
-
       <section class="group">
         <h2 class="group__title">Ground</h2>
         <div class="seg seg--sw" data-opt="ground">
@@ -112,7 +118,6 @@
           <button data-value="plum"><i class="sw" data-g="plum" aria-hidden="true"></i>Plum</button>
         </div>
       </section>
-
       <section class="group">
         <h2 class="group__title">Accent colour</h2>
         <div class="seg seg--sw" data-opt="accent">
@@ -127,104 +132,34 @@
           <button data-value="plum"><i class="sw" data-a="plum" aria-hidden="true"></i>Plum</button>
         </div>
       </section>
-
       <section class="group group--row">
         <h2 class="group__title">Accent on titles and prices</h2>
         <label class="switch"><input type="checkbox" data-bool="tint"><span></span></label>
       </section>
-
       <section class="group">
-        <h2 class="group__title">Columns on A4</h2>
-        <div class="seg" data-opt="cols">
-          <button data-value="3">Three</button>
-          <button data-value="2">Two</button>
+        <h2 class="group__title">Paper texture</h2>
+        <div class="seg" data-opt="texture">
+          <button data-value="none">Plain</button>
+          <button data-value="linen">Linen</button>
+          <button data-value="dots">Dots</button>
+          <button data-value="grid">Grid</button>
         </div>
       </section>
-
-      <section class="group">
-        <h2 class="group__title">Category placement</h2>
-        <div class="seg" data-opt="flow">
-          <button data-value="column">Own column</button>
-          <button data-value="stack">Follow on</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Masthead</h2>
-        <div class="seg" data-opt="head">
-          <button data-value="split">Logo left</button>
-          <button data-value="center">Centred</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Logo size</h2>
-        <div class="seg" data-opt="logo">
-          <button data-value="s">Small</button>
-          <button data-value="m">Standard</button>
-          <button data-value="l">Large</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Category titles</h2>
-        <div class="seg" data-opt="catStyle">
-          <button data-value="caps">Capitals</button>
-          <button data-value="ornament">Ornament</button>
-          <button data-value="band">Band</button>
-          <button data-value="box">Framed</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Page border</h2>
-        <div class="seg" data-opt="frame">
-          <button data-value="none">None</button>
-          <button data-value="line">Line</button>
-          <button data-value="double">Double</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Leading language</h2>
-        <div class="seg" data-opt="lead">
-          <button data-value="en">English first</button>
-          <button data-value="ar">العربية أولا</button>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Second language</h2>
-        <div class="seg" data-opt="arpos">
-          <button data-value="below">On its own line</button>
-          <button data-value="beside">Beside, one line</button>
-        </div>
-      </section>
-
       <section class="group group--row">
-        <h2 class="group__title">Dot leaders to the price</h2>
-        <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
+        <h2 class="group__title">Faint logo behind the menu</h2>
+        <label class="switch"><input type="checkbox" data-bool="watermark"><span></span></label>
       </section>
-
-      <section class="group">
-        <h2 class="group__title">Type scale</h2>
-        <div class="seg" data-opt="scale">
-          <button data-value="s">Small</button>
-          <button data-value="m">Standard</button>
-          <button data-value="l">Large</button>
-        </div>
+      <section class="group group--row">
+        <h2 class="group__title">Hot drinks in white and grey</h2>
+        <label class="switch">
+          <input type="checkbox" id="hotMode" checked>
+          <span></span>
+        </label>
       </section>
+      </details>
 
-      <section class="group">
-        <h2 class="group__title">Arabic size</h2>
-        <div class="seg" data-opt="ar">
-          <button data-value="s">Small</button>
-          <button data-value="m">Larger</button>
-          <button data-value="l">Large</button>
-          <button data-value="xl">Largest</button>
-        </div>
-      </section>
-
+      <details class="fold" data-fold="type">
+        <summary class="fold__sum"><span class="fold__name">Fonts and size</span><span class="fold__meta" data-meta="type"></span></summary>
       <section class="group">
         <h2 class="group__title">Name font</h2>
         <div class="seg seg--font" data-opt="latin">
@@ -237,7 +172,6 @@
           <button data-value="josefin"><span class="fs" data-f="josefin" aria-hidden="true">Latte</span>Josefin</button>
         </div>
       </section>
-
       <section class="group">
         <h2 class="group__title">Arabic font</h2>
         <div class="seg seg--font" data-opt="arfont">
@@ -251,7 +185,41 @@
           <button data-value="cairo"><span class="fs" data-f="cairo" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Cairo</button>
         </div>
       </section>
+      <section class="group">
+        <h2 class="group__title">Type scale</h2>
+        <div class="seg" data-opt="scale">
+          <button data-value="s">Small</button>
+          <button data-value="m">Standard</button>
+          <button data-value="l">Large</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Arabic size</h2>
+        <div class="seg" data-opt="ar">
+          <button data-value="s">Small</button>
+          <button data-value="m">Larger</button>
+          <button data-value="l">Large</button>
+          <button data-value="xl">Largest</button>
+        </div>
+      </section>
+      </details>
 
+      <details class="fold" data-fold="layout">
+        <summary class="fold__sum"><span class="fold__name">Layout</span><span class="fold__meta" data-meta="layout"></span></summary>
+      <section class="group">
+        <h2 class="group__title">Columns on A4</h2>
+        <div class="seg" data-opt="cols">
+          <button data-value="3">Three</button>
+          <button data-value="2">Two</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Category placement</h2>
+        <div class="seg" data-opt="flow">
+          <button data-value="column">Own column</button>
+          <button data-value="stack">Follow on</button>
+        </div>
+      </section>
       <section class="group">
         <h2 class="group__title">Density</h2>
         <div class="seg" data-opt="density">
@@ -260,7 +228,34 @@
           <button data-value="tight">Compact</button>
         </div>
       </section>
+      <section class="group">
+        <h2 class="group__title">Masthead</h2>
+        <div class="seg" data-opt="head">
+          <button data-value="split">Logo left</button>
+          <button data-value="center">Centred</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Logo size</h2>
+        <div class="seg" data-opt="logo">
+          <button data-value="s">Small</button>
+          <button data-value="m">Standard</button>
+          <button data-value="l">Large</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Page border</h2>
+        <div class="seg" data-opt="frame">
+          <button data-value="none">None</button>
+          <button data-value="line">Line</button>
+          <button data-value="double">Double</button>
+          <button data-value="corners">Corners</button>
+        </div>
+      </section>
+      </details>
 
+      <details class="fold" data-fold="lang">
+        <summary class="fold__sum"><span class="fold__name">Languages</span><span class="fold__meta" data-meta="lang"></span></summary>
       <section class="group">
         <h2 class="group__title">Language</h2>
         <div class="seg" data-opt="lang">
@@ -269,7 +264,33 @@
           <button data-value="both">Both</button>
         </div>
       </section>
+      <section class="group">
+        <h2 class="group__title">Leading language</h2>
+        <div class="seg" data-opt="lead">
+          <button data-value="en">English first</button>
+          <button data-value="ar">العربية أولا</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Second language</h2>
+        <div class="seg" data-opt="arpos">
+          <button data-value="below">On its own line</button>
+          <button data-value="beside">Beside, one line</button>
+        </div>
+      </section>
+      </details>
 
+      <details class="fold" data-fold="detail">
+        <summary class="fold__sum"><span class="fold__name">Titles, prices and lines</span><span class="fold__meta" data-meta="detail"></span></summary>
+      <section class="group">
+        <h2 class="group__title">Category titles</h2>
+        <div class="seg" data-opt="catStyle">
+          <button data-value="caps">Capitals</button>
+          <button data-value="ornament">Ornament</button>
+          <button data-value="band">Band</button>
+          <button data-value="box">Framed</button>
+        </div>
+      </section>
       <section class="group">
         <h2 class="group__title">Prices</h2>
         <div class="seg" data-opt="price">
@@ -278,7 +299,6 @@
           <button data-value="bare">Figure only</button>
         </div>
       </section>
-
       <section class="group">
         <h2 class="group__title">Hairlines</h2>
         <div class="seg" data-opt="rules">
@@ -286,7 +306,10 @@
           <button data-value="none">No rules</button>
         </div>
       </section>
-
+      <section class="group group--row">
+        <h2 class="group__title">Dot leaders to the price</h2>
+        <label class="switch"><input type="checkbox" data-bool="leaders"><span></span></label>
+      </section>
       <section class="group group--row">
         <h2 class="group__title">Number the items</h2>
         <label class="switch">
@@ -294,20 +317,79 @@
           <span></span>
         </label>
       </section>
-
-      <section class="group group--row">
-        <h2 class="group__title">Hot drinks in white and grey</h2>
-        <label class="switch">
-          <input type="checkbox" id="hotMode" checked>
-          <span></span>
-        </label>
-      </section>
+      </details>
 
       <p class="note" id="emptyNote"></p>
     </div>
 
     <div class="tabpanel" data-panel="content">
+      <details class="fold" data-fold="menu" open>
+        <summary class="fold__sum"><span class="fold__name">Menu</span><span class="fold__meta" data-meta="menu"></span></summary>
+      <section class="group">
+        <h2 class="group__title">Categories</h2>
+        <p class="note">Rename a category in either language, hide it from the sheet without losing its items, or move it up and down the page.</p>
+        <div id="catsEditor"></div>
+        <button class="ed__add" id="addCat">+ Add category</button>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Menu items</h2>
+        <p class="note" id="srcNote"></p>
+        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. ★ gives an item a New, Signature or Seasonal label; ● hides it from the sheet without deleting it. Edits are kept in this browser.</p>
+        <div id="itemsEditor"></div>
+        <div class="price-tools">
+          <label class="field field--inline">
+            <span>Every price</span>
+            <input id="priceStep" type="number" step="1" value="1" inputmode="decimal" aria-label="Amount to add to every price">
+          </label>
+          <button class="btn" id="pricePlus">Add</button>
+          <button class="btn" id="priceMinus">Take off</button>
+        </div>
+        <button class="btn btn--wide" id="livePrices">Update prices from the live menu</button>
+        <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
+      </section>
+      </details>
 
+      <details class="fold" data-fold="words">
+        <summary class="fold__sum"><span class="fold__name">Words on the page</span><span class="fold__meta" data-meta="words"></span></summary>
+      <section class="group">
+        <h2 class="group__title">Masthead line</h2>
+        <label class="field field--stack">
+          <span>Tagline under the logo</span>
+          <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">
+          <span>Menu word, English</span>
+          <input id="menuEn" type="text" autocomplete="off" spellcheck="false" placeholder="Menu">
+        </label>
+        <label class="field">
+          <span>Menu word, Arabic</span>
+          <input id="menuAr" type="text" autocomplete="off" spellcheck="false" placeholder="القائمة" dir="rtl">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show tagline</h3>
+          <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Note line</h2>
+        <p class="note">A short line above the foot, such as a VAT or allergy note. Typing turns it on.</p>
+        <label class="field field--stack">
+          <span>Note, English</span>
+          <input id="noteEn" type="text" autocomplete="off" placeholder="Prices include VAT">
+        </label>
+        <label class="field field--stack">
+          <span>Note, Arabic</span>
+          <input id="noteAr" type="text" autocomplete="off" placeholder="الأسعار شاملة الضريبة" dir="rtl">
+        </label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show the note</h3>
+          <label class="switch"><input type="checkbox" data-bool="noteOn"><span></span></label>
+        </div>
+      </section>
+      </details>
+
+      <details class="fold" data-fold="foot">
+        <summary class="fold__sum"><span class="fold__name">Foot and contact</span><span class="fold__meta" data-meta="foot"></span></summary>
       <section class="group">
         <h2 class="group__title">Foot of the page</h2>
         <p class="note">The address sits on the left and the social handles close the sheet on the right. The phone number has been taken out of the sheet.</p>
@@ -343,67 +425,19 @@
           <label class="switch"><input type="checkbox" id="showTT" checked><span></span></label>
         </div>
       </section>
-
       <section class="group">
-        <h2 class="group__title">Note line</h2>
-        <p class="note">A short line above the foot, such as a VAT or allergy note. Typing turns it on.</p>
-        <label class="field field--stack">
-          <span>Note, English</span>
-          <input id="noteEn" type="text" autocomplete="off" placeholder="Prices include VAT">
-        </label>
-        <label class="field field--stack">
-          <span>Note, Arabic</span>
-          <input id="noteAr" type="text" autocomplete="off" placeholder="الأسعار شاملة الضريبة" dir="rtl">
+        <h2 class="group__title">QR code</h2>
+        <p class="note note--tight">A code in the foot that opens the online menu. It is drawn on the page, so it prints sharp at any size.</p>
+        <label class="field">
+          <span>Web address</span>
+          <input id="qrUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://l.lmitcafe.workers.dev/" dir="ltr">
         </label>
         <div class="group--row group--row--flat">
-          <h3 class="subhead">Show the note</h3>
-          <label class="switch"><input type="checkbox" data-bool="noteOn"><span></span></label>
+          <h3 class="subhead">Show the QR code</h3>
+          <label class="switch"><input type="checkbox" data-bool="qr"><span></span></label>
         </div>
       </section>
-
-      <section class="group">
-        <h2 class="group__title">Masthead line</h2>
-        <label class="field field--stack">
-          <span>Tagline under the logo</span>
-          <input id="taglineText" type="text" autocomplete="off" spellcheck="false">
-        </label>
-        <label class="field">
-          <span>Menu word, English</span>
-          <input id="menuEn" type="text" autocomplete="off" spellcheck="false" placeholder="Menu">
-        </label>
-        <label class="field">
-          <span>Menu word, Arabic</span>
-          <input id="menuAr" type="text" autocomplete="off" spellcheck="false" placeholder="القائمة" dir="rtl">
-        </label>
-        <div class="group--row group--row--flat">
-          <h3 class="subhead">Show tagline</h3>
-          <label class="switch"><input type="checkbox" id="showTagline" checked><span></span></label>
-        </div>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Categories</h2>
-        <p class="note">Rename a category in either language, hide it from the sheet without losing its items, or move it up and down the page.</p>
-        <div id="catsEditor"></div>
-        <button class="ed__add" id="addCat">+ Add category</button>
-      </section>
-
-      <section class="group">
-        <h2 class="group__title">Menu items</h2>
-        <p class="note" id="srcNote"></p>
-        <p class="note">Every name and price is editable, and you can add, remove or reorder items inside a category. ★ gives an item a New, Signature or Seasonal label; ● hides it from the sheet without deleting it. Edits are kept in this browser.</p>
-        <div id="itemsEditor"></div>
-        <div class="price-tools">
-          <label class="field field--inline">
-            <span>Every price</span>
-            <input id="priceStep" type="number" step="1" value="1" inputmode="decimal" aria-label="Amount to add to every price">
-          </label>
-          <button class="btn" id="pricePlus">Add</button>
-          <button class="btn" id="priceMinus">Take off</button>
-        </div>
-        <button class="btn btn--wide" id="livePrices">Update prices from the live menu</button>
-        <button class="btn btn--wide" id="resetContent">Reset to the supplied catalog</button>
-      </section>
+      </details>
 
     </div>
   </aside>
@@ -440,7 +474,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/sheet/js/data.js"></script>
+<script src="/sheet/js/qr.js"></script>
 <script src="/sheet/js/app.js"></script>
 <script src="/sheet/js/quick.js"></script>
+<script src="/sheet/js/panel.js"></script>
 </body>
 </html>

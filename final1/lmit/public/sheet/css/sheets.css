@@ -636,3 +636,89 @@
 .sheet[data-lang="both"][data-arpos="beside"] .s-name + .s-lead + .s-ar { justify-self: start; }
 .sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-name { text-align: start; padding-inline-start: 2.2mm; }
 .sheet[data-lang="both"][data-arpos="beside"][data-lead="ar"] .s-ar { padding-inline-start: 0; }
+
+/* ---------- paper texture, drawn in the ink colour at a whisper ---------- */
+
+.sheet[data-texture="linen"] {
+  background-image:
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 0.25mm, transparent 0.25mm 0.9mm),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 3%, transparent) 0 0.25mm, transparent 0.25mm 1.1mm);
+}
+.sheet[data-texture="dots"] {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 0.28mm, transparent 0.34mm);
+  background-size: 3.4mm 3.4mm;
+}
+.sheet[data-texture="grid"] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 6mm 6mm;
+}
+
+/* ---------- faint logo mark behind the menu ---------- */
+
+.sheet[data-watermark="on"]::after {
+  content: "";
+  position: absolute;
+  inset: 32% 30%;
+  background: url("../assets/brand/mark-forest.png") center / contain no-repeat;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: -1;
+}
+.sheet[data-tone="dark"][data-watermark="on"]::after {
+  background-image: url("../assets/brand/mark-cream.png");
+  opacity: 0.05;
+}
+
+/* ---------- page border: corner brackets ---------- */
+
+.sheet[data-frame="corners"]::before {
+  content: "";
+  position: absolute;
+  inset: 6mm;
+  pointer-events: none;
+  z-index: -1;
+  --c: var(--accent);
+  --l: 14mm;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) left top / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l) no-repeat;
+}
+.sheet[data-paper="phone"][data-frame="corners"]::before,
+.sheet[data-paper="a5"][data-frame="corners"]::before { --l: 9mm; }
+
+/* ---------- QR code in the foot ---------- */
+
+.s-qr {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.2mm;
+  flex: none;
+}
+.s-qr-code {
+  display: block;
+  width: 15mm;
+  height: 15mm;
+  flex: none;
+}
+.sheet[data-paper="phone"] .s-qr-code { width: 13mm; height: 13mm; }
+.s-qr-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  font-size: 0.78em;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  line-height: 1.3;
+}
+.s-qr-cap .s-ar-inline { letter-spacing: 0; }
+.sheet[data-lang="en"] .s-qr-cap .s-ar-inline { display: none; }
+.sheet[data-lang="ar"] .s-qr-cap > span:first-child { display: none; }
+.sheet[data-paper="phone"] .s-foot--qr { flex-wrap: wrap; justify-content: center; }

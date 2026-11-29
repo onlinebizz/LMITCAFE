@@ -12,6 +12,7 @@ const state = {
   tagline: true,
   socialIG: true,
   socialTT: true,
+  qr: false,
   approved: false,
   zoom: null,
   compare: ["classic", "price", "night"]
@@ -32,7 +33,7 @@ const TAG_ORDER = ["", "new", "sig", "season"];
 /* Every setting written onto the sheet as a data attribute. */
 const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
-  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos"
+  "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -119,9 +120,14 @@ function footer() {
           BRAND.noteEn && BRAND.noteAr ? `<i class="s-dot s-note-dot">·</i>` : ""
         }${BRAND.noteAr ? `<span class="s-ar-inline s-note-ar">${esc(BRAND.noteAr)}</span>` : ""}</p>`
       : "";
-  if (!place && !social) return note;
-  return `${note}<footer class="s-foot">
+  const qr =
+    state.qr && BRAND.qrUrl && typeof QR !== "undefined"
+      ? `<span class="s-qr">${QR.svg(BRAND.qrUrl)}<span class="s-qr-cap"><span>Scan for the menu</span><span class="s-ar-inline">امسح لعرض القائمة</span></span></span>`
+      : "";
+  if (!place && !social && !qr) return note;
+  return `${note}<footer class="s-foot${qr ? " s-foot--qr" : ""}">
     ${place}
+    ${qr}
     ${social}
   </footer>`;
 }
@@ -157,6 +163,7 @@ function buildPages(fit = 1) {
     art.setAttribute("data-tint", state.tint ? "on" : "off");
     art.setAttribute("data-ncols", String(nCols));
     art.setAttribute("data-tone", isDarkGround(state.ground) ? "dark" : "light");
+    art.setAttribute("data-watermark", state.watermark ? "on" : "off");
     // a data attribute, not an inline style: the site CSP has no 'unsafe-inline'
     // for styles, so a style attribute is dropped once the markup is re-parsed
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
@@ -388,7 +395,7 @@ function renderPresets() {
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
 const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
-  "tagline", "taglineText", "socialIG", "socialTT", "approved"];
+  "tagline", "taglineText", "socialIG", "socialTT", "qr", "approved"];
 const history = { past: [], future: [], last: null, busy: false };
 
 function snapshot() {
@@ -940,6 +947,7 @@ function syncUI() {
   byId("approveBtn").textContent = state.approved ? "Approved" : "Approve design";
   byId("approveBtn").classList.toggle("is-approved", state.approved);
   renderCanvas();
+  if (typeof window.afterSync === "function") window.afterSync();
 }
 
 function wire() {

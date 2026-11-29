@@ -53,6 +53,17 @@ category names in both languages, category order, hiding a category without
 losing its items, adding a category, every item name and price, item order,
 duplicating and removing items, and a shift applied to every price at once.
 
+### How the panel is organised
+
+Settings fold into sections, each showing what it is set to without opening it.
+Design: Start here (quick edits, ready made designs, my designs), Paper and
+colour, Fonts and size, Layout, Languages, and Titles, prices and lines.
+Content: Menu (categories and items), Words on the page (tagline and note),
+and Foot and contact (address, social and QR code). Open all and Close all sit
+beside Find a setting, which searches both tabs by name or by everyday words
+such as frame, scan or spacing, and switches tab when the answer is on the
+other one. The open sections are remembered in this browser.
+
 ### Edit on the sheet
 
 Click any item, category title, masthead or foot on the sheet itself and a small
@@ -92,6 +103,12 @@ two or three columns on A4, categories in their own column or following on,
 a centred masthead, logo size, category title style (capitals, ornament, band,
 framed), a line or double page border, Arabic first, the second language on its
 own line or beside the first, and dot leaders from name to price.
+
+Paper texture (plain, linen, dots, grid), a faint logo mark behind the menu,
+and a corner bracket page border sit with the other design controls. A QR code
+in the foot opens the online menu; its web address is editable, it is drawn
+on the page so it prints sharp, and it always prints dark on a white tile so
+it scans on dark boards too.
 
 Further content controls: a bilingual note line above the foot (VAT or allergy
 note), a New, Signature or Seasonal label on any item, hiding an item without

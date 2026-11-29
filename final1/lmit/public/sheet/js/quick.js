@@ -83,6 +83,7 @@ function qFootHTML() {
       <button class="qbar__b${state.showPlace ? " is-on" : ""}" data-q="toggle" data-key="showPlace">Address</button>
       <button class="qbar__b${state.socialIG ? " is-on" : ""}" data-q="toggle" data-key="socialIG">Instagram</button>
       <button class="qbar__b${state.socialTT ? " is-on" : ""}" data-q="toggle" data-key="socialTT">TikTok</button>
+      <button class="qbar__b${state.qr ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>
     </div>`;
 }
 
@@ -248,7 +249,7 @@ function onBarClick(e) {
       syncUI();
       return renderBar();
     case "frame":
-      state.frame = { none: "line", line: "double", double: "none" }[state.frame] || "none";
+      state.frame = { none: "line", line: "double", double: "corners", corners: "none" }[state.frame] || "none";
       syncUI();
       return renderBar();
     case "vat":

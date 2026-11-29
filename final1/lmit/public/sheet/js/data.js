@@ -8,7 +8,8 @@ const BRAND = {
   placeAr: "السد، النماص",
   menuEn: "Menu",
   menuAr: "القائمة",
-  phone: "0590206880"
+  phone: "0590206880",
+  qrUrl: "https://l.lmitcafe.workers.dev/"
 };
 
 
@@ -111,7 +112,9 @@ const BASE_LOOK = {
   tint: false,
   lead: "en",
   arpos: "below",
-  hotMode: true
+  hotMode: true,
+  texture: "none",
+  watermark: false
 };
 
 const PRESETS = [
