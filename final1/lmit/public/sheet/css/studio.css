@@ -22,6 +22,10 @@
 @font-face { font-family: "Reem Kufi"; src: url("../assets/fonts/reem-kufi-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Cairo"; src: url("../assets/fonts/cairo-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Cairo"; src: url("../assets/fonts/cairo-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("../assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("../assets/fonts/libre-baskerville-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Noto Sans Arabic"; src: url("../assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Noto Kufi Arabic"; src: url("../assets/fonts/noto-kufi-arabic-arabic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   --forest-950: #04170f;
@@ -875,6 +879,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .fs[data-f="markazi"] { font-family: "Markazi Text", serif; font-size: 19px; }
 .fs[data-f="kufi"] { font-family: "Reem Kufi", sans-serif; }
 .fs[data-f="cairo"] { font-family: "Cairo", sans-serif; }
+.fs[data-f="dm"] { font-family: "DM Sans", sans-serif; }
+.fs[data-f="baskerville"] { font-family: "Libre Baskerville", serif; }
+.fs[data-f="noto-sans"] { font-family: "Noto Sans Arabic", sans-serif; }
+.fs[data-f="noto-kufi"] { font-family: "Noto Kufi Arabic", sans-serif; }
+.font-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.font-pairs button { display: grid; gap: 4px; align-content: start; padding: 10px; text-align: start; border: 1px solid var(--line-strong); color: var(--cream); }
+.font-pairs button strong { font-size: 14px; font-weight: 500; }
+.font-pairs button span { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.font-pairs button:hover, .font-pairs button[aria-pressed="true"] { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 10%, transparent); }
+.item-finder { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 8px; }
+.item-finder select { min-width: 0; min-height: 42px; padding: 5px; border: 1px solid var(--line-strong); background: var(--forest-950); color: var(--cream); font: inherit; font-size: 12px; color-scheme: dark; }
+.item-finder__status { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.ed__row[hidden], .ed[hidden] { display: none; }
+.ed__details { grid-column: 1 / -1; font-size: 12px; }
+.ed__details summary { cursor: pointer; padding-block: 8px; color: var(--cream-dim); }
+.ed__details textarea { width: 100%; resize: vertical; padding: 8px; }
 
 /* ---------- panel hierarchy: finder and folding sections ---------- */
 

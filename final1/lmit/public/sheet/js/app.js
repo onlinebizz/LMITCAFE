@@ -33,6 +33,7 @@ const state = {
   qrPos: "mid",
   showHours: false,
   feature: false,
+  itemDescriptions: false,
   approved: false,
   zoom: null,
   compare: ["classic", "price", "night"]
@@ -57,7 +58,8 @@ const BREW_STYLES = ["rule", "inset", "strip"];
 const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
   "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture",
-  "chip", "nameCase", "catGap", "ruleTone", "titleSize", "nameWeight", "priceWeight"
+  "chip", "nameCase", "catGap", "ruleTone", "titleSize", "nameWeight", "priceWeight",
+  "itemTypeSize", "translationGap", "descriptionSize"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -71,6 +73,13 @@ const priceHTML = (v) => {
 const badge = (it, lang) => (TAGS[it.tag] ? `<b class="s-badge">${esc(TAGS[it.tag][lang])}</b>` : "");
 const itemHTML = (it, index) =>
   `<span class="s-num">${String(index + 1).padStart(2, "0")}</span><span class="s-name">${esc(it.en ?? "")}${badge(it, "en")}</span><span class="s-lead" aria-hidden="true"></span><span class="s-ar">${esc(it.ar ?? "")}${badge(it, "ar")}</span>${priceHTML(it.price)}`;
+function itemDescHTML(it) {
+  const langs = state.lang === "both" ? (state.lead === "ar" ? ["ar", "en"] : ["en", "ar"]) : [state.lang];
+  return langs.map((lang) => {
+    const copy = String(it[lang === "ar" ? "descAr" : "descEn"] ?? "").trim();
+    return copy ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(copy)}</span>` : "";
+  }).join("");
+}
 /* The live catalog names the category "hot-drinks"; the committed copy uses "hot". */
 const isHot = (cat) => /(^|-)hot(-|$)/i.test(String(cat.id || "")) || /hot drinks/i.test(String(cat.en || ""));
 const columnsFor = (paper) => (paper === "phone" ? 1 : paper === "a5" ? 2 : Number(state.cols) || 3);
@@ -342,7 +351,8 @@ function buildPages(fit = 1) {
       el.dataset.ci = String(ci);
       el.dataset.ii = String(ii);
       if (it.variant) el.dataset.variant = "true";
-      el.innerHTML = itemHTML(it, index);
+      const description = state.itemDescriptions ? itemDescHTML(it) : "";
+      el.innerHTML = itemHTML(it, index) + (description ? `<span class="s-original-desc">${description}</span>` : "");
       sec.querySelector(".s-items").appendChild(el);
 
       // a carded or framed category has padding and a border below its last item
@@ -402,10 +412,7 @@ function buildDuoPages(kind) {
     .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()));
   const desserts = CATEGORIES.filter((cat) => !cat.hidden && isDesserts(cat) && visible(cat).length);
   const rows = (cat, entries) => entries.map(({ it, index }) => {
-    const copies = [["en", it.descEn], ["ar", it.descAr]];
-    if (state.lead === "ar") copies.reverse();
-    const descriptions = !state.duoDescriptions ? "" : copies.map(([lang, text]) => text
-      ? `<span class="s-duo-desc" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">${esc(text)}</span>` : "").join("");
+    const descriptions = state.duoDescriptions ? itemDescHTML(it) : "";
     const photo = kind === "beverages" && state.beveragePhotos && visiblePhoto(it);
     return `<div class="s-duo-row" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}">${photo ? `<img class="s-duo-drink-photo" src="${esc(photo)}" alt="">` : ""}<div class="s-item" data-ci="${CATEGORIES.indexOf(cat)}" data-ii="${index}"${it.variant ? ' data-variant="true"' : ""}>${itemHTML(it, index)}</div>${descriptions}</div>`;
   }).join("");
@@ -691,7 +698,7 @@ function renderPresets() {
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
 const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
-  "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved",
+  "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved", "itemDescriptions",
   ...Object.keys(BREW_DEFAULTS), ...Object.keys(DUO_DEFAULTS), "editTarget"];
 const PROFILE_KEYS = DESIGN_KEYS.filter((key) => !["menuFormat", "editTarget"].includes(key));
 const PROFILE_DEFAULTS = Object.fromEntries(PROFILE_KEYS.map((key) => [key, state[key]]));
@@ -1027,13 +1034,14 @@ function renderItemsEditor() {
   const box = byId("itemsEditor");
   const wasOpen = [...box.querySelectorAll("details.ed")].map((d) => d.open);
   const isOpen = (ci) => (wasOpen.length ? Boolean(wasOpen[ci]) : ci === 0);
+  const openDescription = new Set([...box.querySelectorAll(".ed__details[open]")].map((el) => el.dataset.details));
   box.innerHTML = CATEGORIES.map(
-    (c, ci) => `<details class="ed" ${inActiveSection(c) ? "" : "hidden"} ${isOpen(ci) ? "open" : ""}>
+    (c, ci) => `<details class="ed" data-ed-category="${ci}" ${inActiveSection(c) ? "" : "hidden"} ${isOpen(ci) ? "open" : ""}>
       <summary class="ed__head"><span>${esc(c.en)}</span><span class="ed__count">${c.items.length}</span></summary>
       <div class="ed__rows">
         ${c.items
           .map(
-            (it, ii) => `<div class="ed__row${it.off ? " is-off" : ""}">
+            (it, ii) => `<div class="ed__row${it.off ? " is-off" : ""}" data-ed-item="${ii}">
               <input class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
               <input class="ed__in ed__in--ar" data-ci="${ci}" data-ii="${ii}" data-k="ar" value="${esc(it.ar)}" placeholder="الاسم" aria-label="Arabic name">
               <input class="ed__in ed__in--p" data-ci="${ci}" data-ii="${ii}" data-k="price" value="${it.price === "" ? "" : it.price}" inputmode="decimal" placeholder="0" aria-label="Price">
@@ -1043,6 +1051,11 @@ function renderItemsEditor() {
               <button class="ed__btn ed__btn--tag${it.tag ? " is-on" : ""}" data-tag="1" data-ci="${ci}" data-ii="${ii}" title="${it.tag ? `Label: ${TAGS[it.tag].en}. Click for the next label` : "Add a label: New, Signature or Seasonal"}" aria-label="Item label">${it.tag ? esc(TAGS[it.tag].en.charAt(0)) : "★"}</button>
               <button class="ed__btn ed__btn--off${it.off ? " is-on" : ""}" data-off="1" data-ci="${ci}" data-ii="${ii}" title="${it.off ? "Hidden from the sheet. Click to show" : "Hide from the sheet, keep in the list"}" aria-pressed="${it.off ? "true" : "false"}" aria-label="Hide item">${it.off ? "○" : "●"}</button>
               <button class="ed__btn ed__btn--del" data-del="1" data-ci="${ci}" data-ii="${ii}" aria-label="Remove">×</button>
+              <details class="ed__details" data-details="${ci}/${ii}" ${openDescription.has(`${ci}/${ii}`) ? "open" : ""}>
+                <summary>Description${it.descEn || it.descAr ? " · Added" : ""}</summary>
+                <label class="field"><span>English description</span><textarea class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="descEn" maxlength="280" rows="2">${esc(it.descEn ?? "")}</textarea></label>
+                <label class="field"><span>Arabic description</span><textarea class="ed__in" data-ci="${ci}" data-ii="${ii}" data-k="descAr" maxlength="280" rows="2" lang="ar" dir="rtl">${esc(it.descAr ?? "")}</textarea></label>
+              </details>
             </div>`
           )
           .join("")}
@@ -1050,9 +1063,48 @@ function renderItemsEditor() {
       </div>
     </details>`
   ).join("");
+  filterItemEditor();
+}
+
+function filterItemEditor() {
+  const normalize = (value) => String(value ?? "").normalize("NFKD").replace(/\p{M}|\u0640/gu, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").toLowerCase().trim();
+  const words = normalize(byId("itemSearch").value).split(/\s+/).filter(Boolean);
+  const visibility = byId("itemVisibility").value;
+  const filtered = words.length > 0 || visibility !== "all";
+  let total = 0;
+  byId("itemsEditor").querySelectorAll("[data-ed-category]").forEach((group) => {
+    const cat = CATEGORIES[+group.dataset.edCategory];
+    let count = 0;
+    group.querySelectorAll("[data-ed-item]").forEach((row) => {
+      const it = cat.items[+row.dataset.edItem];
+      const searchable = normalize([it.en, it.ar, it.descEn, it.descAr, cat.en, cat.ar].join(" "));
+      const hidden = Boolean(cat.hidden || it.off);
+      const match = words.every((word) => searchable.includes(word)) &&
+        (visibility === "all" || hidden === (visibility === "hidden"));
+      row.hidden = !match;
+      if (match) count += 1;
+    });
+    const inScope = inActiveSection(cat);
+    group.hidden = !inScope || (filtered && count === 0);
+    if (filtered) {
+      if (!Object.hasOwn(group.dataset, "wasOpen")) group.dataset.wasOpen = String(group.open);
+      if (!group.hidden) group.open = true;
+    } else if (Object.hasOwn(group.dataset, "wasOpen")) {
+      group.open = group.dataset.wasOpen === "true";
+      delete group.dataset.wasOpen;
+    }
+    group.querySelector(".ed__count").textContent = filtered ? `${count}/${cat.items.length}` : cat.items.length;
+    if (inScope) total += count;
+  });
+  const status = byId("itemSearchStatus");
+  status.hidden = !filtered;
+  status.textContent = total ? `${total} matching ${total === 1 ? "item" : "items"}` : "No items match. Try another name or visibility filter.";
 }
 
 function wireContent() {
+  byId("itemSearch").addEventListener("input", filterItemEditor);
+  byId("itemVisibility").addEventListener("change", filterItemEditor);
   [...BREW_FIELDS, ...DUO_TITLE_FIELDS].forEach((key) => byId(key).addEventListener("input", (e) => {
     BRAND[key] = e.target.value;
     if (key.startsWith("dessertFeat") && e.target.value.trim() && !state.dessertFeature) {
@@ -1070,8 +1122,9 @@ function wireContent() {
     cat[el.dataset.ck] = el.value;
     const dessert = el.closest(".catrow")?.querySelector("[data-dessert-section]");
     if (dessert) dessert.checked = isDesserts(cat);
-    const head = byId("itemsEditor").querySelectorAll(".ed__head span")[ci];
+    const head = byId("itemsEditor").querySelector(`[data-ed-category="${ci}"] .ed__head span`);
     if (head) head.textContent = cat.en;
+    filterItemEditor();
     saveEdits();
     rerenderSheet();
   });
@@ -1094,6 +1147,7 @@ function wireContent() {
     if (section) {
       const cat = CATEGORIES[+section.dataset.ci];
       if (cat) cat.dessertSection = section.checked;
+      filterItemEditor();
       renderCanvas();
       return;
     }
@@ -1102,6 +1156,7 @@ function wireContent() {
     const cat = CATEGORIES[+hide.dataset.ci];
     if (!cat) return;
     cat.hidden = hide.checked;
+    filterItemEditor();
     saveEdits();
     renderCanvas();
     toast(hide.checked ? `${cat.en} is hidden from the sheet.` : `${cat.en} is back on the sheet.`);
@@ -1178,6 +1233,8 @@ function wireContent() {
     if (!it) return;
     const k = el.dataset.k;
     it[k] = k === "price" ? (el.value.trim() === "" ? "" : Number(el.value) || 0) : el.value;
+    if (k === "descEn" || k === "descAr") el.closest(".ed__details").querySelector("summary").textContent =
+      `Description${it.descEn || it.descAr ? " · Added" : ""}`;
     saveEdits();
     rerenderSheet();
   });
@@ -1302,6 +1359,8 @@ function syncSegments() {
   byId("sectionColumns").hidden = !usesPhotoPages() || state.paper !== "a4";
   byId("categoryFlow").hidden = scope === "desserts";
   byId("duoWords").hidden = !usesPhotoPages();
+  byId("classicDescriptions").hidden = usesPhotoPages();
+  byId("translationSpacing").hidden = state.lang !== "both";
   byId("beverageTitles").hidden = scope !== "beverages";
   byId("beverageOptions").hidden = scope !== "beverages";
   byId("dessertWords").hidden = scope !== "desserts";
@@ -1319,6 +1378,8 @@ function syncSegments() {
       if (key === "brewStyle" || key === "editTarget" || key in DUO_DEFAULTS) b.setAttribute("aria-pressed", String(active));
     });
   });
+  document.querySelectorAll("[data-font-pair]").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.fontPair === `${state.latin}/${state.arfont}`)));
 }
 
 function syncFeatureFields() {
@@ -1357,6 +1418,10 @@ function syncUI() {
 }
 
 function wire() {
+  document.querySelectorAll("[data-font-pair]").forEach((b) => b.addEventListener("click", () => {
+    [state.latin, state.arfont] = b.dataset.fontPair.split("/");
+    syncUI();
+  }));
   document.querySelectorAll(".seg").forEach((seg) =>
     seg.querySelectorAll("button").forEach((b) =>
       b.addEventListener("click", () => {

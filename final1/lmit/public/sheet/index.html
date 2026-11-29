@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=editor-nav">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=section-designs">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=editor-tools">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=editor-tools">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -79,15 +79,6 @@
           <button class="quick__b" data-quick="layout" title="A new masthead, title style, price style and column lines, keeping colours and fonts">New layout</button>
           <button class="quick__b quick__b--wide" data-quick="surprise" title="A random mix of fonts, colours, layout and title styles">Surprise me</button>
           <button class="quick__b quick__b--wide" data-quick="resetLook" title="Undo every design tweak since the design was chosen">Reset this design</button>
-        </div>
-        <h3 class="quick__label">Menu</h3>
-        <div class="quick">
-          <button class="quick__b" data-quick="up5" title="Every price up 5 percent, rounded to the riyal">Prices +5%</button>
-          <button class="quick__b" data-quick="down5" title="Every price down 5 percent, rounded to the riyal">Prices −5%</button>
-          <button class="quick__b" data-quick="round" title="Round every price to the whole riyal">Round prices</button>
-          <button class="quick__b" data-quick="sortPrice" title="Lowest price first in every category">Sort by price</button>
-          <button class="quick__b" data-quick="showAll" title="Bring back hidden items and categories">Show hidden</button>
-          <button class="quick__b" data-quick="clearTags" title="Remove every New, Signature and Seasonal label">Clear labels</button>
         </div>
       </section>
       <section class="group">
@@ -294,6 +285,16 @@
       <details class="fold" data-fold="type" data-short="Fonts">
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">4</b>Fonts and text size</span><span class="fold__meta" data-meta="type"></span></summary>
       <p class="fold__hint">Typefaces for English and Arabic and how large they print.</p>
+      <section class="group">
+        <h2 class="group__title">Font pairings</h2>
+        <p class="group__hint">Set both languages together, or choose each font below.</p>
+        <div class="font-pairs" role="group" aria-label="Font pairings">
+          <button type="button" data-font-pair="bodoni/plex"><strong>LMIT Classic</strong><span>Bodoni + IBM Plex Arabic</span></button>
+          <button type="button" data-font-pair="dm/noto-sans"><strong>Modern café</strong><span>DM Sans + Noto Sans Arabic</span></button>
+          <button type="button" data-font-pair="baskerville/naskh"><strong>Editorial</strong><span>Libre Baskerville + Noto Naskh</span></button>
+          <button type="button" data-font-pair="jost/noto-kufi"><strong>Geometric</strong><span>Jost + Noto Kufi Arabic</span></button>
+        </div>
+      </section>
       <h3 class="fold__sub">Typefaces</h3>
       <section class="group">
         <h2 class="group__title">English font</h2>
@@ -306,6 +307,8 @@
           <button data-value="playfair"><span class="fs" data-f="playfair" aria-hidden="true">Latte</span>Playfair</button>
           <button data-value="fraunces"><span class="fs" data-f="fraunces" aria-hidden="true">Latte</span>Fraunces</button>
           <button data-value="josefin"><span class="fs" data-f="josefin" aria-hidden="true">Latte</span>Josefin</button>
+          <button data-value="dm"><span class="fs" data-f="dm" aria-hidden="true">Latte</span>DM Sans</button>
+          <button data-value="baskerville"><span class="fs" data-f="baskerville" aria-hidden="true">Latte</span>Libre Baskerville</button>
         </div>
       </section>
       <section class="group">
@@ -320,6 +323,8 @@
           <button data-value="markazi"><span class="fs" data-f="markazi" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Markazi</button>
           <button data-value="kufi"><span class="fs" data-f="kufi" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Reem Kufi</button>
           <button data-value="cairo"><span class="fs" data-f="cairo" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Cairo</button>
+          <button data-value="noto-sans"><span class="fs" data-f="noto-sans" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Noto Sans Arabic</button>
+          <button data-value="noto-kufi"><span class="fs" data-f="noto-kufi" lang="ar" dir="rtl" aria-hidden="true">لاتيه</span>Noto Kufi Arabic</button>
         </div>
       </section>
       <h3 class="fold__sub">Sizes</h3>
@@ -340,6 +345,27 @@
           <button data-value="m">Larger</button>
           <button data-value="l">Large</button>
           <button data-value="xl">Largest</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Item name size</h2>
+        <p class="group__hint">Resize item names without changing headings, prices or the footer.</p>
+        <div class="seg" data-opt="itemTypeSize" role="group" aria-label="Item name size">
+          <button data-value="compact">Compact</button><button data-value="standard">Standard</button><button data-value="large">Large</button>
+        </div>
+      </section>
+      <section class="group" id="translationSpacing">
+        <h2 class="group__title">Gap between translations</h2>
+        <p class="group__hint">Adjust the space between English and Arabic when both print.</p>
+        <div class="seg" data-opt="translationGap" role="group" aria-label="Gap between translations">
+          <button data-value="tight">Tight</button><button data-value="standard">Standard</button><button data-value="roomy">Roomy</button>
+        </div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Description size</h2>
+        <p class="group__hint">Set the size of printed item descriptions separately.</p>
+        <div class="seg" data-opt="descriptionSize" role="group" aria-label="Description size">
+          <button data-value="small">Small</button><button data-value="standard">Standard</button><button data-value="large">Large</button>
         </div>
       </section>
       </details>
@@ -526,8 +552,25 @@
       <section class="group">
         <h2 class="group__title">Menu items</h2>
         <p class="note" id="srcNote"></p>
-        <p class="note">Every name and price is editable. Add, remove or reorder items inside a category. ★ adds a label; ● hides the item without deleting it. In a section layout, click a printed item or photo to edit its description or photo visibility. Edits are kept in this browser, not in the live catalog.</p>
+        <p class="note">Edit names, prices and bilingual descriptions in this draft. ★ adds a label; ● hides an item without deleting it.</p>
+        <div class="item-finder">
+          <label class="field"><span>Find an item</span><input id="itemSearch" type="search" autocomplete="off" placeholder="English or Arabic name"></label>
+          <label class="field"><span>Visibility</span><select id="itemVisibility"><option value="all">All items</option><option value="shown">On the menu</option><option value="hidden">Hidden</option></select></label>
+        </div>
+        <p class="item-finder__status" id="itemSearchStatus" role="status" hidden></p>
         <div id="itemsEditor"></div>
+      </section>
+      <section class="group">
+        <h2 class="group__title">Bulk prices and catalog</h2>
+        <p class="group__hint">These actions change the draft, not the live menu. In a section layout they apply to the section you’re editing, except the live-price refresh.</p>
+        <div class="quick">
+          <button class="quick__b" data-quick="up5" title="Every price up 5 percent, rounded to the riyal">Prices +5%</button>
+          <button class="quick__b" data-quick="down5" title="Every price down 5 percent, rounded to the riyal">Prices −5%</button>
+          <button class="quick__b" data-quick="round" title="Round every price to the whole riyal">Round prices</button>
+          <button class="quick__b" data-quick="sortPrice" title="Lowest price first in each category">Sort by price</button>
+          <button class="quick__b" data-quick="showAll" title="Bring back hidden items and categories">Show hidden</button>
+          <button class="quick__b" data-quick="clearTags" title="Remove New, Signature and Seasonal labels">Clear labels</button>
+        </div>
         <div class="price-tools">
           <label class="field field--inline">
             <span>Every price</span>
@@ -544,6 +587,10 @@
       <details class="fold" data-fold="words" data-short="Words">
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Words on the page</span><span class="fold__meta" data-meta="words"></span></summary>
       <p class="fold__hint">The tagline, today's pick and the note line.</p>
+      <section class="group group--row" id="classicDescriptions">
+        <div class="group__txt"><h2 class="group__title">Show item descriptions</h2><p class="group__hint">Print bilingual descriptions under item names in Original.</p></div>
+        <label class="switch"><input type="checkbox" data-bool="itemDescriptions" aria-label="Show item descriptions"><span></span></label>
+      </section>
       <section class="group" id="duoWords" hidden>
         <h2 class="group__title">Beverage and dessert pages</h2>
         <p class="group__hint">Leave a title blank to use the default. The dessert title applies to the first dessert category; additional categories use their own names. Click an item in the preview to edit its description.</p>
@@ -801,11 +848,11 @@
   <button class="mview__b" type="button" data-mview="preview" aria-pressed="true"><span class="mview__i" aria-hidden="true">&#9635;</span>Preview<i class="mview__dot" aria-hidden="true"></i></button>
 </nav>
 
-<script src="/sheet/js/data.js"></script>
+<script src="/sheet/js/data.js?v=editor-tools"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=editor-nav"></script>
-<script src="/sheet/js/quick.js?v=section-designs"></script>
-<script src="/sheet/js/panel.js?v=editor-nav"></script>
+<script src="/sheet/js/app.js?v=editor-tools"></script>
+<script src="/sheet/js/quick.js?v=editor-tools"></script>
+<script src="/sheet/js/panel.js?v=editor-tools"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>
 </body>

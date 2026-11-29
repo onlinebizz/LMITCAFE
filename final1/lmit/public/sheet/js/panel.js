@@ -172,7 +172,7 @@
   const META = {
     start: () => `Design: ${PRESETS.find((p) => p.id === state.preset)?.name || ""}`,
     colour: () => join(seg("ground"), seg("accent"), on(state.tint, "Accent titles"), on(state.watermark, "Watermark")),
-    type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`),
+    type: () => join(`${seg("latin")} with ${seg("arfont")}`, `Text ${seg("scale")}`, state.itemTypeSize !== "standard" && `${seg("itemTypeSize")} names`),
     layout: () =>
       join(usesPhotoPages() ? join(SCOPE_LABEL[activeScope()], state.paper === "a4" ? `A4 ${seg("duoOrientation")}` : seg("paper"), activeScope() === "desserts" && seg("dessertLayout")) : seg("paper"), !usesPhotoPages() && state.paper === "a4" && `${state.cols} columns`, seg("density"), state.frame !== "none" && `${seg("frame")} border`, state.texture !== "none" && seg("texture")),
     head: () => join(seg("head"), `Logo ${seg("logo").toLowerCase()}`, !state.kicker && "No menu lines"),

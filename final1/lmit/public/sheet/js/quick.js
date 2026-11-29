@@ -30,10 +30,10 @@ function qItemHTML(it, ci, ii) {
       <button class="qbar__b" data-q="price" data-step="1" aria-label="Price up one">+1</button>
       <button class="qbar__b" data-q="price" data-step="5" aria-label="Price up five">+5</button>
     </div>
-    ${usesPhotoPages() ? `<div class="qbar__fields">
+    <div class="qbar__fields">
       <input class="qbar__in" data-qf="descEn" value="${esc(it.descEn ?? "")}" maxlength="280" placeholder="English description" aria-label="English description">
       <input class="qbar__in qbar__in--ar" data-qf="descAr" value="${esc(it.descAr ?? "")}" maxlength="280" placeholder="الوصف" dir="rtl" aria-label="Arabic description">
-    </div>` : ""}
+    </div>
     <div class="qbar__row qbar__row--wrap">
       ${photoControl}
       <button class="qbar__b${it.tag ? " is-on" : ""}" data-q="tag">★ ${esc(tag)}</button>
@@ -427,6 +427,8 @@ function colours() {
 
 /* English and Arabic faces that share a mood: contrast, weight and width */
 const FONT_PAIRS = [
+  ["dm", "noto-sans", "DM Sans with Noto Sans Arabic"], ["jost", "noto-kufi", "Jost with Noto Kufi Arabic"],
+  ["baskerville", "naskh", "Libre Baskerville with Noto Naskh"],
   ["bodoni", "plex", "Bodoni with Plex"], ["bodoni", "markazi", "Bodoni with Markazi"],
   ["marcellus", "amiri", "Marcellus with Amiri"], ["marcellus", "messiri", "Marcellus with El Messiri"],
   ["cormorant", "markazi", "Cormorant with Markazi"], ["cormorant", "amiri", "Cormorant with Amiri"],
