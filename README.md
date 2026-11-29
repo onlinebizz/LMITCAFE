@@ -144,6 +144,17 @@ editable two language caption. Click the code on the sheet to change any of
 these in one click. Timing and alignment modules stay square in every shape,
 and each shape and colour combination is checked to scan.
 
+### On a phone
+
+Below 980px wide the studio shows one view at a time. A bar fixed to the bottom
+of the screen switches between Edit (all the panel sections, as part of the
+page so nothing is cut off) and Preview (the sheet). The Design and Content
+tabs, the Go to strip (one row that scrolls sideways) and the sheet bar stay
+pinned while you scroll. Tapping something on the sheet opens the edit bar
+along the bottom of the screen and keeps that item in view; More options jumps
+to Edit at the matching section. A dot on Preview shows the sheet changed
+while you were editing. Printing is not affected.
+
 ### Design check
 
 Above the page, a chip reads Ready to print or lists how many things to check.

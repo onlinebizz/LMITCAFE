@@ -1129,3 +1129,120 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .checks__ok summary:hover { color: var(--cream); }
 @media print { .checks, .check-chip { display: none !important; } }
+
+/* ---------- phone layout ----------
+   Below 980px one view shows at a time, Edit or Preview, switched from a bar
+   fixed to the bottom of the screen (see js/mobile.js). The panel becomes part
+   of the page instead of a small box that scrolls inside it. */
+
+.mview { display: none; }
+
+@media screen and (max-width: 980px) {
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+
+  .mview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 70;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    background: var(--forest-950);
+    border-top: 1px solid var(--line-strong);
+  }
+  .mview__b {
+    position: relative;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .mview__b[aria-pressed="true"] { color: var(--forest-950); background: var(--brass); border-color: var(--brass); }
+  .mview__i { font-size: 15px; letter-spacing: 0; line-height: 1; }
+  .mview__dot {
+    position: absolute;
+    top: 9px;
+    inset-inline-end: 12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brass);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+  }
+  .mview__dot.is-on { opacity: 1; transform: scale(1); }
+
+  body[data-mview="preview"] .panel { display: none; }
+  body[data-mview="edit"] .stage { display: none; }
+
+  /* the top bar scrolls away so the tabs, Go to strip and sheet bar can pin */
+  .bar { position: static; }
+  .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); text-align: center; z-index: 75; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .panel { max-height: none; overflow: visible; border-bottom: 0; min-width: 0; }
+  .stage { min-height: 0; }
+
+  .stage__bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    min-height: 52px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 6px 12px;
+    background: var(--forest-950);
+  }
+  .stage__left { gap: 10px; flex-wrap: wrap; }
+  .stage__meta { white-space: nowrap; }
+  .stage__scroll { overflow-x: auto; overflow-y: visible; }
+
+  .jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump__b, .jump__k { flex: none; }
+
+  .checks { max-height: calc(100dvh - 140px); overflow-y: auto; }
+}
+
+@media screen and (max-width: 560px) {
+  .bar { padding: 10px 12px 8px; gap: 8px 12px; }
+  .bar__mid { order: 0; flex-basis: auto; margin-left: auto; text-align: right; font-size: 11px; }
+  .bar__actions {
+    order: 3;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .bar__actions::-webkit-scrollbar { display: none; }
+  .bar__actions .btn { flex: none; min-height: 44px; }
+
+  /* the edit bar becomes a sheet along the bottom, above the view switch */
+  .qbar {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 58dvh;
+    overflow-y: auto;
+    border-width: 1px 0 0;
+    padding: 10px 12px 12px;
+  }
+}
+
+@media screen and (pointer: coarse) {
+  .zoom { gap: 6px; }
+  .zoom button { width: 44px; height: 44px; font-size: 16px; }
+}
+
+@media print { .mview { display: none !important; } }

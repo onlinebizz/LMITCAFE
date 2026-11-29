@@ -260,8 +260,13 @@
     // scroll so the section heading sits just under the sticky tabs
     const tabs = document.querySelector(".tabs");
     const pinned = (tabs ? tabs.offsetHeight : 0) + (jump ? jump.offsetHeight : 0);
-    const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
-    scroller.scrollTo({ top, behavior: "smooth" });
+    // On a phone the panel is part of the page, so the window scrolls instead.
+    if (scroller.scrollHeight > scroller.clientHeight + 1) {
+      const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
+      scroller.scrollTo({ top, behavior: "smooth" });
+    } else {
+      window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - pinned - 4, behavior: "smooth" });
+    }
     f.classList.remove("is-flash");
     void f.offsetWidth;
     f.classList.add("is-flash");
