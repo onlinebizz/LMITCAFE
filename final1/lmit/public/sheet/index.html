@@ -510,6 +510,35 @@
         </div>
       </section>
       <section class="group">
+        <h2 class="group__title">Brew features</h2>
+        <p class="group__hint">Add either brew below the masthead. The illustrations, text and rules follow the current sheet design.</p>
+        <div class="seg" data-opt="brewStyle" role="group" aria-label="Brew feature design">
+          <button type="button" data-value="rule">Fine rules</button>
+          <button type="button" data-value="inset">Soft panels</button>
+          <button type="button" data-value="strip">Tasting strip</button>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show illustrations</h3>
+          <label class="switch"><input type="checkbox" data-bool="brewIcons" aria-label="Show brew illustrations"><span></span></label>
+        </div>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show V60</h3>
+          <label class="switch"><input type="checkbox" data-bool="v60" aria-label="Show V60"><span></span></label>
+        </div>
+        <label class="field field--stack"><span>V60 title, English</span><input id="v60TitleEn" type="text" maxlength="64"></label>
+        <label class="field field--stack"><span>V60 title, Arabic</span><input id="v60TitleAr" type="text" maxlength="64" dir="rtl"></label>
+        <label class="field field--stack"><span>V60 note, English</span><input id="v60NoteEn" type="text" maxlength="140"></label>
+        <label class="field field--stack"><span>V60 note, Arabic</span><input id="v60NoteAr" type="text" maxlength="140" dir="rtl"></label>
+        <div class="group--row group--row--flat">
+          <h3 class="subhead">Show Espresso</h3>
+          <label class="switch"><input type="checkbox" data-bool="espresso" aria-label="Show Espresso"><span></span></label>
+        </div>
+        <label class="field field--stack"><span>Espresso title, English</span><input id="espressoTitleEn" type="text" maxlength="64"></label>
+        <label class="field field--stack"><span>Espresso title, Arabic</span><input id="espressoTitleAr" type="text" maxlength="64" dir="rtl"></label>
+        <label class="field field--stack"><span>Espresso note, English</span><input id="espressoNoteEn" type="text" maxlength="140"></label>
+        <label class="field field--stack"><span>Espresso note, Arabic</span><input id="espressoNoteAr" type="text" maxlength="140" dir="rtl"></label>
+      </section>
+      <section class="group">
         <h2 class="group__title">Note line</h2>
         <p class="note">A short line above the foot, such as a VAT or allergy note. Typing turns it on.</p>
         <label class="field field--stack">

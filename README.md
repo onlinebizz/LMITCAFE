@@ -171,6 +171,14 @@ Today's pick puts a highlighted bilingual line under the masthead on the first
 page, and Opening hours adds a line under the address in the foot. Typing in
 either turns it on.
 
+In **Content → Words on the page → Brew features**, turn on V60 Pour Over,
+Espresso or both. Edit each title and note in Arabic and English, choose Fine
+rules, Soft panels or Tasting strip, and show or hide the line illustrations.
+The features are off by default. When enabled, they sit above the menu columns
+on the first page, take their typography and colours from the active design
+and stack on phone paper. The starting notes are editable; check the selection
+counts before printing. These features do not edit the live menu catalog.
+
 Further content controls: a bilingual note line above the foot (VAT or allergy
 note), a New, Signature or Seasonal label on any item, hiding an item without
 deleting it, and copying live dashboard prices onto saved edits.

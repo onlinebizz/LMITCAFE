@@ -785,6 +785,62 @@
 .sheet[data-lang="ar"] .s-feature-dot { display: none; }
 .s-feature + .s-grid { margin-top: 4mm; }
 
+/* Optional brew features use normal page flow and the sheet's live tokens. */
+.s-brews {
+  flex: none;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3mm;
+  margin-top: 3mm;
+  color: var(--ink);
+}
+.s-brew {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: 1.8mm 2.5mm;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.s-brew-mark {
+  flex: none;
+  align-self: center;
+  width: 4.4mm;
+  height: 4.4mm;
+  color: var(--accent);
+}
+.s-brew-name, .s-brew-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2mm 2mm;
+  margin: 0;
+}
+.s-brew-name { font: 600 1em/1.2 var(--name-font); }
+.s-brew-note { font-size: 0.88em; line-height: 1.3; }
+.s-brew-name + .s-brew-note { margin-top: 0.5mm; }
+.s-brew [lang="ar"] { font-family: var(--ar-font); font-size: calc(1em * var(--ar)); }
+.s-brew [dir] { max-inline-size: 100%; }
+.s-brews[data-brew-style="rule"] .s-brew { border-block: 1px solid var(--rule); }
+.s-brews[data-brew-style="inset"] .s-brew {
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+}
+.s-brews[data-brew-style="strip"] {
+  gap: 0;
+  border-block: 1px solid var(--accent);
+}
+.s-brews[data-brew-style="strip"] .s-brew + .s-brew { border-inline-start: 1px solid var(--rule); }
+.sheet .s-brews + .s-grid { margin-top: 4mm; }
+.sheet[data-paper="phone"] .s-brews { grid-auto-flow: row; gap: 1mm; }
+.sheet[data-paper="phone"] .s-brews[data-brew-style="strip"] .s-brew + .s-brew {
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--rule);
+}
+
 /* ---------- opening hours, stacked under the address ---------- */
 
 .s-foot-stack { display: inline-flex; flex-direction: column; gap: 1.2mm; }

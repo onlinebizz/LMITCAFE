@@ -15,7 +15,15 @@ const BRAND = {
   hoursEn: "",
   hoursAr: "",
   featEn: "",
-  featAr: ""
+  featAr: "",
+  v60TitleEn: "V60 Pour Over",
+  v60TitleAr: "ترشيح يدوي V60",
+  v60NoteEn: "5 coffee selections. Price varies by coffee.",
+  v60NoteAr: "٥ محاصيل متوفرة. السعر حسب المحصول.",
+  espressoTitleEn: "Espresso",
+  espressoTitleAr: "إسبريسو",
+  espressoNoteEn: "7 coffee selections. Price varies by coffee.",
+  espressoNoteAr: "٧ محاصيل متوفرة. السعر حسب المحصول."
 };
 
 

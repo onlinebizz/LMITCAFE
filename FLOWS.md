@@ -1,5 +1,20 @@
 # LMIT migration checks
 
+## Optional brew features on the menu sheet
+- Sign in as owner and open the sheet. With both features off, Classic still
+  shows the same 43 items on one A4 page with no feature.
+- In Content → Words on the page → Brew features, turn V60 and Espresso on
+  independently. Edit their bilingual titles and notes, try each treatment,
+  and turn the illustrations off and on. Search for “V60” from Design.
+- The features sit between the first masthead and menu columns, use the active
+  sheet fonts and palette, follow the selected languages and leading language,
+  and don't clip or repeat on later pages. Check A4, A5, and phone paper.
+- Check Compare, saved file round trip, reload, Undo/Redo and Reset content.
+  Test older design imports and long custom notes. Print output includes only
+  enabled features, never the editor controls.
+- On a 375px screen, switch between Edit and Preview without horizontal
+  overflow. Normal item editing and the print control remain available.
+
 ## Photo-led refinement acceptance
 - No italic/oblique text on any public or admin route. The homepage slogan uses
   the upright body family; verify both languages, login and detail dialogs.

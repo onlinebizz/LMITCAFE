@@ -98,6 +98,7 @@
     "QR code": "qr scan link code map maps location google website logo dots caption",
     "Opening hours": "hours open close time timing",
     "Today's pick": "special feature highlight offer promotion pick banner",
+    "Brew features": "coffee v60 pour over espresso coffee beans feature callout illustration",
     "Note line": "vat allergy note",
     "Masthead line": "tagline slogan header",
     Categories: "category section reorder rename",

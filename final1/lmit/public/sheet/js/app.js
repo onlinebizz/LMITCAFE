@@ -1,7 +1,9 @@
 /* Menu Studio: state, renderers, controls. */
 
+const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
 const state = {
   ...BASE_LOOK,
+  ...BREW_DEFAULTS,
   preset: "classic",
   paper: "a4",
   lang: "both",
@@ -37,6 +39,9 @@ const TAGS = {
   season: { en: "Seasonal", ar: "موسمي" }
 };
 const TAG_ORDER = ["", "new", "sig", "season"];
+const BREWS = ["v60", "espresso"];
+const BREW_FIELDS = BREWS.flatMap((id) => ["TitleEn", "TitleAr", "NoteEn", "NoteAr"].map((field) => id + field));
+const BREW_STYLES = ["rule", "inset", "strip"];
 
 /* Every setting written onto the sheet as a data attribute. */
 const SHEET_ATTRS = [
@@ -94,6 +99,32 @@ const ICON = {
     <circle cx="12" cy="11.4" r="2.15"/>
   </svg>`
 };
+
+// Original monoline marks; both take their stroke from the active menu accent.
+const BREW_MARKS = {
+  v60: `<path d="M5 4h14l-4.8 7H9.8L5 4Zm2 2h10M12 7l1 2m-2 2v2m2-2v2M8 13h8l-.7 2 2.3 4a1.4 1.4 0 0 1-1.2 2H7.6a1.4 1.4 0 0 1-1.2-2l2.3-4L8 13Zm-.3 5h8.6"/>`,
+  espresso: `<path d="M3 4h10v2.5A2.5 2.5 0 0 1 10.5 9h-5A2.5 2.5 0 0 1 3 6.5V4Zm10 1h7a1 1 0 0 1 0 2h-7M6 9v2h4V9m-2 2v2m-3 2h10v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-2Zm10 0h1.5a1.5 1.5 0 0 1 0 3h-1.7M4 22h13"/>`
+};
+
+function brewsHTML() {
+  const langs = state.lang === "both" ? (state.lead === "ar" ? ["ar", "en"] : ["en", "ar"]) : [state.lang];
+  const entries = BREWS.filter((id) => state[id] === true).map((id) => {
+    const copy = langs.map((lang) => {
+      const suffix = lang === "ar" ? "Ar" : "En";
+      return { lang, title: String(BRAND[id + "Title" + suffix] ?? "").trim(), note: String(BRAND[id + "Note" + suffix] ?? "").trim() };
+    }).filter(({ title, note }) => title || note);
+    if (!copy.length) return "";
+    const group = (field) => copy.filter((entry) => entry[field]).map((entry) =>
+      `<span lang="${entry.lang}" dir="${entry.lang === "ar" ? "rtl" : "ltr"}">${esc(entry[field])}</span>`).join("");
+    const mark = state.brewIcons ? `<svg class="s-brew-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BREW_MARKS[id]}</svg>` : "";
+    const titles = group("title");
+    const notes = group("note");
+    return `<div class="s-brew">${titles ? `<h2 class="s-brew-name">${mark}${titles}</h2>` : ""}${notes ? `<p class="s-brew-note">${titles ? "" : mark}${notes}</p>` : ""}</div>`;
+  }).filter(Boolean);
+  if (!entries.length) return "";
+  const style = BREW_STYLES.includes(state.brewStyle) ? state.brewStyle : BREW_DEFAULTS.brewStyle;
+  return `<section class="s-brews" data-brew-style="${style}" dir="${langs[0] === "ar" ? "rtl" : "ltr"}">${entries.join("")}</section>`;
+}
 
 function masthead() {
   // a banner masthead is a solid ink band, so the lockup flips to the other colour
@@ -213,7 +244,7 @@ function buildPages(fit = 1) {
     if (fit !== 1) art.setAttribute("data-fit", String(Math.round(fit * 100)));
     art.innerHTML =
       masthead() +
-      (index === 0 ? featureHTML() : "") +
+      (index === 0 ? featureHTML() + brewsHTML() : "") +
       `<div class="s-grid">${'<div class="s-col"></div>'.repeat(nCols)}</div>` +
       footer();
     probe.appendChild(art);
@@ -441,7 +472,8 @@ function renderPresets() {
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
 const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
-  "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved"];
+  "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved",
+  ...Object.keys(BREW_DEFAULTS)];
 const history = { past: [], future: [], last: null, busy: false };
 
 function snapshot() {
@@ -459,6 +491,7 @@ function restore(json) {
   }
   if (!data || data.v !== 1 || !Array.isArray(data.cats)) return false;
   const design = data.design || {};
+  Object.assign(state, BREW_DEFAULTS);
   DESIGN_KEYS.forEach((k) => {
     if (k in design) state[k] = design[k];
   });
@@ -469,6 +502,7 @@ function restore(json) {
     CATEGORIES.push({ ...c, items: (c.items || []).map((it) => ({ ...it })) })
   );
   Object.assign(SOCIAL, data.social || {});
+  BREW_FIELDS.forEach((key) => (BRAND[key] = ORIGINAL_BRAND[key]));
   Object.assign(BRAND, data.brand || {});
   // the first QR default pointed at the site, which has no menu page; it now opens the map
   if (!BRAND.qrUrl || BRAND.qrUrl === "https://l.lmitcafe.workers.dev/") BRAND.qrUrl = "https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA";
@@ -510,6 +544,7 @@ function loadEdits() {
 }
 
 function refreshAll() {
+  syncBrewFields();
   renderSocialFields();
   renderCatsEditor();
   renderItemsEditor();
@@ -744,6 +779,10 @@ function renderItemsEditor() {
 }
 
 function wireContent() {
+  BREW_FIELDS.forEach((key) => byId(key).addEventListener("input", (e) => {
+    BRAND[key] = e.target.value;
+    rerenderSheet();
+  }));
   byId("catsEditor").addEventListener("input", (e) => {
     const el = e.target.closest(".ed__in");
     if (!el) return;
@@ -941,6 +980,10 @@ function wireContent() {
     );
     Object.assign(SOCIAL, ORIGINAL_SOCIAL);
     Object.assign(BRAND, ORIGINAL_BRAND);
+    Object.assign(state, BREW_DEFAULTS);
+    syncBrewFields();
+    syncSegments();
+    syncBools();
     state.showPlace = true;
     state.taglineText = "";
     state.tagline = true;
@@ -961,10 +1004,16 @@ function wireContent() {
 function syncSegments() {
   document.querySelectorAll(".seg").forEach((seg) => {
     const key = seg.dataset.opt;
-    seg.querySelectorAll("button").forEach((b) =>
-      b.classList.toggle("is-active", String(state[key]) === b.dataset.value)
-    );
+    seg.querySelectorAll("button").forEach((b) => {
+      const active = String(state[key]) === b.dataset.value;
+      b.classList.toggle("is-active", active);
+      if (key === "brewStyle") b.setAttribute("aria-pressed", String(active));
+    });
   });
+}
+
+function syncBrewFields() {
+  BREW_FIELDS.forEach((key) => (byId(key).value = BRAND[key] ?? ""));
 }
 
 function syncSocialSwitches() {
@@ -1144,6 +1193,7 @@ async function bootSheet() {
   Object.assign(ORIGINAL_BRAND, BRAND);
 
   const restored = loadEdits();
+  syncBrewFields();
   renderCatsEditor();
   wire();
   wireContent();
