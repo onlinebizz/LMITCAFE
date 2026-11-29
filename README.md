@@ -58,8 +58,7 @@ duplicating and removing items, and a shift applied to every price at once.
 Fourteen starting designs sit at the top of the Design tab: Classic (the default,
 unchanged), Price Led, Night, Dot Leader, Window Pane, Forest Bands, Brass Frame,
 Minimal White, Easy Read, Arabic First, Kraft, Counter Board, Brass Night and
-Ledger. Each one is a
-set of the same controls listed below, so after choosing one every setting can
+Ledger. Each one is a set of the same controls listed below, so after choosing one every setting can
 still be tuned. Compare shows up to three side by side.
 
 Further design controls: A5 table card paper, a sand ground, accent colour
