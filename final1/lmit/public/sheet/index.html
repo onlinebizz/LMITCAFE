@@ -47,6 +47,30 @@
     <div class="tabpanel is-active" data-panel="design">
 
       <section class="group">
+        <h2 class="group__title">Quick edits</h2>
+        <p class="note note--tight">Click any item, title, the masthead or the foot on the sheet to edit it right there.</p>
+        <h3 class="quick__label">Look</h3>
+        <div class="quick">
+          <button class="quick__b" data-quick="fit" title="Tightens spacing and type step by step until the menu fits one page">Fit one page</button>
+          <button class="quick__b" data-quick="bigger" title="Latin and Arabic text one step larger">Bigger text</button>
+          <button class="quick__b" data-quick="smaller" title="Latin and Arabic text one step smaller">Smaller text</button>
+          <button class="quick__b" data-quick="swap" title="Arabic first or English first">Swap languages</button>
+          <button class="quick__b" data-quick="ink" title="White paper, no filled bands, for cheap printing">Ink saver</button>
+          <button class="quick__b" data-quick="surprise" title="A random mix of fonts, colours and title styles">Surprise me</button>
+          <button class="quick__b quick__b--wide" data-quick="resetLook" title="Undo every design tweak since the design was chosen">Reset this design</button>
+        </div>
+        <h3 class="quick__label">Menu</h3>
+        <div class="quick">
+          <button class="quick__b" data-quick="up5" title="Every price up 5 percent, rounded to the riyal">Prices +5%</button>
+          <button class="quick__b" data-quick="down5" title="Every price down 5 percent, rounded to the riyal">Prices −5%</button>
+          <button class="quick__b" data-quick="round" title="Round every price to the whole riyal">Round prices</button>
+          <button class="quick__b" data-quick="sortPrice" title="Lowest price first in every category">Sort by price</button>
+          <button class="quick__b" data-quick="showAll" title="Bring back hidden items and categories">Show hidden</button>
+          <button class="quick__b" data-quick="clearTags" title="Remove every New, Signature and Seasonal label">Clear labels</button>
+        </div>
+      </section>
+
+      <section class="group">
         <h2 class="group__title">Ready made designs</h2>
         <p class="note note--tight">Choose a starting design, then tune it with the controls below.</p>
         <div class="presets" id="presets"></div>
@@ -387,11 +411,14 @@
   </div>
 </div>
 
+<div class="qbar" id="qbar" role="dialog" aria-label="Quick edit" hidden></div>
+
 <div class="probe" id="probe" aria-hidden="true"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="/sheet/js/data.js"></script>
 <script src="/sheet/js/app.js"></script>
+<script src="/sheet/js/quick.js"></script>
 </body>
 </html>

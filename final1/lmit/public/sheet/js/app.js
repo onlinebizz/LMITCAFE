@@ -129,6 +129,7 @@ function catSection(cat, continuation) {
   const sec = document.createElement("section");
   sec.className = "s-cat";
   sec.setAttribute("data-cat", cat.id);
+  sec.setAttribute("data-ci", String(CATEGORIES.indexOf(cat)));
   if (card) sec.setAttribute("data-card", "true");
   sec.innerHTML = `<div class="s-cat-head"><h2>${esc(cat.en)}</h2>${cont}<span class="s-ar-title">${esc(cat.ar)}</span></div>
     <div class="s-items"></div>`;
@@ -189,11 +190,16 @@ function buildPages(fit = 1) {
     target.appendChild(sec);
     page.section = { cat, sec };
 
+    const ci = CATEGORIES.indexOf(cat);
     cat.items
-      .filter((it) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()))
-      .forEach((it, index) => {
+      .map((it, ii) => ({ it, ii }))
+      .filter(({ it }) => !it.off && (String(it.en || "").trim() || String(it.ar || "").trim()))
+      .forEach(({ it, ii }, index) => {
       const el = document.createElement("div");
       el.className = "s-item";
+      // where the item lives in the catalog, so a click on the sheet can edit it
+      el.dataset.ci = String(ci);
+      el.dataset.ii = String(ii);
       if (it.variant) el.dataset.variant = "true";
       el.innerHTML = itemHTML(it, index);
       sec.querySelector(".s-items").appendChild(el);

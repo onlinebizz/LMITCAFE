@@ -28,3 +28,7 @@ body {
   break-inside: avoid;
   page-break-inside: avoid;
 }
+
+/* the on screen selection outline never reaches paper */
+.is-picked { outline: none !important; }
+.qbar { display: none !important; }

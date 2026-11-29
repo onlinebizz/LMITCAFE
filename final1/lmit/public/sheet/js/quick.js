@@ -1,0 +1,463 @@
+/* Quick edits: click anything on the sheet to edit it in place, plus one click
+   tools for the whole menu. Loaded after app.js and uses its state. */
+
+const quick = { kind: null, ci: -1, ii: -1 };
+
+const money = (v) => Math.max(0, Math.round(Number(v) * 100) / 100);
+const hasPrice = (it) => it.price !== "" && it.price !== null && it.price !== undefined;
+
+function refreshContent() {
+  renderCatsEditor();
+  renderItemsEditor();
+  renderCanvas();
+}
+
+/* ---------------- the floating bar ---------------- */
+
+function qItemHTML(it, ci, ii) {
+  const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
+  const list = CATEGORIES[ci].items;
+  return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields">
+      <input class="qbar__in" data-qf="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
+      <input class="qbar__in qbar__in--ar" data-qf="ar" value="${esc(it.ar)}" placeholder="الاسم" dir="rtl" aria-label="Arabic name">
+    </div>
+    <div class="qbar__row">
+      <button class="qbar__b" data-q="price" data-step="-1" aria-label="Price down one">−1</button>
+      <input class="qbar__in qbar__in--p" data-qf="price" value="${hasPrice(it) ? it.price : ""}" inputmode="decimal" aria-label="Price">
+      <button class="qbar__b" data-q="price" data-step="1" aria-label="Price up one">+1</button>
+      <button class="qbar__b" data-q="price" data-step="5" aria-label="Price up five">+5</button>
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b${it.tag ? " is-on" : ""}" data-q="tag">★ ${esc(tag)}</button>
+      <button class="qbar__b${it.variant ? " is-on" : ""}" data-q="variant" title="Shows the name in the softer colour, for an option of the item above">Option</button>
+      <button class="qbar__b" data-q="up" ${ii === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+      <button class="qbar__b" data-q="down" ${ii === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+      <button class="qbar__b" data-q="dup">Duplicate</button>
+      <button class="qbar__b" data-q="below">+ Below</button>
+      <button class="qbar__b" data-q="hide">Hide</button>
+      <button class="qbar__b qbar__b--del" data-q="del">Delete</button>
+    </div>`;
+}
+
+function qCatHTML(cat, ci) {
+  return `<div class="qbar__head"><span>Category</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields">
+      <input class="qbar__in" data-qf="cen" value="${esc(cat.en)}" placeholder="Category" aria-label="Category name">
+      <input class="qbar__in qbar__in--ar" data-qf="car" value="${esc(cat.ar)}" placeholder="القسم" dir="rtl" aria-label="Arabic category name">
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b" data-q="sortName">Sort A to Z</button>
+      <button class="qbar__b" data-q="sortPrice">Sort by price</button>
+      <button class="qbar__b" data-q="catUp" ${ci === 0 ? "disabled" : ""}>Move earlier</button>
+      <button class="qbar__b" data-q="catDown" ${ci === CATEGORIES.length - 1 ? "disabled" : ""}>Move later</button>
+      <button class="qbar__b" data-q="catAdd">+ Item</button>
+      <button class="qbar__b" data-q="catPlus">All +1</button>
+      <button class="qbar__b" data-q="catMinus">All −1</button>
+      <button class="qbar__b" data-q="catHide">Hide category</button>
+    </div>`;
+}
+
+function qTopHTML() {
+  return `<div class="qbar__head"><span>Masthead</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields qbar__fields--one">
+      <input class="qbar__in" data-qf="tagline" value="${esc(state.taglineText || TAGLINE)}" placeholder="Tagline" aria-label="Tagline">
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b${state.tagline ? " is-on" : ""}" data-q="toggle" data-key="tagline">Tagline</button>
+      <button class="qbar__b${state.head === "center" ? " is-on" : ""}" data-q="center">Centred</button>
+      <button class="qbar__b" data-q="logo">Logo ${esc({ s: "small", m: "standard", l: "large" }[state.logo])}</button>
+      <button class="qbar__b${state.frame !== "none" ? " is-on" : ""}" data-q="frame">Border ${esc(state.frame === "none" ? "off" : state.frame)}</button>
+    </div>`;
+}
+
+function qFootHTML() {
+  return `<div class="qbar__head"><span>Foot of the page</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <div class="qbar__fields">
+      <input class="qbar__in" data-qf="noteEn" value="${esc(BRAND.noteEn || "")}" placeholder="Note, e.g. Prices include VAT" aria-label="Note">
+      <input class="qbar__in qbar__in--ar" data-qf="noteAr" value="${esc(BRAND.noteAr || "")}" placeholder="ملاحظة" dir="rtl" aria-label="Arabic note">
+    </div>
+    <div class="qbar__row qbar__row--wrap">
+      <button class="qbar__b" data-q="vat">VAT note</button>
+      <button class="qbar__b${state.noteOn ? " is-on" : ""}" data-q="toggle" data-key="noteOn">Note</button>
+      <button class="qbar__b${state.showPlace ? " is-on" : ""}" data-q="toggle" data-key="showPlace">Address</button>
+      <button class="qbar__b${state.socialIG ? " is-on" : ""}" data-q="toggle" data-key="socialIG">Instagram</button>
+      <button class="qbar__b${state.socialTT ? " is-on" : ""}" data-q="toggle" data-key="socialTT">TikTok</button>
+    </div>`;
+}
+
+function targetEl() {
+  const c = byId("canvas");
+  if (quick.kind === "item") return c.querySelector(`.s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
+  if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head`);
+  if (quick.kind === "top") return c.querySelector(".s-top");
+  if (quick.kind === "foot") return c.querySelector(".s-foot") || c.querySelector(".s-note");
+  return null;
+}
+
+function placeBar() {
+  const bar = byId("qbar");
+  if (bar.hidden) return;
+  byId("canvas").querySelectorAll(".is-picked").forEach((e) => e.classList.remove("is-picked"));
+  const el = targetEl();
+  if (!el) return;
+  el.classList.add("is-picked");
+  const r = el.getBoundingClientRect();
+  const bw = bar.offsetWidth;
+  const bh = bar.offsetHeight;
+  let x = Math.min(window.innerWidth - bw - 10, Math.max(10, r.left));
+  let y = r.bottom + 8;
+  if (y + bh > window.innerHeight - 10) y = Math.max(10, r.top - bh - 8);
+  bar.style.left = `${Math.round(x)}px`;
+  bar.style.top = `${Math.round(y)}px`;
+}
+
+function renderBar(focusField) {
+  const bar = byId("qbar");
+  let html = "";
+  if (quick.kind === "item") {
+    const it = (CATEGORIES[quick.ci] || { items: [] }).items[quick.ii];
+    if (!it) return closeBar();
+    html = qItemHTML(it, quick.ci, quick.ii);
+  } else if (quick.kind === "cat") {
+    const cat = CATEGORIES[quick.ci];
+    if (!cat) return closeBar();
+    html = qCatHTML(cat, quick.ci);
+  } else if (quick.kind === "top") html = qTopHTML();
+  else if (quick.kind === "foot") html = qFootHTML();
+  else return closeBar();
+  bar.innerHTML = html;
+  bar.hidden = false;
+  placeBar();
+  if (focusField) {
+    const f = bar.querySelector(`[data-qf="${focusField}"]`);
+    if (f) f.focus();
+  }
+}
+
+function openBar(kind, ci = -1, ii = -1) {
+  Object.assign(quick, { kind, ci, ii });
+  renderBar();
+}
+
+function closeBar() {
+  byId("qbar").hidden = true;
+  quick.kind = null;
+  byId("canvas").querySelectorAll(".is-picked").forEach((e) => e.classList.remove("is-picked"));
+}
+
+/* After a change: redraw everything and keep the bar on the same thing. */
+function afterQuick(msg) {
+  refreshContent();
+  renderBar();
+  if (msg) toast(msg);
+}
+
+function onBarClick(e) {
+  const b = e.target.closest("[data-q]");
+  if (!b || b.disabled) return;
+  const q = b.dataset.q;
+  if (q === "close") return closeBar();
+  const cat = CATEGORIES[quick.ci];
+  const list = cat ? cat.items : [];
+  const it = list[quick.ii];
+
+  switch (q) {
+    case "price": {
+      it.price = money((hasPrice(it) ? Number(it.price) : 0) + Number(b.dataset.step));
+      return afterQuick();
+    }
+    case "tag":
+      it.tag = TAG_ORDER[(TAG_ORDER.indexOf(it.tag || "") + 1) % TAG_ORDER.length];
+      return afterQuick();
+    case "variant":
+      it.variant = !it.variant;
+      return afterQuick();
+    case "up":
+    case "down": {
+      const j = quick.ii + (q === "up" ? -1 : 1);
+      if (j < 0 || j >= list.length) return;
+      [list[quick.ii], list[j]] = [list[j], list[quick.ii]];
+      quick.ii = j;
+      return afterQuick();
+    }
+    case "dup":
+      list.splice(quick.ii + 1, 0, { ...it });
+      quick.ii += 1;
+      return afterQuick("Duplicated. The copy is selected.");
+    case "below":
+      list.splice(quick.ii + 1, 0, { en: "New item", ar: "صنف جديد", price: hasPrice(it) ? it.price : "" });
+      quick.ii += 1;
+      refreshContent();
+      renderBar("en");
+      byId("qbar").querySelector('[data-qf="en"]').select();
+      return toast("New item added below. Type its name.");
+    case "hide":
+      it.off = true;
+      refreshContent();
+      closeBar();
+      return toast(`${it.en || "Item"} is hidden. Show it again from Content or Quick edits.`);
+    case "del": {
+      const [gone] = list.splice(quick.ii, 1);
+      refreshContent();
+      closeBar();
+      return toast(`${gone.en || "Item"} deleted. Undo brings it back.`);
+    }
+    case "sortName":
+      list.sort((a, b2) => String(a.en).localeCompare(String(b2.en)));
+      return afterQuick(`${cat.en} sorted A to Z.`);
+    case "sortPrice":
+      list.sort((a, b2) => (hasPrice(a) ? Number(a.price) : 1e9) - (hasPrice(b2) ? Number(b2.price) : 1e9));
+      return afterQuick(`${cat.en} sorted by price, lowest first.`);
+    case "catUp":
+    case "catDown": {
+      const j = quick.ci + (q === "catUp" ? -1 : 1);
+      if (j < 0 || j >= CATEGORIES.length) return;
+      [CATEGORIES[quick.ci], CATEGORIES[j]] = [CATEGORIES[j], CATEGORIES[quick.ci]];
+      quick.ci = j;
+      return afterQuick();
+    }
+    case "catAdd":
+      list.push({ en: "New item", ar: "صنف جديد", price: "" });
+      Object.assign(quick, { kind: "item", ii: list.length - 1 });
+      refreshContent();
+      renderBar("en");
+      byId("qbar").querySelector('[data-qf="en"]').select();
+      return toast("New item added at the end. Type its name.");
+    case "catPlus":
+    case "catMinus":
+      list.forEach((x) => {
+        if (hasPrice(x)) x.price = money(Number(x.price) + (q === "catPlus" ? 1 : -1));
+      });
+      return afterQuick(`Every ${cat.en} price ${q === "catPlus" ? "up" : "down"} one.`);
+    case "catHide":
+      cat.hidden = true;
+      refreshContent();
+      closeBar();
+      return toast(`${cat.en} is hidden. Categories in Content brings it back.`);
+    case "toggle":
+      state[b.dataset.key] = !state[b.dataset.key];
+      syncUI();
+      return renderBar();
+    case "center":
+      state.head = state.head === "center" ? "split" : "center";
+      syncUI();
+      return renderBar();
+    case "logo":
+      state.logo = { s: "m", m: "l", l: "s" }[state.logo] || "m";
+      syncUI();
+      return renderBar();
+    case "frame":
+      state.frame = { none: "line", line: "double", double: "none" }[state.frame] || "none";
+      syncUI();
+      return renderBar();
+    case "vat":
+      BRAND.noteEn = "Prices include VAT";
+      BRAND.noteAr = "الأسعار شاملة ضريبة القيمة المضافة";
+      state.noteOn = true;
+      renderSocialFields();
+      syncUI();
+      return renderBar();
+    default:
+  }
+}
+
+function onBarInput(e) {
+  const f = e.target.closest("[data-qf]");
+  if (!f) return;
+  const k = f.dataset.qf;
+  const cat = CATEGORIES[quick.ci];
+  const it = cat && cat.items[quick.ii];
+  if (k === "en" || k === "ar") it[k] = f.value;
+  else if (k === "price") it.price = f.value.trim() === "" ? "" : Number(f.value) || 0;
+  else if (k === "cen") cat.en = f.value;
+  else if (k === "car") cat.ar = f.value;
+  else if (k === "tagline") state.taglineText = f.value;
+  else if (k === "noteEn" || k === "noteAr") {
+    BRAND[k] = f.value;
+    if (f.value.trim()) state.noteOn = true;
+    renderSocialFields();
+  }
+  clearTimeout(onBarInput.t);
+  onBarInput.t = setTimeout(() => {
+    if (k === "cen" || k === "car") renderCatsEditor();
+    renderItemsEditor();
+    renderCanvas();
+    placeBar();
+  }, 240);
+}
+
+/* ---------------- whole menu, one click ---------------- */
+
+const pageCount = () => (buildPages().match(/<article class="sheet"/g) || []).length;
+
+function fitOnePage() {
+  if (pageCount() === 1) return toast("The menu already fits one page.");
+  const steps = [
+    ["flow", "stack"],
+    ["density", "tight"],
+    ["logo", "s"],
+    ["scale", "s"],
+    ["arpos", "beside"],
+    ["ar", "s"]
+  ];
+  const before = { ...state };
+  const changed = [];
+  for (const [k, v] of steps) {
+    if (state[k] === v) continue;
+    state[k] = v;
+    changed.push(k);
+    if (pageCount() === 1) break;
+  }
+  if (pageCount() === 1) {
+    syncUI();
+    const names = { flow: "categories follow on", density: "compact spacing", logo: "small logo", scale: "small type", arpos: "Arabic beside English", ar: "smaller Arabic" };
+    toast(`Fits one page now: ${changed.map((k) => names[k]).join(", ")}. Undo reverses it.`);
+  } else {
+    Object.assign(state, before);
+    syncUI();
+    toast("The menu is too long for one page at a readable size. Try three columns or hide a category.");
+  }
+}
+
+function stepText(dir) {
+  const scales = ["s", "m", "l"];
+  const ars = ["s", "m", "l", "xl"];
+  const si = scales.indexOf(state.scale) + dir;
+  const ai = ars.indexOf(state.ar) + dir;
+  if (si < 0 || si >= scales.length) return toast(dir > 0 ? "Text is already at its largest." : "Text is already at its smallest.");
+  state.scale = scales[si];
+  state.ar = ars[Math.max(0, Math.min(ars.length - 1, ai))];
+  syncUI();
+  const n = (byId("canvas").children || []).length;
+  toast(`Text ${dir > 0 ? "larger" : "smaller"}. ${n} page${n > 1 ? "s" : ""}.`);
+}
+
+function inkSaver() {
+  Object.assign(state, { ground: "white", accent: "ink", tint: false, frame: "none" });
+  if (state.catStyle === "band") state.catStyle = "caps";
+  syncUI();
+  toast("Ink saver: white paper, no filled bands or coloured accents.");
+}
+
+function surprise() {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const base = pick(PRESETS);
+  Object.assign(state, lookOf(base.id), {
+    preset: base.id,
+    accent: pick(["brass", "forest", "clay", "ink"]),
+    catStyle: pick(["caps", "ornament", "band", "box"]),
+    head: pick(["split", "center"]),
+    latin: pick(["bodoni", "marcellus", "jost"]),
+    arfont: pick(["plex", "naskh", "amiri"]),
+    leaders: Math.random() < 0.5,
+    tint: Math.random() < 0.6
+  });
+  syncUI();
+  toast(`A mix built on ${base.name}. Undo goes back, Keep in My designs saves it.`);
+}
+
+function resetLook() {
+  Object.assign(state, lookOf(state.preset));
+  syncUI();
+  toast(`${PRESETS.find((p) => p.id === state.preset).name} is back to its starting look.`);
+}
+
+function allPrices(fn, msg) {
+  let n = 0;
+  CATEGORIES.forEach((c) =>
+    c.items.forEach((it) => {
+      if (!hasPrice(it)) return;
+      const next = fn(Number(it.price));
+      if (next !== Number(it.price)) n += 1;
+      it.price = next;
+    })
+  );
+  refreshContent();
+  toast(n ? `${msg} ${n} price${n > 1 ? "s" : ""} changed.` : "No price needed changing.");
+}
+
+function allItems(fn, msg) {
+  let n = 0;
+  CATEGORIES.forEach((c) => c.items.forEach((it) => (n += fn(it) ? 1 : 0)));
+  CATEGORIES.forEach((c) => {
+    if (msg.cats && c.hidden) {
+      c.hidden = false;
+      n += 1;
+    }
+  });
+  refreshContent();
+  toast(n ? `${msg.text} (${n}).` : msg.none);
+}
+
+const QUICK = {
+  fit: fitOnePage,
+  bigger: () => stepText(1),
+  smaller: () => stepText(-1),
+  ink: inkSaver,
+  swap: () => {
+    state.lead = state.lead === "ar" ? "en" : "ar";
+    syncUI();
+    toast(state.lead === "ar" ? "Arabic now leads." : "English now leads.");
+  },
+  surprise,
+  resetLook,
+  up5: () => allPrices((p) => Math.round(p * 1.05), "Up 5 percent, rounded to the riyal."),
+  down5: () => allPrices((p) => Math.max(0, Math.round(p * 0.95)), "Down 5 percent, rounded to the riyal."),
+  round: () => allPrices((p) => Math.round(p), "Rounded to the whole riyal."),
+  sortPrice: () => {
+    CATEGORIES.forEach((c) => c.items.sort((a, b) => (hasPrice(a) ? Number(a.price) : 1e9) - (hasPrice(b) ? Number(b.price) : 1e9)));
+    refreshContent();
+    toast("Every category sorted by price, lowest first.");
+  },
+  showAll: () =>
+    allItems((it) => (it.off ? ((it.off = false), true) : false), {
+      cats: true,
+      text: "Everything hidden is back on the sheet",
+      none: "Nothing is hidden."
+    }),
+  clearTags: () =>
+    allItems((it) => (it.tag ? ((it.tag = ""), true) : false), {
+      text: "Labels cleared",
+      none: "No item has a label."
+    })
+};
+
+/* ---------------- wiring ---------------- */
+
+function wireQuick() {
+  const canvas = byId("canvas");
+  canvas.addEventListener("click", (e) => {
+    const item = e.target.closest(".s-item[data-ci]");
+    const head = e.target.closest(".s-cat-head");
+    const top = e.target.closest(".s-top");
+    const foot = e.target.closest(".s-foot, .s-note");
+    if (item) openBar("item", +item.dataset.ci, +item.dataset.ii);
+    else if (head) openBar("cat", +head.closest(".s-cat").dataset.ci);
+    else if (top) openBar("top");
+    else if (foot) openBar("foot");
+    else closeBar();
+  });
+
+  const bar = byId("qbar");
+  bar.addEventListener("click", onBarClick);
+  bar.addEventListener("input", onBarInput);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !bar.hidden) closeBar();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!bar.hidden && !bar.contains(e.target) && !canvas.contains(e.target)) closeBar();
+  });
+  byId("canvas").closest(".stage__scroll").addEventListener("scroll", placeBar, { passive: true });
+  window.addEventListener("resize", placeBar);
+
+  document.querySelectorAll("[data-quick]").forEach((b) =>
+    b.addEventListener("click", () => {
+      closeBar();
+      QUICK[b.dataset.quick]();
+    })
+  );
+}
+
+wireQuick();
