@@ -270,6 +270,8 @@ img.spot { height: auto; }
   object-fit: contain;
 }
 .body--journal .spot .art { height: 100%; }
+.body--journal .it-names { align-items: flex-start; }
+.body--journal .it-names > * { max-width: 100%; }
 .body > .sec[hidden], .body[hidden] { display: none; }
 .body:not(.body--desserts):has(> .sec[hidden]) > .sec:not([hidden]) { grid-column: 1 / -1; }
 
