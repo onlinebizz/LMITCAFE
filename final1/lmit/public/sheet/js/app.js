@@ -100,9 +100,9 @@ const PHOTO_CROPS = {
 };
 const DUO_ASSETS = "/sheet/assets/desserts/";
 
-function catalogPhoto(image) {
+function catalogPhoto(image, full = false) {
   if (!image || !/^[a-f0-9]+$/.test(image.key)) return null;
-  if (PHOTO_CROPS[image.key]) return DUO_ASSETS + PHOTO_CROPS[image.key] + ".webp";
+  if (!full && PHOTO_CROPS[image.key]) return DUO_ASSETS + PHOTO_CROPS[image.key] + ".webp";
   const width = Math.max(...(image.widths || []).filter(Number.isSafeInteger));
   if (width > 0) return `/media/${image.key}-${width}.webp`;
   return /^(webp|png|jpg|jpeg|avif|gif)$/.test(image.ext) ? `/media/${image.key}-orig.${image.ext}` : null;
@@ -228,13 +228,24 @@ function featureHTML(en = BRAND.featEn, ar = BRAND.featAr, enabled = state.featu
   }</p>`;
 }
 
-function footer() {
-  const place = state.showPlace
+const heritageDesignOn = () => state.preset === "heritage" || /^h-/.test(state.preset);
+const HERITAGE_BOOLS = { qr: "qr", itemDescriptions: "descriptions" };
+function boolValue(key) {
+  if (!heritageDesignOn() || !Object.hasOwn(HERITAGE_BOOLS, key)) return state[key];
+  return state.heritage?.layout?.[HERITAGE_BOOLS[key]] ?? (key === "qr" || state[key]);
+}
+function setBool(key, value) {
+  if (heritageDesignOn() && state.heritage && Object.hasOwn(HERITAGE_BOOLS, key)) state.heritage.layout[HERITAGE_BOOLS[key]] = value;
+  else state[key] = value;
+}
+
+function footer({ contact = true, showQr = state.qr, editable = false } = {}) {
+  const place = contact && state.showPlace
     ? `<span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>`
     : "";
-  const social = socialHTML();
+  const social = contact ? socialHTML() : "";
   const hours =
-    state.showHours && (BRAND.hoursEn || BRAND.hoursAr)
+    contact && state.showHours && (BRAND.hoursEn || BRAND.hoursAr)
       ? `<span class="s-foot-hours">${ICON.clock}<span class="s-foot-place-text">${BRAND.hoursEn ? `<span class="s-hours-en">${esc(BRAND.hoursEn)}</span>` : ""}${
           BRAND.hoursEn && BRAND.hoursAr ? ` <i class="s-dot s-hours-dot">·</i> ` : ""
         }${BRAND.hoursAr ? `<span class="s-ar-inline s-hours-ar">${esc(BRAND.hoursAr)}</span>` : ""}</span></span>`
@@ -248,8 +259,8 @@ function footer() {
         }${BRAND.noteAr ? `<span class="s-ar-inline s-note-ar">${esc(BRAND.noteAr)}</span>` : ""}</p>`
       : "";
   const qr =
-    state.qr && BRAND.qrUrl && typeof QR !== "undefined"
-      ? `<span class="s-qr" data-size="${state.qrSize}" data-color="${state.qrColor}" data-pos="${state.qrPos}">${QR.svg(BRAND.qrUrl, {
+    showQr && BRAND.qrUrl && typeof QR !== "undefined"
+      ? `<span class="s-qr"${editable ? ' tabindex="0" role="button" aria-label="Edit QR code"' : ""} data-size="${state.qrSize}" data-color="${state.qrColor}" data-pos="${state.qrPos}">${QR.svg(BRAND.qrUrl, {
           look: state.qrLook,
           logo: state.qrLogo
         })}${
@@ -749,6 +760,8 @@ function withItalianos(cats) {
   return cats;
 }
 
+const catalogFullPhotos = new Map();
+
 async function loadCatalog() {
   try {
     const res = await fetch("/api/menu", { headers: { accept: "application/json" } });
@@ -756,6 +769,7 @@ async function loadCatalog() {
     const data = await res.json();
     const cats = (data.categories || []).filter((c) => (c.products || []).length);
     if (!cats.length) return null;
+    cats.forEach((c) => c.products.forEach((p) => catalogFullPhotos.set(p.id, catalogPhoto(p.image, true))));
     return withItalianos(
       cats.map((c) => ({
         id: c.slug || String(c.id),
@@ -1661,7 +1675,7 @@ function syncSocialSwitches() {
 
 /* Switches marked data-bool="key" map straight onto state[key]. */
 function syncBools() {
-  document.querySelectorAll("[data-bool]").forEach((el) => (el.checked = Boolean(state[el.dataset.bool])));
+  document.querySelectorAll("[data-bool]").forEach((el) => (el.checked = Boolean(boolValue(el.dataset.bool))));
 }
 
 function syncUI() {
@@ -1719,7 +1733,7 @@ function wire() {
 
   document.querySelectorAll("[data-bool]").forEach((el) =>
     el.addEventListener("change", () => {
-      state[el.dataset.bool] = el.checked;
+      setBool(el.dataset.bool, el.checked);
       syncUI();
     })
   );

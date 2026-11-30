@@ -9,8 +9,8 @@
 <link rel="icon" href="/brand/favicon.ico">
 <link rel="stylesheet" href="/sheet/css/studio.css?v=true-scale">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
-<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-fit">
-<link rel="stylesheet" href="/sheet/css/heritage.css?v=scene-clear">
+<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-editor">
+<link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-editor">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -639,9 +639,11 @@
       <h3 class="fold__sub hs-look" hidden>Colour and lettering</h3>
       <section class="group hs-look" id="hsG-palette" hidden>
         <h2 class="group__title">Heritage colours</h2>
-        <p class="group__hint">Paper, ink and accent together, chosen as one direction.</p>
+        <p class="group__hint">Choose a palette, or change the page, card, text and accent colours separately.</p>
         <div class="hs-body" id="hsB-palette"></div>
       </section>
+      <details class="hs-advanced hs-look" hidden>
+      <summary>More: lettering, drawings and frames</summary>
       <section class="group hs-look" id="hsG-type" hidden>
         <h2 class="group__title">Heritage lettering</h2>
         <p class="group__hint">English and Arabic typefaces for this heritage design.</p>
@@ -669,21 +671,22 @@
         <p class="group__hint">Ornaments between parts of the page, page corners and paper finish.</p>
         <div class="hs-body" id="hsB-ornament"></div>
       </section>
+      <section class="group hs-look" id="hsG-hand" hidden>
+        <h2 class="group__title">Heritage line character</h2>
+        <p class="group__hint">Clean or hand drawn lines. Redraw keeps every choice and draws the lines again.</p>
+        <div class="hs-body" id="hsB-hand"></div>
+      </section>
+      </details>
       <h3 class="fold__sub hs-look" hidden>Pages</h3>
       <section class="group hs-look" id="hsG-photo" hidden>
         <h2 class="group__title">Heritage dessert photos</h2>
-        <p class="group__hint">Photo frame, cards per row, and your own photo in place of a dessert photo.</p>
+        <p class="group__hint">Photos use the largest available catalog image, with the whole picture in frame. Click a photo on the page to replace it.</p>
         <div class="hs-body" id="hsB-photo"></div>
       </section>
       <section class="group hs-look" id="hsG-layout" hidden>
         <h2 class="group__title">Heritage layout and pages</h2>
         <p class="group__hint">Arrangement of the drinks lists, item lines, languages, prices and which pages print.</p>
         <div class="hs-body" id="hsB-layout"></div>
-      </section>
-      <section class="group hs-look" id="hsG-hand" hidden>
-        <h2 class="group__title">Heritage line character</h2>
-        <p class="group__hint">Clean or hand drawn lines. Redraw keeps every choice and draws the lines again.</p>
-        <div class="hs-body" id="hsB-hand"></div>
       </section>
       </details>
 
@@ -1040,11 +1043,11 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=true-scale"></script>
-<script src="/sheet/js/quick.js?v=sizes-fit"></script>
-<script src="/sheet/js/panel.js?v=sizes-fit"></script>
-<script src="/sheet/js/check.js?v=section-designs"></script>
+<script src="/sheet/js/app.js?v=heritage-editor"></script>
+<script src="/sheet/js/quick.js?v=heritage-editor"></script>
+<script src="/sheet/js/panel.js?v=heritage-editor"></script>
+<script src="/sheet/js/check.js?v=heritage-editor"></script>
 <script src="/sheet/js/mobile.js"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-fit"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-editor"></script>
 </body>
 </html>

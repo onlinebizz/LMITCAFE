@@ -186,7 +186,7 @@
     else if (small < 99) add("ok", `Smallest menu text prints at ${small.toFixed(1)} pt`, "");
 
     // 7 QR code
-    if (state.qr) {
+    if (boolValue("qr")) {
       const url = String(BRAND.qrUrl || "");
       if (!/^https?:\/\//i.test(url)) add("warn", "The QR link does not start with https://", "Phones may not open it. Check the link in Content, Foot and contact.", [{ label: "Go there", run: () => (closeBox(), window.goToFold("foot")) }]);
       else if (state.qrSize === "s" && state.qrLook === "dots") add("info", "Small dotted QR codes are the hardest to scan", "Squares or a larger size scan more reliably on older phones.", [set("Use squares", { qrLook: "square" }, "QR in squares."), set("Make it larger", { qrSize: "m" }, "QR now medium.")]);

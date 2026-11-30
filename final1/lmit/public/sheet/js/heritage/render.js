@@ -10,6 +10,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const pad = (n) => String(n).padStart(2, "0");
 
 function money(n, style) {
+  if (n === "" || n == null || !Number.isFinite(Number(n))) return "";
   const v = Number(n);
   const num = Number.isInteger(v) ? String(v) : v.toFixed(2);
   if (style === "bare") return `<b>${num}</b>`;
@@ -18,8 +19,16 @@ function money(n, style) {
   return `<b>${num}</b> <i>SR</i>`;
 }
 
-function vars(d) {
+export function heritagePalette(d) {
   const p = PALETTES.find((x) => x.id === d.palette) || PALETTES[0];
+  const custom = (key, fallback) => /^#[0-9a-f]{6}$/i.test(d.colours?.[key] || "") ? d.colours[key] : fallback;
+  return { ...p, paper: custom("paper", p.paper), panel: custom("panel", p.panel),
+    ink: custom("ink", p.ink), accent: custom("accent", p.accent),
+    q: p.q.map((color, i) => i === 0 ? custom("accent", color) : color) };
+}
+
+function vars(d) {
+  const p = heritagePalette(d);
   const lf = (FONTS_LATIN.find((x) => x.id === d.latin) || FONTS_LATIN[0]).family;
   const af = (FONTS_ARABIC.find((x) => x.id === d.arabic) || FONTS_ARABIC[0]).family;
   const v = {
@@ -48,23 +57,28 @@ function title(d, sec, index) {
   const en = `<span class="st-en">${esc(sec.en)}</span>`;
   const names = `<span class="st-names">${ar}${en}</span>`;
   const n = `<b class="st-num">${pad(index)}</b>`;
-  switch (d.title) {
-    case "laurel": return `<header class="st st--laurel">${orn({ ...d, divider: "laurel" })}${names}${orn({ ...d, divider: "laurel" }, true)}</header>`;
-    case "numeral": return `<header class="st st--numeral">${n}${names}</header>`;
-    case "stamp": return `<header class="st st--stamp"><span class="st-seal">${n}</span>${names}</header>`;
-    case "qattchip": return `<header class="st st--qattchip"><span class="st-tri"></span>${names}<span class="st-tri"></span></header>`;
-    default: return `<header class="st st--${esc(d.title)}">${names}</header>`;
-  }
+  const content = {
+    laurel: () => `${orn({ ...d, divider: "laurel" })}${names}${orn({ ...d, divider: "laurel" }, true)}`,
+    numeral: () => `${n}${names}`, stamp: () => `<span class="st-seal">${n}</span>${names}`,
+    qattchip: () => `<span class="st-tri"></span>${names}<span class="st-tri"></span>`
+  };
+  const edit = Number.isInteger(sec.ci) ? ` data-h-cat="${sec.ci}" tabindex="0" role="button" aria-label="Edit ${esc(sec.en || sec.ar)}"` : "";
+  return `<header class="st st--${esc(d.title)}"${edit}>${Object.hasOwn(content, d.title) ? content[d.title]() : names}</header>`;
 }
 
-function itemRow(d, it, i) {
-  const ar = `<span class="it-ar" lang="ar" dir="rtl">${esc(it.ar)}</span>`;
-  const en = `<span class="it-en">${esc(it.en)}</span>`;
+function editItem(it) {
+  return `data-key="${esc(it.key)}" data-h-item data-ci="${it.ci}" data-ii="${it.ii}" tabindex="0" role="button" aria-label="Edit ${esc(it.en || it.ar)}"`;
+}
+
+function itemRow(d, it) {
+  const ar = `<span class="it-ar" lang="ar" dir="rtl">${esc(it.ar)}${it.tagAr ? `<small class="hp-badge">${esc(it.tagAr)}</small>` : ""}</span>`;
+  const en = `<span class="it-en">${esc(it.en)}${it.tagEn ? `<small class="hp-badge">${esc(it.tagEn)}</small>` : ""}</span>`;
   const pr = `<span class="it-pr">${money(it.price, d.layout.price)}</span>`;
   const lead = `<span class="it-lead" aria-hidden="true"></span>`;
-  if (d.layout.lang === "split") return `<li class="it it--split" data-key="${esc(it.key)}">${ar}${lead}${en}${pr}</li>`;
-  const names = d.layout.lang === "arstack" ? `<span class="it-names">${ar}${en}</span>` : `<span class="it-names">${en}${ar}</span>`;
-  return `<li class="it it--stack" data-key="${esc(it.key)}">${names}${lead}${pr}</li>`;
+  const cls = it.variant ? " it--variant" : "";
+  if (d.layout.lang === "split" && !it.description) return `<li class="it it--split${cls}" ${editItem(it)}>${ar}${lead}${en}${pr}</li>`;
+  const names = `<span class="it-names">${d.layout.lang === "arstack" ? ar + en : en + ar}${it.description}</span>`;
+  return `<li class="it it--stack${cls}" ${editItem(it)}>${names}${lead}${pr}</li>`;
 }
 
 function section(d, sec, slot, index, uploads, extra = "") {
@@ -74,7 +88,7 @@ function section(d, sec, slot, index, uploads, extra = "") {
   const spot = d.layout.spotsOn ? art("spot", d.spots[slot], d, uploads, "spot") : "";
   const body = sec.note !== undefined
     ? `<div class="hnote"><p lang="ar" dir="rtl">${esc(sec.noteAr)}</p><p>${esc(sec.note)}</p></div>`
-    : `<ul class="items lines--${esc(d.layout.lines)}">${items.map((it, i) => itemRow(d, it, i)).join("")}</ul>`;
+    : `<ul class="items lines--${esc(d.layout.lines)}">${items.map((it) => itemRow(d, it)).join("")}</ul>`;
   return `<section class="sec sec--${slot} fr fr--${esc(d.frame)} ${extra}" data-slot="${slot}">${frame}${edges}${title(d, sec, index)}${body}${spot}</section>`;
 }
 
@@ -87,16 +101,10 @@ function header(d, page, menu, uploads) {
   const scene = d.header[page];
   const lock = page === "drinks" ? "lockup" : "mark";
   const sceneHtml = art("scene", scene, d, uploads, "hd-scene");
-  const heading = page === "desserts"
-    ? `<div class="hd-title">${orn(d)}<span class="hd-names"><span lang="ar" dir="rtl">${esc(menu.desserts.ar)}</span><span>${esc(menu.desserts.en)}</span></span>${orn(d, true)}</div>`
+  const heading = page === "desserts" && (menu.desserts.ar || menu.desserts.en)
+    ? `<div class="hd-title"${Number.isInteger(menu.desserts.ci) ? ` data-h-cat="${menu.desserts.ci}" tabindex="0" role="button" aria-label="Edit dessert category"` : ""}>${orn(d)}<span class="hd-names"><span lang="ar" dir="rtl">${esc(menu.desserts.ar)}</span><span>${esc(menu.desserts.en)}</span></span>${orn(d, true)}</div>`
     : "";
-  return `<header class="hd hd--${esc(d.header.size)} hd--${page}">${sceneHtml}<div class="hd-brand"><span class="brand brand--${lock}" role="img" aria-label="LMIT, Light Moments Inspiration Taste"></span>${page === "desserts" ? `<span class="hd-tag">${esc(menu.tagline)}</span>` : ""}</div>${heading}</header>`;
-}
-
-function footer(d, menu) {
-  if (!d.layout.footer) return "";
-  const handles = [...new Set([menu.social.instagram, menu.social.tiktok].filter(Boolean))];
-  return `<footer class="ft">${orn(d)}<span class="ft-social">${handles.map((h) => `<span>@${esc(h)}</span>`).join("")}</span><span class="ft-place"><span lang="ar" dir="rtl">${esc(menu.brand.placeAr)}</span> <span>${esc(menu.brand.place)}</span></span></footer>`;
+  return `<header class="hd hd--${esc(d.header.size)} hd--${page}">${sceneHtml}<div class="hd-brand" data-h-top tabindex="0" role="button" aria-label="Edit masthead"><span class="brand brand--${lock}" role="img" aria-label="LMIT, Light Moments Inspiration Taste"></span>${menu.tagline && (page === "desserts" || menu.customTagline) ? `<span class="hd-tag">${esc(menu.tagline)}</span>` : ""}</div>${heading}</header>`;
 }
 
 function background(d, uploads) {
@@ -120,7 +128,7 @@ function pageWrap(d, page, inner, uploads, menu) {
     `lay-${d.layout.drinks}`, `lang-${d.layout.lang}`, `rough-${d.rough}`,
     d.corners && d.corners !== "none" ? "has-cn" : ""
   ].filter(Boolean).join(" ");
-  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads, "below")}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${inner}${footer(d, menu)}</div>${stickers(d, page, uploads, "above")}</article>`;
+  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads, "below")}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${menu.footer ? `<div class="hp-footer">${menu.footer}</div>` : ""}</div>${stickers(d, page, uploads, "above")}</article>`;
 }
 
 function drinksPage(d, menu, uploads) {
@@ -147,10 +155,10 @@ function drinksPage(d, menu, uploads) {
 function dessertGroups(d, menu) {
   const out = [];
   menu.desserts.items.filter((it) => !d.hidden.includes(it.key)).forEach((it) => {
-    const photo = d.photos[it.key] ? `up:${d.photos[it.key]}` : it.img || "";
+    const photo = it.img || "";
     const last = out[out.length - 1];
     if (last && photo && last.photo === photo && !d.photos[it.key]) last.items.push(it);
-    else out.push({ photo, items: [it] });
+    else out.push({ photo, photoHidden: it.photoHidden, items: [it] });
   });
   return out;
 }
@@ -167,9 +175,9 @@ function photoTag(photo, uploads) {
 function dessertsPage(d, menu, uploads) {
   const groups = dessertGroups(d, menu);
   const cards = groups.map((g, i) => {
-    const names = g.items.map((it) => `<div class="dc-row" data-key="${esc(it.key)}"><span class="dc-names"><span class="dc-ar" lang="ar" dir="rtl">${esc(it.ar)}</span><span class="dc-en">${esc(it.en)}</span></span><span class="dc-pr">${money(it.price, d.layout.price)}</span></div>`).join("");
+    const names = g.items.map((it) => `<div class="dc-row" ${editItem(it)}><span class="dc-names"><span class="dc-ar" lang="ar" dir="rtl">${esc(it.ar)}${it.tagAr ? `<small class="hp-badge">${esc(it.tagAr)}</small>` : ""}</span><span class="dc-en">${esc(it.en)}${it.tagEn ? `<small class="hp-badge">${esc(it.tagEn)}</small>` : ""}</span>${it.description}</span><span class="dc-pr">${money(it.price, d.layout.price)}</span></div>`).join("");
     const num = d.layout.numbers ? `<b class="dc-num">${pad(i + 1)}</b>` : "";
-    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(g.items[0].key)}">${num}<div class="dc-photo">${photoTag(g.photo, uploads)}</div><figcaption class="dc-cap">${names}</figcaption></figure>`;
+    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(g.items[0].key)}">${num}${g.photoHidden ? "" : `<div class="dc-photo">${photoTag(g.photo, uploads)}</div>`}<figcaption class="dc-cap">${names}</figcaption></figure>`;
   }).join("");
   const spot = d.layout.spotsOn ? art("spot", d.spots.desserts, d, uploads, "spot spot--desserts") : "";
   const body = `<div class="body body--desserts" data-css="--cols:${Number(d.layout.dessertCols) || 3}"><div class="grid">${cards}</div>${spot}</div>`;
@@ -204,7 +212,7 @@ function nextPage(pg) {
   const next = pg.cloneNode(true);
   next.dataset.continuation = "true";
   // Placed pictures belong to the original page, not all continuations.
-  next.querySelectorAll(".stk, .brew, .it, .dc").forEach((el) => el.remove());
+  next.querySelectorAll(".stk, .brew, .it, .dc, .s-feature").forEach((el) => el.remove());
   const wrap = pg.parentElement.cloneNode(false);
   wrap.append(next);
   pg.parentElement.after(wrap);

@@ -267,6 +267,10 @@ body.hs-on .fold.hs-dim .fold__meta { opacity: 0.5; }
 body.hs-on .group.hs-sheet-only { display: none; }
 
 .hs-fold .fold__num { color: var(--brass); }
+.hs-colours { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.hs-colours input { width: 44px; min-height: 42px; padding: 4px; background: var(--forest-950); border: 1px solid var(--line-strong); border-radius: 4px; cursor: pointer; }
+.hs-advanced { padding: 8px 0; }
+.hs-advanced > summary { min-height: 44px; padding: 12px 16px; color: var(--cream); cursor: pointer; }
 
 /* ---------- canvas ---------- */
 

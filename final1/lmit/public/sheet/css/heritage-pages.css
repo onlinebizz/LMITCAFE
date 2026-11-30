@@ -69,7 +69,7 @@
     repeating-linear-gradient(-45deg, var(--faint) 0 .15mm, transparent .15mm 1.2mm);
 }
 .tex--wash { background: linear-gradient(to bottom, transparent 0 24%, var(--band) 24% 100%); }
-.hp:has(.tex--wash) .ft { color: var(--band-ink); }
+.hp:has(.tex--wash) .hp-footer { color: var(--band-ink); }
 .hp:has(.tex--wash) .sec { background: var(--panel); }
 .hp:has(.tex--wash) .fr--none { padding: calc(4mm * var(--k)); border-radius: 2mm; }
 
@@ -231,6 +231,10 @@ img.hd-scene { width: 100%; object-fit: cover; border-radius: 1.5mm; }
 .it--split .it-en { order: 2; flex: 0 1 44%; min-width: 0; white-space: normal; }
 .it--split .it-pr { order: 3; min-width: 9mm; text-align: end; }
 .it--stack .it-names { display: flex; flex-direction: column; min-width: 0; }
+.it--variant .it-names, .it--variant .it-en, .it--variant .it-ar { opacity: .75; }
+.hp-desc { display: flex; flex-direction: column; gap: .3mm; margin-top: .8mm; font-size: .85em; line-height: 1.32; overflow-wrap: anywhere; }
+.dc-names .hp-desc { font-size: calc(2.8mm * var(--k)); }
+.hp-badge { margin-inline-start: .7em; font: 600 .7em/1.1 var(--font-ui); }
 .it--stack .it-ar { font-size: calc(3.4mm * var(--k)); opacity: .85; }
 .lang-arstack .it--stack .it-ar { font-size: calc(3.9mm * var(--k)); opacity: 1; }
 .lang-arstack .it--stack .it-en { font-size: calc(3.1mm * var(--k)); opacity: .85; }
@@ -271,11 +275,25 @@ img.spot { height: auto; }
 .sec--brew .st--stamp, .sec--brew .st--numeral { justify-content: center; text-align: center; }
 .sec--brew .st--stamp .st-names, .sec--brew .st--numeral .st-names { align-items: center; }
 
-/* ---------- footer ---------- */
-.ft { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2mm 5mm; font-size: calc(3mm * var(--k)); margin-top: auto; letter-spacing: .04em; overflow-wrap: anywhere; }
-.ft .orn { width: 9mm; }
-.ft-social { display: flex; gap: 4mm; }
-.ft-place { display: flex; flex-wrap: wrap; gap: 1.5mm; }
+/* Footer text stays compact. The QR has its own quiet zone and is never a
+   watermark, even on dark palettes or illustrated backgrounds. */
+.hp-footer { position: relative; z-index: 2; margin-top: auto; color: var(--ink); overflow-wrap: anywhere; }
+.hp-footer .s-foot, .hp-footer .s-note {
+  margin: 0; color: inherit; font-size: calc(2.85mm * var(--k)); letter-spacing: .02em;
+}
+.hp-footer .s-foot { flex-wrap: wrap; justify-content: center; gap: 1.1mm 4mm; border-color: var(--soft); padding-top: 1.3mm; }
+.hp-footer .s-note { margin-bottom: .75mm; }
+.hp-footer .s-foot > :only-child { margin-inline: 0; }
+.hp-footer .s-foot-place, .hp-footer .s-foot-hours, .hp-footer .s-soc { min-width: 0; white-space: normal; }
+.hp-footer .s-soc-row { flex-wrap: wrap; justify-content: center; gap: 1mm 3mm; max-width: 100%; }
+.hp-footer .s-qr { --qr-light: #fff; --qr-dark: #101511; --qr-eye: var(--qr-dark); max-width: 100%; }
+.hp-footer .s-qr[data-color="eyes"], .hp-footer .s-qr[data-color="accent"] { --qr-eye: color-mix(in srgb, var(--accent) 55%, #101511); }
+.hp-footer .s-qr[data-color="accent"] { --qr-dark: color-mix(in srgb, var(--accent) 45%, #101511); }
+.hp-footer .s-qr-cap { color: inherit; }
+.hp .s-ar-inline { font-family: var(--arabic); }
+.hp .s-feature { margin: 0; color: var(--ink); font-size: calc(3mm * var(--k)); overflow-wrap: anywhere; }
+#canvas .hp [data-h-item], #canvas .hp [data-h-cat], #canvas .hp [data-h-top], #canvas .hp-footer, #canvas .hp .dc-photo { cursor: pointer; }
+#canvas .hp :is([data-h-item], [data-h-cat], [data-h-top], .s-qr):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- desserts ---------- */
 .body--desserts { position: relative; display: flex; flex-direction: column; gap: calc(3mm * var(--k)); }
@@ -290,6 +308,7 @@ img.spot { height: auto; }
 .dc-cap { display: flex; flex-direction: column; gap: calc(1mm * var(--k)); padding: calc(2mm * var(--k)) calc(2.5mm * var(--k)) calc(2.4mm * var(--k)); text-align: center; flex: 1; justify-content: center; }
 .dc-row { display: flex; flex-direction: column; align-items: center; gap: .3mm; }
 .dc-names { display: flex; flex-direction: column; line-height: 1.18; min-width: 0; overflow-wrap: anywhere; }
+.dc-row { min-width: 0; max-width: 100%; }
 .dc-ar { font-size: calc(4.1mm * var(--k)); }
 .dc-en { font-size: calc(3.1mm * var(--k)); }
 .dc-pr { font-size: calc(4mm * var(--k)); color: var(--ink); flex: none; white-space: nowrap; }

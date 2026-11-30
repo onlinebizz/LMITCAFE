@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit } from "./render.js?v=heritage-fit";
+import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=heritage-editor";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -56,36 +56,56 @@ let ui = { locks: {}, scope: "concept" };
 try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIKEY) || "{}") }; } catch (e) { /* defaults */ }
 const saveUi = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* session only */ } };
 
-/* ---------------- menu content from the sheet (read only) ---------------- */
+/* ---------------- menu content and quick-edit coordinates ---------------- */
 
 const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const shown = (it) => !it.off && Boolean(String(it.en || "").trim() || String(it.ar || "").trim());
+const itemKey = (it, ii) => it.productId != null ? `p${it.productId}` : slug(it.en) || `i${ii}`;
 
-function section(find, photos) {
-  const cat = CATEGORIES.find(find);
-  if (!cat) return { en: "", ar: "", items: [] };
-  const items = cat.hidden ? [] : (cat.items || []).filter(shown).map((it, i) => ({
-    key: it.productId != null ? `p${it.productId}` : slug(it.en) || `i${i}`,
-    en: it.en || "", ar: it.ar || "", price: it.price,
-    img: photos ? itemPhoto(it) || "" : ""
-  }));
-  return { en: cat.en || "", ar: cat.ar || "", items };
+function photoInfo(it, ii, d) {
+  const key = itemKey(it, ii);
+  const custom = d?.photos?.[key];
+  const own = it.sheetUpload && window.sheetUploadSrc?.(it.sheetUpload);
+  const live = catalogFullPhotos.has(it.productId) ? catalogFullPhotos.get(it.productId) : itemPhoto(it);
+  return { key, custom, src: UPLOADS.get(custom)?.src || own || live || "", hidden: d?.photoVisibility?.[key] ?? Boolean(it.sheetPhotoHidden) };
 }
 
-function menu() {
+function section(find, photos, d) {
+  const cat = CATEGORIES.find(find);
+  if (!cat) return { en: "", ar: "", items: [] };
+  const ci = CATEGORIES.indexOf(cat);
+  const items = cat.hidden ? [] : (cat.items || []).flatMap((it, ii) => {
+    if (!shown(it)) return [];
+    const photo = photos ? photoInfo(it, ii, d) : null;
+    const description = (d?.layout?.descriptions ?? state.itemDescriptions) && (it.descEn || it.descAr)
+      ? `<span class="hp-desc">${it.descEn ? `<span>${hesc(it.descEn)}</span>` : ""}${it.descAr ? `<span lang="ar" dir="rtl">${hesc(it.descAr)}</span>` : ""}</span>` : "";
+    return [{
+      key: itemKey(it, ii), ci, ii,
+      en: it.en || "", ar: it.ar || "", price: it.price, variant: it.variant,
+      tagAr: TAGS[it.tag]?.ar, tagEn: TAGS[it.tag]?.en, description,
+      img: photo && !photo.hidden ? photo.src : "",
+      photoHidden: Boolean(photo?.hidden)
+    }];
+  });
+  return { en: cat.en || "", ar: cat.ar || "", ci, items };
+}
+
+function menu(d) {
   return {
-    hot: section(isHot),
-    cold: section(isCold),
-    desserts: section(isDesserts, true),
+    hot: section(isHot, false, d),
+    cold: section(isCold, false, d),
+    desserts: section(isDesserts, true, d),
     brand: BRAND,
-    social: SOCIAL,
-    tagline: "Light Moments Inspiration Taste"
+    tagline: state.tagline ? state.taglineText || TAGLINE : "",
+    customTagline: Boolean(state.taglineText),
+    feature: d ? featureHTML() : "",
+    footer: d ? footer({ contact: d.layout.footer, showQr: d.layout.qr ?? true, editable: true }) : ""
   };
 }
 
 /* ---------------- designs ---------------- */
 
-const CONTENT_KEYS = ["hidden", "photos", "stickers", "background", "pages"];
+const CONTENT_KEYS = ["hidden", "photos", "photoVisibility", "stickers", "background", "pages"];
 const GROUP_KEYS = {
   palette: ["palette"], type: ["latin", "arabic"], header: ["header"], spots: ["spots"],
   frame: ["frame", "title"], ornament: ["divider", "corners", "texture"], photo: ["photo"],
@@ -98,7 +118,7 @@ function fromConcept(id, palette) {
 }
 
 function freshDesign(id = CONCEPTS[0].id) {
-  return { ...fromConcept(id), seed: newSeed(), hidden: [], photos: {}, stickers: [], background: { upload: null, opacity: 0.18 }, pages: { drinks: true, desserts: true } };
+  return { ...fromConcept(id), seed: newSeed(), hidden: [], photos: {}, photoVisibility: {}, colours: {}, stickers: [], background: { upload: null, opacity: 0.18 }, pages: { drinks: true, desserts: true } };
 }
 
 function normal(d) {
@@ -109,9 +129,12 @@ function normal(d) {
   out.spots = { ...base.spots, ...(d && d.spots) };
   out.pages = { ...base.pages, ...(d && d.pages) };
   out.background = { ...base.background, ...(d && d.background) };
+  out.layout.qr ??= true;
+  out.colours = out.colours && typeof out.colours === "object" && !Array.isArray(out.colours) ? out.colours : {};
   if (!Array.isArray(out.hidden)) out.hidden = [];
   if (!Array.isArray(out.stickers)) out.stickers = [];
   if (!out.photos || typeof out.photos !== "object") out.photos = {};
+  if (!out.photoVisibility || typeof out.photoVisibility !== "object") out.photoVisibility = {};
   return out;
 }
 
@@ -150,7 +173,7 @@ function designFor(id) {
 /* Heritage pages carry data-paper so the sheet's zoom and compare read them
    as A4 portrait pages. */
 function pagesHtml(d) {
-  return renderPages(d, menu(), UPLOADS).replace(/<article class="hp/g, "<article data-paper=\"a4\" class=\"hp");
+  return renderPages(d, menu(d), UPLOADS).replace(/<article class="hp/g, "<article data-paper=\"a4\" class=\"hp");
 }
 
 /* ---------------- templates in Ready made designs ---------------- */
@@ -578,12 +601,7 @@ function renderHeritageCanvas() {
   if (tight.length) byId("stageMeta").textContent += ` · ${tight.join(" and ")} page is very full`;
   saveEdits();
   if (window.afterRender) window.afterRender();
-  if (document.fonts?.status === "loading") {
-    const firstPage = canvas.firstElementChild;
-    document.fonts.ready.then(() => {
-      if (active() && canvas.firstElementChild === firstPage) renderHeritageCanvas();
-    });
-  }
+  if (typeof placeBar === "function") placeBar();
 }
 
 window.renderCanvas = function renderCanvas() {
@@ -851,7 +869,14 @@ function choosePanel() {
   const on = active();
   const status = on
     ? `<p class="hs-status"><b>On the canvas:</b> ${hesc(designLabel(d))}${state.preset !== "heritage" ? `, from ${hesc(PRESETS.find((p) => p.id === state.preset)?.name || "")}` : ""}.</p>
-       <button type="button" class="btn" data-hact="back">Back to sheet designs</button>`
+       <p class="group__hint">Click a menu item, heading, photo or QR code to edit it on the page.</p>
+       <div class="hs-chips">
+         <button type="button" class="btn" data-hjump="heritage-look">Colours &amp; layout</button>
+         <button type="button" class="btn" data-hjump="menu">Items &amp; prices</button>
+         <button type="button" class="btn" data-hjump="foot">QR &amp; contact</button>
+         <button type="button" class="btn" data-hact="save-copy">Save as my design</button>
+         <button type="button" class="btn" data-hact="back">Back to sheet designs</button>
+       </div>`
     : `<p class="hs-status">The canvas shows a sheet design. No heritage design is in use.</p>
        ${d ? `<button type="button" class="btn" data-hact="resume">Show my heritage design: ${hesc(designLabel(d))}</button>` : ""}`;
   const cards = CONCEPTS.map((c) => {
@@ -964,17 +989,22 @@ function lookPanels() {
   $$(".hs-look").forEach((g) => (g.hidden = !on));
   if (!on) return;
   const body = (id) => byId(`hsB-${id}`);
-  const pal = PALETTES.map((p) => `<button type="button" class="hs-pal${d.palette === p.id ? " is-on" : ""}" data-hset="palette" data-hval="${p.id}" aria-pressed="${d.palette === p.id}"><i class="sw-a pal-${p.id}"></i><i class="sw-b pal-${p.id}"></i><i class="sw-c pal-${p.id}"></i><span>${hesc(p.name)}</span></button>`).join("");
-  body("palette").innerHTML = `<div class="hs-pals">${pal}</div>${tools("palette")}`;
+  const p = heritagePalette(d);
+  const colorFields = [["paper", "Page"], ["panel", "Cards"], ["ink", "Text"], ["accent", "Accent"]].map(([k, label]) =>
+    `<label class="hs-row"><span>${label}</span><input type="color" data-hcolour="${k}" value="${p[k]}"></label>`).join("");
+  const lowContrast = Math.min(contrast(hexRgb(p.ink), hexRgb(p.paper)), contrast(hexRgb(p.ink), hexRgb(p.panel))) < 4.5;
+  body("palette").innerHTML = `<label class="hs-row"><span>Palette</span><select class="hs-select" data-hpalette-select>${opt(PALETTES, d.palette)}</select></label>
+    <div class="hs-colours">${colorFields}</div>${lowContrast ? '<p class="note note--tight">Choose a darker or lighter text colour for easier reading.</p>' : ""}
+    ${Object.keys(d.colours).length ? '<button type="button" class="btn" data-hact="reset-colours">Reset to palette colours</button>' : ""}${tools("palette")}`;
   body("type").innerHTML = selectRow("English", "latin", FONTS_LATIN) + selectRow("Arabic", "arabic", FONTS_ARABIC) + tools("type");
-  body("header").innerHTML = `${sub("Drinks page")}${artPicker("header.drinks", "scene", SCENES)}${sub("Desserts page")}${artPicker("header.desserts", "scene", SCENES)}${selectRow("Header height", "header.size", [{ id: "tall", name: "Tall, drawing under the logo" }, { id: "compact", name: "Compact, drawing beside the logo" }])}${tools("header")}`;
+  body("header").innerHTML = `${sub("Drinks page")}${artPicker("header.drinks", "scene", SCENES)}${sub("Desserts page")}${artPicker("header.desserts", "scene", SCENES)}${selectRow("Drawing position", "header.size", [{ id: "tall", name: "Soft background behind the logo" }, { id: "compact", name: "Beside the logo" }])}${tools("header")}`;
   body("spots").innerHTML = `${toggleRow("Show section drawings", "layout.spotsOn")}${SLOTS.map((s) => `<details class="hs-slot"${s.id === "hot" ? " open" : ""}><summary>${hesc(s.name)}</summary>${artPicker(`spots.${s.id}`, "spot", SPOTS)}</details>`).join("")}${tools("spots")}`;
   body("frame").innerHTML = `${sub("Section frame")}${chips("frame", FRAMES)}${sub("Section title")}${chips("title", TITLES)}${tools("frame")}`;
   body("ornament").innerHTML = `${sub("Rule ornament")}${artPicker("divider", "orn", ORNAMENTS, { uploads: false })}${sub("Page corners")}${chips("corners", CORNERS)}${sub("Paper")}${chips("texture", TEXTURES)}${tools("ornament")}`;
   const ups = (cur) => [...UPLOADS.values()].map((u) => `<option value="${u.id}"${cur === u.id ? " selected" : ""}>${hesc(u.name)}</option>`).join("");
   const photoRows = menu().desserts.items.map((it) => `<label class="hs-row"><span>${hesc(it.en)}</span><select class="hs-select" data-hphoto="${hesc(it.key)}"><option value="">Original photo</option>${ups(d.photos[it.key] || "")}</select></label>`).join("");
   body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", "layout.dessertCols", [{ id: 2, name: "2" }, { id: 3, name: "3" }, { id: 4, name: "4" }], "num")}${toggleRow("Number the cards", "layout.numbers")}${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
-  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Social handles and place", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
+  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Show QR code", "layout.qr") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
   body("hand").innerHTML = `${chips("rough", ROUGH, "num")}<button type="button" class="btn hs-wide" data-hact="reseed">Redraw by hand</button>${tools("hand")}`;
 }
 
@@ -1030,7 +1060,7 @@ function metaLines() {
 let lastPanelKey = "";
 function renderPanels(force = false) {
   if (!byId("hsConcepts")) return;
-  const key = JSON.stringify([state.preset, state.heritage, state.heritageTouch, UPLOADS.size, [...UPLOADS.values()].map((u) => u.name), ui, PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => p.id + p.name), picked]);
+  const key = JSON.stringify([state.preset, state.heritage, state.heritageTouch, UPLOADS.size, [...UPLOADS.values()].map((u) => u.name), ui, PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => p.id + p.name), picked, active() ? menu().desserts.items.map(({ key, en }) => [key, en]) : []]);
   metaLines();
   if (!force && key === lastPanelKey) return;
   lastPanelKey = key;
@@ -1140,6 +1170,16 @@ function onClick(e) {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
   const ds = b.dataset;
+  if (ds.hjump) { window.goToFold?.(ds.hjump); return; }
+  if (ds.hact === "save-copy") {
+    window.goToFold?.("start");
+    const name = byId("mineName");
+    name.value = designLabel(state.heritage).slice(0, 40);
+    name.focus();
+    name.select();
+    return;
+  }
+  if (ds.hact === "reset-colours") { commit((d) => (d.colours = {})); return; }
   if (ds.hset !== undefined && ds.hval !== undefined) {
     const v = coerce(ds.hval, ds.htype || (ds.hset === "rough" ? "num" : ""));
     commit((d) => setPath(d, ds.hset, v));
@@ -1254,6 +1294,14 @@ function onClick(e) {
 function onChange(e) {
   const el = e.target;
   const ds = el.dataset;
+  if (ds.hcolour) {
+    commit((d) => { if (/^#[0-9a-f]{6}$/i.test(el.value)) d.colours[ds.hcolour] = el.value; });
+    return;
+  }
+  if (Object.hasOwn(ds, "hpaletteSelect")) {
+    commit((d) => { d.palette = el.value; d.colours = {}; });
+    return;
+  }
   if (ds.hset) {
     const v = ds.htype === "bool" ? el.checked : coerce(el.value, ds.htype);
     commit((d) => setPath(d, ds.hset, v));
@@ -1369,7 +1417,16 @@ async function addFiles(files) {
    the picture id; the picture itself stays in this browser with the other
    uploads, and Export carries it along. */
 window.sheetUploadSrc = (id) => UPLOADS.get(id)?.src || "";
-window.pickItemPhoto = (it, done) => {
+window.heritagePhotoInfo = (it, ii) => photoInfo(it, ii, state.heritage);
+window.setHeritagePhotoVisible = (it, ii, visible) => {
+  const d = ensureDesign();
+  d.photoVisibility[itemKey(it, ii)] = !visible;
+};
+window.clearHeritagePhoto = (it, ii) => { delete ensureDesign().photos[itemKey(it, ii)]; };
+window.pickItemPhoto = (it, done, ii = null) => {
+  const design = ii == null ? null : state.heritage;
+  const preset = state.preset;
+  const key = design ? itemKey(it, ii) : "";
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";
@@ -1381,8 +1438,15 @@ window.pickItemPhoto = (it, done) => {
       const u = { id: uid(), name: (it.en || f.name.replace(/\.[a-z0-9]+$/i, "")).slice(0, 60) || "Picture", ...img, at: Date.now() };
       UPLOADS.set(u.id, u);
       await uploadPut(u).catch(() => toast("Pictures cannot be stored in this browser, so this one lasts for this visit."));
-      it.sheetUpload = u.id;
-      it.sheetPhotoHidden = false;
+      if (design) {
+        if (!active() || state.preset !== preset || state.heritage?.seed !== design.seed) return;
+        const current = ensureDesign();
+        current.photos[key] = u.id;
+        current.photoVisibility[key] = false;
+      } else {
+        it.sheetUpload = u.id;
+        it.sheetPhotoHidden = false;
+      }
       done();
       renderPanels(true);
       toast(`New photo for ${it.en || it.ar}. Original photo puts the menu photo back.`);
@@ -1452,6 +1516,8 @@ function wireOnce() {
     f.addEventListener("input", onInput);
   });
   byId("canvas").addEventListener("pointerdown", onPointerDown);
+  // The short editing debounce should not drop a just-entered value on reload.
+  window.addEventListener("pagehide", () => { if (active() && history.last !== null) saveEdits(true); });
   const drop = byId("hsDrop");
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));

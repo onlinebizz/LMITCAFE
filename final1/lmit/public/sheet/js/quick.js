@@ -1,7 +1,7 @@
 /* Quick edits: click anything on the sheet to edit it in place, plus one click
    tools for the whole menu. Loaded after app.js and uses its state. */
 
-const quick = { kind: null, ci: -1, ii: -1 };
+const quick = { kind: null, ci: -1, ii: -1, page: 0 };
 
 const money = (v) => Math.max(0, Math.round(Number(v) * 100) / 100);
 const hasPrice = (it) => it.price !== "" && it.price !== null && it.price !== undefined;
@@ -17,12 +17,14 @@ function refreshContent() {
 function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
-  const dessertFields = dessertPlacementFields(CATEGORIES[ci], ci, ii, `quick-${ci}-${ii}`);
-  const photoPage = usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos);
-  const photoControl = !photoPage ? "" : (itemPhoto(it)
-    ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "") +
-    (window.pickItemPhoto ? `<button class="qbar__b" data-q="itemUpload">${itemPhoto(it) ? "Change photo" : "Add photo"}</button>` : "") +
-    (it.sheetUpload ? `<button class="qbar__b" data-q="itemUploadClear">Original photo</button>` : "");
+  const dessertFields = heritageDesignOn() ? "" : dessertPlacementFields(CATEGORIES[ci], ci, ii, `quick-${ci}-${ii}`);
+  const photoPage = heritageDesignOn() ? isDesserts(CATEGORIES[ci]) : usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos);
+  const photo = heritageDesignOn() && window.heritagePhotoInfo ? window.heritagePhotoInfo(it, ii) :
+    { src: itemPhoto(it), hidden: it.sheetPhotoHidden, custom: it.sheetUpload };
+  const photoControl = !photoPage ? "" : (photo.src
+    ? `<button class="qbar__b${photo.hidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!photo.hidden}">${heritageDesignOn() && !photo.hidden ? "Hide photo" : "Show photo"}</button>` : "") +
+    (window.pickItemPhoto ? `<button class="qbar__b" data-q="itemUpload">${photo.src ? "Change photo" : "Add photo"}</button>` : "") +
+    (photo.custom ? `<button class="qbar__b" data-q="itemUploadClear">Original photo</button>` : "");
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields">
       <input class="qbar__in" data-qf="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
@@ -71,15 +73,16 @@ function qCatHTML(cat, ci) {
 }
 
 function qTopHTML() {
+  const heritage = heritageDesignOn();
   return `<div class="qbar__head"><span>Masthead</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields qbar__fields--one">
       <input class="qbar__in" data-qf="tagline" value="${esc(state.taglineText || TAGLINE)}" placeholder="Tagline" aria-label="Tagline">
     </div>
     <div class="qbar__row qbar__row--wrap">
       <button class="qbar__b${state.tagline ? " is-on" : ""}" data-q="toggle" data-key="tagline">Tagline</button>
-      <button class="qbar__b${state.head === "center" ? " is-on" : ""}" data-q="center">Centred</button>
+      ${heritage ? "" : `<button class="qbar__b${state.head === "center" ? " is-on" : ""}" data-q="center">Centred</button>
       <button class="qbar__b" data-q="logo">Logo ${esc({ s: "small", m: "standard", l: "large" }[state.logo])}</button>
-      <button class="qbar__b${state.frame !== "none" ? " is-on" : ""}" data-q="frame">Border ${esc(state.frame === "none" ? "off" : state.frame)}</button>
+      <button class="qbar__b${state.frame !== "none" ? " is-on" : ""}" data-q="frame">Border ${esc(state.frame === "none" ? "off" : state.frame)}</button>`}
     </div>`;
 }
 
@@ -95,7 +98,7 @@ function qFootHTML() {
       <button class="qbar__b${state.showPlace ? " is-on" : ""}" data-q="toggle" data-key="showPlace">Address</button>
       <button class="qbar__b${state.socialIG ? " is-on" : ""}" data-q="toggle" data-key="socialIG">Instagram</button>
       <button class="qbar__b${state.socialTT ? " is-on" : ""}" data-q="toggle" data-key="socialTT">TikTok</button>
-      <button class="qbar__b${state.qr ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>
+      <button class="qbar__b${boolValue("qr") ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>
       <button class="qbar__b${state.showHours ? " is-on" : ""}" data-q="toggle" data-key="showHours">Hours</button>
     </div>`;
 }
@@ -131,6 +134,12 @@ function qQrHTML() {
 
 function targetEl() {
   const c = byId("canvas");
+  if (heritageDesignOn()) {
+    if (quick.kind === "item") return c.querySelector(`[data-h-item][data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
+    if (quick.kind === "cat") return c.querySelector(`[data-h-cat="${quick.ci}"]`);
+    const sheet = c.querySelectorAll(".hp")[quick.page] || c;
+    return sheet.querySelector({ top: "[data-h-top]", foot: ".hp-footer", qr: ".s-qr" }[quick.kind] || ".hp");
+  }
   if (quick.kind === "item") return c.querySelector(`.s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
   if (quick.kind === "cat") return c.querySelector(`.s-cat[data-ci="${quick.ci}"] .s-cat-head, .s-duo-title[data-ci="${quick.ci}"]`);
   const sheet = usesPhotoPages() ? c.querySelector(`[data-duo="${activeScope()}"]`) : c;
@@ -170,10 +179,10 @@ function renderBar(focusField) {
     html = qCatHTML(cat, quick.ci);
   } else if (quick.kind === "top") html = qTopHTML();
   else if (quick.kind === "foot") html = qFootHTML();
-  else if (quick.kind === "qr" && state.qr) html = qQrHTML();
+  else if (quick.kind === "qr" && boolValue("qr")) html = qQrHTML();
   else return closeBar();
   // a way from the bar to every related setting in the panel
-  const fold = { item: "menu", cat: "menu", top: "head", foot: "foot", qr: "foot" }[quick.kind];
+  const fold = { item: "menu", cat: "menu", top: heritageDesignOn() ? "heritage-look" : "head", foot: "foot", qr: "foot" }[quick.kind];
   html = html.replace('<button class="qbar__x"', `<button class="qbar__more" data-q="more" data-fold="${fold}" title="Open the matching section of the panel">More options</button><button class="qbar__x"`);
   bar.innerHTML = html;
   bar.hidden = false;
@@ -228,13 +237,15 @@ function onBarClick(e) {
       it.variant = !it.variant;
       return afterQuick();
     case "itemPhoto":
-      it.sheetPhotoHidden = !it.sheetPhotoHidden;
+      if (heritageDesignOn()) window.setHeritagePhotoVisible?.(it, quick.ii, window.heritagePhotoInfo?.(it, quick.ii)?.hidden);
+      else it.sheetPhotoHidden = !it.sheetPhotoHidden;
       return afterQuick();
     case "itemUpload":
-      if (window.pickItemPhoto) window.pickItemPhoto(it, afterQuick);
+      if (window.pickItemPhoto) window.pickItemPhoto(it, afterQuick, heritageDesignOn() ? quick.ii : null);
       return;
     case "itemUploadClear":
-      delete it.sheetUpload;
+      if (heritageDesignOn()) window.clearHeritagePhoto?.(it, quick.ii);
+      else delete it.sheetUpload;
       return afterQuick();
     case "up":
     case "down": {
@@ -299,7 +310,7 @@ function onBarClick(e) {
       closeBar();
       return toast(`${cat.en} is hidden. Categories in Content brings it back.`);
     case "toggle":
-      state[b.dataset.key] = !state[b.dataset.key];
+      setBool(b.dataset.key, !boolValue(b.dataset.key));
       syncUI();
       return renderBar();
     case "center":
@@ -337,7 +348,13 @@ function onBarInput(e) {
   const k = f.dataset.qf;
   const cat = CATEGORIES[quick.ci];
   const it = cat && cat.items[quick.ii];
-  if (["en", "ar", "descEn", "descAr"].includes(k)) it[k] = f.value;
+  if (["en", "ar", "descEn", "descAr"].includes(k)) {
+    it[k] = f.value;
+    if (heritageDesignOn() && k.startsWith("desc") && f.value.trim()) {
+      setBool("itemDescriptions", true);
+      syncBools();
+    }
+  }
   else if (k === "price") it.price = f.value.trim() === "" ? "" : Number(f.value) || 0;
   else if (k === "cen") cat.en = f.value;
   else if (k === "car") cat.ar = f.value;
@@ -730,6 +747,18 @@ const QUICK = {
 function wireQuick() {
   const canvas = byId("canvas");
   canvas.addEventListener("click", (e) => {
+    const heritagePage = e.target.closest(".hp");
+    if (heritagePage) {
+      quick.page = Array.from(canvas.querySelectorAll(".hp")).indexOf(heritagePage);
+      const row = e.target.closest("[data-h-item]") || e.target.closest(".dc-photo")?.parentElement.querySelector("[data-h-item]");
+      const title = e.target.closest("[data-h-cat]");
+      if (row) return openBar("item", +row.dataset.ci, +row.dataset.ii);
+      if (title) return openBar("cat", +title.dataset.hCat);
+      if (e.target.closest(".s-qr")) return openBar("qr");
+      if (e.target.closest(".hp-footer")) return openBar("foot");
+      if (e.target.closest(".hd")) return openBar("top");
+      return closeBar();
+    }
     const item = e.target.closest(".s-item[data-ci], .s-duo-row[data-ci]") ||
       e.target.closest(".s-duo-card")?.querySelector(".s-item[data-ci]");
     const title = e.target.closest(".s-duo-title");
@@ -750,6 +779,12 @@ function wireQuick() {
     else if (top) openBar("top");
     else if (foot) openBar("foot");
     else closeBar();
+  });
+  canvas.addEventListener("keydown", (e) => {
+    if (!["Enter", " "].includes(e.key) || !e.target.matches("[data-h-item], [data-h-cat], [data-h-top], .hp-footer [tabindex]")) return;
+    e.preventDefault();
+    e.target.click();
+    byId("qbar").querySelector("input, button")?.focus();
   });
 
   const bar = byId("qbar");

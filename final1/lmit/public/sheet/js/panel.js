@@ -187,7 +187,7 @@
       return join(`${cats.length} categories`, `${cats.reduce((n, c) => n + c.items.length, 0)} items`);
     },
     words: () => join(on(state.tagline, "Tagline"), on(state.feature || (activeScope() === "desserts" && state.dessertFeature), "Today's pick"), on(state.noteOn, "Note")) || "All off",
-    foot: () => join(on(state.showPlace, "Address"), on(state.showHours, "Hours"), on(state.socialIG, "Instagram"), on(state.socialTT, "TikTok"), on(state.qr, "QR")) || "Foot off"
+    foot: () => join(on(state.showPlace, "Address"), on(state.showHours, "Hours"), on(state.socialIG, "Instagram"), on(state.socialTT, "TikTok"), on(boolValue("qr"), "QR")) || "Foot off"
   };
 
   const qrField = byId("qrUrl");
@@ -234,7 +234,7 @@
       clearTimeout(t);
       BRAND.qrUrl = qrField.value.trim();
       t = setTimeout(() => {
-        if (state.qr) renderCanvas();
+        if (boolValue("qr")) renderCanvas();
         else saveEdits();
       }, 250);
     });
