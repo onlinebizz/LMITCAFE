@@ -84,8 +84,8 @@
   z-index: 4;
 }
 .stk--below { z-index: 1; }
-.is-editing .stk { cursor: grab; touch-action: none; }
-.is-editing .stk.is-picked { outline: .5mm dashed var(--accent); outline-offset: 1mm; }
+body.hs-on #canvas .stk { cursor: grab; touch-action: none; }
+body.hs-on #canvas .stk.hs-picked { outline: .5mm dashed var(--accent); outline-offset: 1mm; }
 
 /* ---------- corners ---------- */
 .cn { position: absolute; z-index: 3; width: 14mm; height: 14mm; pointer-events: none; }

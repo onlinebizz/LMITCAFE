@@ -1,0 +1,1002 @@
+/* Heritage designs inside the menu sheet.
+
+   This file adds a feature to the sheet without changing how the sheet's
+   existing designs work. It hooks in from outside: the sheet's functions are
+   wrapped, never rewritten, and every existing preset, kept design, edit and
+   setting behaves as before. A heritage design is one more kind of design:
+
+   - The working heritage design is the hidden "heritage" preset.
+   - The owner can add any heritage design to Ready made designs. Those
+     entries are ordinary presets with an id starting "h-".
+   - Undo, redo, Save file, Open file, Compare, My designs, Approve and Print
+     all work through the sheet's own controls.
+
+   Names, prices and visibility always come from the sheet's Content tab.
+   Nothing is chosen or approved automatically. */
+
+import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
+import { SCENES, SPOTS, ORNAMENTS, draw } from "./art.js";
+import { renderPages, hydrate, fit } from "./render.js";
+import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const hesc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const newSeed = () => 1 + Math.floor(Math.random() * 9000);
+const A4_PX = 210 * (96 / 25.4);
+
+const TKEY = "lmit-sheet-heritage-v1";
+const UIKEY = "lmit-sheet-heritage-ui-v1";
+const OLD_KEY = "lmit-heritage-v1";
+
+const isHeritage = (id) => id === "heritage" || /^h-/.test(String(id || ""));
+const active = () => isHeritage(state.preset);
+const studioEntry = () => PRESETS.find((p) => p.id === "heritage");
+
+/* ---------------- the sheet's functions, wrapped ---------------- */
+
+const orig = {
+  renderCanvas: window.renderCanvas,
+  build: window.build,
+  snapshot: window.snapshot,
+  restore: window.restore,
+  applyPreset: window.applyPreset,
+  currentLook: window.currentLook,
+  renderPresets: window.renderPresets
+};
+
+let UPLOADS = new Map();
+let exporting = false;
+let cloneNext = false;
+let ui = { locks: {}, scope: "concept" };
+try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIKEY) || "{}") }; } catch (e) { /* defaults */ }
+const saveUi = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* session only */ } };
+
+/* ---------------- menu content from the sheet (read only) ---------------- */
+
+const slug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const shown = (it) => !it.off && Boolean(String(it.en || "").trim() || String(it.ar || "").trim());
+
+function section(find, photos) {
+  const cat = CATEGORIES.find(find);
+  if (!cat) return { en: "", ar: "", items: [] };
+  const items = cat.hidden ? [] : (cat.items || []).filter(shown).map((it, i) => ({
+    key: it.productId != null ? `p${it.productId}` : slug(it.en) || `i${i}`,
+    en: it.en || "", ar: it.ar || "", price: it.price,
+    img: photos ? itemPhoto(it) || "" : ""
+  }));
+  return { en: cat.en || "", ar: cat.ar || "", items };
+}
+
+function menu() {
+  return {
+    hot: section(isHot),
+    cold: section(isCold),
+    desserts: section(isDesserts, true),
+    brand: BRAND,
+    social: SOCIAL,
+    tagline: "Light Moments Inspiration Taste"
+  };
+}
+
+/* ---------------- designs ---------------- */
+
+const CONTENT_KEYS = ["hidden", "photos", "stickers", "background", "pages"];
+const GROUP_KEYS = {
+  palette: ["palette"], type: ["latin", "arabic"], header: ["header"], spots: ["spots"],
+  frame: ["frame", "title"], ornament: ["divider", "corners", "texture"], photo: ["photo"],
+  layout: ["layout"], hand: ["rough"]
+};
+
+function fromConcept(id, palette) {
+  const c = CONCEPTS.find((x) => x.id === id) || CONCEPTS[0];
+  return { ...clone(c.look), concept: c.id, palette: palette || c.look.palette, mix: [] };
+}
+
+function freshDesign(id = CONCEPTS[0].id) {
+  return { ...fromConcept(id), seed: newSeed(), hidden: [], photos: {}, stickers: [], background: { upload: null, opacity: 0.18 }, pages: { drinks: true, desserts: true } };
+}
+
+function normal(d) {
+  const base = freshDesign(d && d.concept);
+  const out = { ...base, ...(d || {}) };
+  out.layout = { ...base.layout, ...(d && d.layout) };
+  out.header = { ...base.header, ...(d && d.header) };
+  out.spots = { ...base.spots, ...(d && d.spots) };
+  out.pages = { ...base.pages, ...(d && d.pages) };
+  out.background = { ...base.background, ...(d && d.background) };
+  if (!Array.isArray(out.hidden)) out.hidden = [];
+  if (!Array.isArray(out.stickers)) out.stickers = [];
+  if (!out.photos || typeof out.photos !== "object") out.photos = {};
+  return out;
+}
+
+function applyLook(look, d) {
+  const keep = {};
+  CONTENT_KEYS.forEach((k) => (keep[k] = d[k]));
+  Object.keys(d).forEach((k) => delete d[k]);
+  Object.assign(d, clone(look), keep);
+}
+
+const conceptName = (id) => (CONCEPTS.find((c) => c.id === id) || {}).name || id;
+function designLabel(d) {
+  if (!d) return "";
+  const base = conceptName(d.concept);
+  const mixed = [...new Set(d.mix || [])].filter((x) => x !== d.concept).map(conceptName);
+  return mixed.length ? `${base} mixed with ${mixed.join(", ")}` : base;
+}
+
+function ensureDesign() {
+  if (!state.heritage) {
+    const entry = PRESETS.find((p) => p.id === state.preset);
+    state.heritage = entry && entry.heritage ? normal(clone(entry.heritage)) : freshDesign();
+  } else {
+    state.heritage = normal(state.heritage);
+  }
+  return state.heritage;
+}
+
+function designFor(id) {
+  if (id === state.preset && state.heritage) return normal(state.heritage);
+  const entry = PRESETS.find((p) => p.id === id);
+  if (entry && entry.heritage) return normal(clone(entry.heritage));
+  return state.heritage ? normal(state.heritage) : freshDesign();
+}
+
+/* Heritage pages carry data-paper so the sheet's zoom and compare read them
+   as A4 portrait pages. */
+function pagesHtml(d) {
+  return renderPages(d, menu(), UPLOADS).replace(/<article class="hp/g, "<article data-paper=\"a4\" class=\"hp");
+}
+
+/* ---------------- templates in Ready made designs ---------------- */
+
+function writeTemplates() {
+  const list = PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => ({ id: p.id, name: p.name, design: p.heritage, note: p.note, fromConcept: p.fromConcept || null }));
+  try { localStorage.setItem(TKEY, JSON.stringify(list)); } catch (e) { toast("This browser is out of room. Save a file to keep your work."); }
+}
+
+function addTemplate(name, design, fromConcept = null) {
+  const id = `h-${uid()}`;
+  const at = PRESETS.indexOf(studioEntry());
+  PRESETS.splice(at < 0 ? PRESETS.length : at, 0, { id, name: name.slice(0, 60), note: `Heritage · ${conceptName(design.concept)} · two A4 pages`, look: {}, heritage: clone(design), fromConcept });
+  writeTemplates();
+  return id;
+}
+
+function removeTemplate(id) {
+  const at = PRESETS.findIndex((p) => p.id === id);
+  if (at < 0) return null;
+  const [gone] = PRESETS.splice(at, 1);
+  writeTemplates();
+  if (state.preset === id) state.preset = "heritage";
+  state.compare = (state.compare || []).filter((x) => x !== id);
+  return gone;
+}
+
+const templateFor = (conceptId) => PRESETS.find((p) => /^h-/.test(p.id) && p.fromConcept === conceptId);
+
+/* ---------------- canvas ---------------- */
+
+function renderHeritageCanvas() {
+  const d = ensureDesign();
+  if (cloneNext) { state.heritage = clone(d); cloneNext = false; }
+  const canvas = byId("canvas");
+  canvas.innerHTML = pagesHtml(state.heritage).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="sheet-wrap hs-wrap">${c}</article></div>`).join("");
+  hydrate(canvas);
+  const n = canvas.children.length;
+  byId("stageMeta").textContent = `A4 portrait · ${n} page${n === 1 ? "" : "s"} · ${designLabel(state.heritage)}`;
+  const hint = byId("printHint");
+  if (hint) hint.textContent = "Heritage design on A4 portrait. Save as PDF in A4 with margins set to None.";
+  [["a4Rule", "print"], ["a4WideRule", "not all"], ["a5Rule", "not all"], ["phoneRule", "not all"]].forEach(([id, media]) => {
+    const rule = byId(id);
+    if (rule) rule.media = media;
+  });
+  applyZoom();
+  const tight = fit(canvas);
+  if (tight.length) byId("stageMeta").textContent += ` · ${tight.join(" and ")} page is very full`;
+  saveEdits();
+  if (window.afterRender) window.afterRender();
+}
+
+window.renderCanvas = function renderCanvas() {
+  const on = active();
+  document.body.classList.toggle("hs-on", on);
+  if (on) renderHeritageCanvas();
+  else orig.renderCanvas();
+  renderPanels();
+};
+
+/* Compare and every other caller of build() see heritage pages for heritage ids. */
+window.build = function build(preset) {
+  if (isHeritage(preset)) return pagesHtml(designFor(preset));
+  return orig.build(preset);
+};
+
+window.snapshot = function snapshot() {
+  const data = JSON.parse(orig.snapshot());
+  data.heritage = state.heritage || null;
+  data.heritageReturn = state.heritageReturn || null;
+  if (exporting) data.heritageUploads = usedUploads([state.heritage, ...PRESETS.map((p) => p.heritage)]);
+  return JSON.stringify(data);
+};
+
+window.restore = function restore(json) {
+  const ok = orig.restore(json);
+  if (!ok) return ok;
+  let data = null;
+  try { data = typeof json === "string" ? JSON.parse(json) : json; } catch (e) { data = null; }
+  if (data && Object.hasOwn(data, "heritage")) state.heritage = data.heritage ? normal(data.heritage) : null;
+  if (data && Object.hasOwn(data, "heritageReturn")) state.heritageReturn = data.heritageReturn;
+  if (data && Array.isArray(data.heritageUploads)) importUploads(data.heritageUploads);
+  return ok;
+};
+
+window.applyPreset = function applyPreset(id) {
+  if (!isHeritage(id)) return orig.applyPreset(id);
+  if (!active()) state.heritageReturn = state.preset;
+  const entry = PRESETS.find((p) => p.id === id);
+  if (entry && entry.heritage) state.heritage = normal(clone(entry.heritage));
+  else ensureDesign();
+  state.preset = id;
+  state.approved = false;
+};
+
+window.currentLook = function currentLook() {
+  const look = orig.currentLook();
+  if (isHeritage(look.preset) && state.heritage) look.heritage = clone(state.heritage);
+  return look;
+};
+
+/* Ready made designs: heritage entries get their colours as the swatch and
+   the working studio entry stays out of the list. Numbers follow the list. */
+window.renderPresets = function renderPresets() {
+  orig.renderPresets();
+  const box = byId("presets");
+  box.querySelectorAll("[data-preset=\"heritage\"]").forEach((b) => b.remove());
+  box.querySelectorAll(".preset").forEach((b, i) => {
+    const num = b.querySelector(".preset__num");
+    if (num) num.textContent = String(i + 1).padStart(2, "0");
+    const p = PRESETS.find((x) => x.id === b.dataset.preset);
+    if (!p || !p.heritage) return;
+    b.classList.add("preset--heritage");
+    const sw = b.querySelector(".preset__sw");
+    if (sw) {
+      sw.removeAttribute("data-ground");
+      sw.removeAttribute("data-accent");
+      sw.removeAttribute("data-cat-style");
+      sw.className = "preset__sw hs-psw";
+      sw.innerHTML = `<i class="sw-a pal-${hesc(p.heritage.palette)}"></i><i class="sw-c pal-${hesc(p.heritage.palette)}"></i>`;
+    }
+  });
+  paintSwatches(box);
+};
+
+/* ---------------- returning to the sheet designs ---------------- */
+
+function backToSheet() {
+  const back = state.heritageReturn && !isHeritage(state.heritageReturn) && PRESETS.some((p) => p.id === state.heritageReturn) ? state.heritageReturn : "classic";
+  saveEdits(true);
+  state.preset = back;
+  state.zoom = null;
+  syncUI();
+  saveEdits(true);
+  toast(`Back to ${PRESETS.find((p) => p.id === back).name}. Your heritage design is kept in Heritage designs.`);
+}
+
+function useHeritage(mutate, message) {
+  saveEdits(true);
+  if (!active()) state.heritageReturn = state.preset;
+  ensureDesign();
+  mutate(state.heritage);
+  if (!active()) state.preset = "heritage";
+  state.approved = false;
+  state.zoom = null;
+  syncUI();
+  saveEdits(true);
+  if (message) toast(message);
+}
+
+/* A change to the heritage design on the canvas. One undo step each. */
+function commit(mutate) {
+  if (!active()) return;
+  ensureDesign();
+  mutate(state.heritage);
+  renderCanvas();
+  if (window.afterSync) window.afterSync();
+}
+
+/* ---------------- generator ---------------- */
+
+const SPOT_POOL = {
+  hot: ["cup", "stack", "pour", "dallah", "finjan", "basil", "rose", "tower"],
+  cold: ["iced", "mint", "hibiscus", "peach", "juniper"],
+  v60: ["v60", "pour", "dallah"],
+  espresso: ["espresso", "cup", "finjan"],
+  desserts: ["cake", "cookies", "tiramisu", "rose", "mabkhara", "basil", "juniper"]
+};
+const TYPE_PAIRS = [["playfair", "amiri"], ["bodoni", "naskh"], ["cormorant", "markazi"], ["marcellus", "messiri"], ["fraunces", "cairo"], ["josefin", "kufi"], ["baskerville", "amiri"], ["jost", "tajawal"], ["marcellus", "notokufi"], ["playfair", "messiri"]];
+
+function randomGroup(d, g, concept) {
+  const sceneIds = SCENES.map((s) => s.id);
+  switch (g) {
+    case "palette": d.palette = pick(concept ? concept.palettes : PALETTES.map((p) => p.id)); break;
+    case "type": [d.latin, d.arabic] = pick(TYPE_PAIRS); break;
+    case "header": {
+      const a = pick(sceneIds);
+      d.header = { ...d.header, drinks: a, desserts: pick(sceneIds.filter((x) => x !== a)), size: pick(["tall", "compact"]) };
+      break;
+    }
+    case "spots": d.spots = Object.fromEntries(SLOTS.map((s) => [s.id, pick(SPOT_POOL[s.id])])); break;
+    case "frame": d.frame = pick(FRAMES.map((x) => x.id)); d.title = pick(TITLES.map((x) => x.id)); break;
+    case "ornament": d.divider = pick(ORNAMENTS.map((x) => x.id)); d.corners = pick(CORNERS.map((x) => x.id)); d.texture = pick(TEXTURES.map((x) => x.id)); break;
+    case "photo": d.photo = pick(PHOTO_FRAMES.map((x) => x.id)); break;
+    case "layout": d.layout = { ...d.layout, drinks: pick(DRINK_LAYOUTS.map((x) => x.id)), first: pick(["hot", "cold"]), lines: pick(LINES.map((x) => x.id)), lang: pick(LANG.map((x) => x.id)) }; break;
+    case "hand": d.rough = pick([0, 1, 1, 2]); break;
+  }
+}
+
+/* Within a concept its identity stays and colour, drawings, layout and hand
+   vary. Mixing takes each unlocked group from a different concept. Parts the
+   owner keeps are never changed. */
+let variations = [];
+function generate(count = 6) {
+  const base = normal(state.heritage || freshDesign());
+  const concept = CONCEPTS.find((c) => c.id === base.concept);
+  const unlocked = GROUPS.map((g) => g.id).filter((g) => !ui.locks[g]);
+  variations = Array.from({ length: count }, () => {
+    const d = clone(base);
+    d.seed = newSeed();
+    d.mix = [];
+    if (ui.scope === "concept") {
+      applyLook(fromConcept(base.concept), d);
+      ["palette", "header", "spots", "layout", "hand"].filter((g) => unlocked.includes(g)).forEach((g) => randomGroup(d, g, concept));
+      GROUPS.forEach((g) => { if (ui.locks[g.id]) GROUP_KEYS[g.id].forEach((k) => (d[k] = clone(base[k]))); });
+    } else {
+      unlocked.forEach((g) => {
+        const src = pick(CONCEPTS);
+        GROUP_KEYS[g].forEach((k) => (d[k] = clone(src.look[k])));
+        if (g === "palette") d.palette = pick(src.palettes);
+        if (src.id !== d.concept) d.mix.push(src.id);
+      });
+      if (unlocked.includes("spots")) randomGroup(d, "spots");
+      if (unlocked.includes("header") && Math.random() < 0.5) randomGroup(d, "header");
+    }
+    return normal(d);
+  });
+  openVariations();
+}
+
+/* ---------------- small page previews ---------------- */
+
+function mountPages(holder, d, pageWidthPx) {
+  holder.innerHTML = pagesHtml(d).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="hs-pv">${c}</article></div>`).join("");
+  holder.querySelectorAll(".hs-pv").forEach((pv) => pv.style.setProperty("zoom", String(pageWidthPx / A4_PX)));
+  hydrate(holder);
+  fit(holder);
+}
+
+/* Compare renders through build(); its pages need their colours applied. */
+function watchCompare() {
+  const grid = byId("compareGrid");
+  if (!grid) return;
+  new MutationObserver(() => {
+    if (!grid.querySelector(".hp")) return;
+    hydrate(grid);
+    fit(grid);
+  }).observe(grid, { childList: true });
+}
+
+/* ---------------- panel building blocks ---------------- */
+
+function paintSwatches(root) {
+  root.querySelectorAll(".sw-a, .sw-b, .sw-c").forEach((el) => {
+    const id = [...el.classList].find((c) => c.startsWith("pal-"));
+    const p = id && PALETTES.find((x) => x.id === id.slice(4));
+    if (!p) return;
+    const c = el.classList.contains("sw-a") ? p.paper : el.classList.contains("sw-b") ? p.ink : p.accent;
+    el.style.setProperty("--c", c);
+  });
+}
+
+function getPath(o, path) { return path.split(".").reduce((a, k) => (a == null ? a : a[k]), o); }
+function setPath(o, path, v) {
+  const ks = path.split(".");
+  const last = ks.pop();
+  const t = ks.reduce((a, k) => (a[k] = a[k] ?? {}), o);
+  t[last] = v;
+}
+
+const opt = (list, cur) => list.map((o) => `<option value="${hesc(o.id)}"${String(o.id) === String(cur) ? " selected" : ""}>${hesc(o.name)}</option>`).join("");
+
+function selectRow(label, path, list, type = "") {
+  const d = state.heritage;
+  return `<label class="hs-row"><span>${hesc(label)}</span><select class="hs-select" data-hset="${path}"${type ? ` data-htype="${type}"` : ""}>${opt(list, getPath(d, path))}</select></label>`;
+}
+
+function toggleRow(label, path) {
+  const on = Boolean(getPath(state.heritage, path));
+  return `<label class="hs-row hs-row--switch"><span>${hesc(label)}</span><span class="switch"><input type="checkbox" data-hset="${path}" data-htype="bool"${on ? " checked" : ""}><span></span></span></label>`;
+}
+
+function chips(path, list, type = "") {
+  const cur = getPath(state.heritage, path);
+  return `<div class="hs-chips">${list.map((o) => {
+    const on = String(cur) === String(o.id);
+    return `<button type="button" class="hs-chip${on ? " is-on" : ""}" data-hset="${path}" data-hval="${hesc(o.id)}"${type ? ` data-htype="${type}"` : ""} aria-pressed="${on}">${hesc(o.name)}</button>`;
+  }).join("")}</div>`;
+}
+
+const uploadChoices = () => [...UPLOADS.values()].map((u) => ({ id: `up:${u.id}`, name: `Your picture: ${u.name}`, upload: u }));
+
+function artPicker(path, kind, list, { none = true, uploads = true } = {}) {
+  const d = state.heritage;
+  const cur = getPath(d, path);
+  const items = [...(none ? [{ id: "none", name: "None" }] : []), ...list, ...(uploads ? uploadChoices() : [])];
+  return `<div class="hs-art hs-art--${kind}">${items.map((it) => {
+    const face = it.upload ? `<img src="${it.upload.src}" alt="">` : it.id === "none" ? `<span class="hs-art__none">None</span>` : draw(kind, it.id, d.seed, d.rough);
+    const on = cur === it.id;
+    return `<button type="button" class="hs-tile${on ? " is-on" : ""}" data-hset="${path}" data-hval="${hesc(it.id)}" aria-pressed="${on}" title="${hesc(it.name)}"><span class="hs-tile__face">${face}</span><span class="hs-tile__name">${hesc(it.name)}</span></button>`;
+  }).join("")}</div>`;
+}
+
+function tools(id) {
+  return `<div class="hs-tools">
+    <label class="hs-row hs-row--switch"><span>Keep when generating</span><span class="switch"><input type="checkbox" data-hlock="${id}"${ui.locks[id] ? " checked" : ""}><span></span></span></label>
+    <label class="hs-row"><span>Take from</span><select class="hs-select" data-htake="${id}"><option value="">Choose a concept</option>${CONCEPTS.map((c) => `<option value="${c.id}">${hesc(c.name)}</option>`).join("")}</select></label>
+  </div>`;
+}
+
+const sub = (t) => `<h4 class="hs-sub">${hesc(t)}</h4>`;
+
+/* ---------------- panel sections ---------------- */
+
+function choosePanel() {
+  const d = state.heritage;
+  const on = active();
+  const status = on
+    ? `<p class="hs-status"><b>On the canvas:</b> ${hesc(designLabel(d))}${state.preset !== "heritage" ? `, from ${hesc(PRESETS.find((p) => p.id === state.preset)?.name || "")}` : ""}.</p>
+       <button type="button" class="btn" data-hact="back">Back to sheet designs</button>`
+    : `<p class="hs-status">The canvas shows a sheet design. No heritage design is in use.</p>
+       ${d ? `<button type="button" class="btn" data-hact="resume">Show my heritage design: ${hesc(designLabel(d))}</button>` : ""}`;
+  const cards = CONCEPTS.map((c) => {
+    const isOn = on && d && d.concept === c.id;
+    const sw = c.palettes.map((pid) => {
+      const p = PALETTES.find((x) => x.id === pid);
+      return `<button type="button" class="hs-sw" data-hconcept="${c.id}" data-hpalette="${pid}" title="Use ${hesc(c.name)} in ${hesc(p.name)}" aria-label="Use ${hesc(c.name)} in ${hesc(p.name)}"><i class="sw-a pal-${pid}"></i><i class="sw-c pal-${pid}"></i></button>`;
+    }).join("");
+    const added = templateFor(c.id);
+    return `<article class="hs-card${isOn ? " is-on" : ""}">
+      <div class="hs-card__thumb" data-hthumb="${c.id}" aria-hidden="true"></div>
+      <div class="hs-card__body">
+        <h3 class="hs-card__name">${hesc(c.name)}</h3>
+        <p class="hs-card__note">${hesc(c.note)}</p>
+        <div class="hs-card__sw">${sw}</div>
+        <div class="hs-card__acts">
+          <button type="button" class="quick__b" data-hconcept="${c.id}">${isOn ? "Start this concept again" : "Show on the canvas"}</button>
+          <button type="button" class="quick__b" data-htpl-concept="${c.id}" aria-pressed="${Boolean(added)}">${added ? "In Ready made designs" : "Add to Ready made designs"}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+  byId("hsStatus").innerHTML = status;
+  byId("hsConcepts").innerHTML = cards;
+}
+
+function generatePanel() {
+  const d = state.heritage;
+  byId("hsGenerate").innerHTML = `<div class="hs-chips">
+      <button type="button" class="hs-chip${ui.scope === "concept" ? " is-on" : ""}" data-hscope="concept" aria-pressed="${ui.scope === "concept"}">Within ${hesc(conceptName((d || freshDesign()).concept))}</button>
+      <button type="button" class="hs-chip${ui.scope === "mix" ? " is-on" : ""}" data-hscope="mix" aria-pressed="${ui.scope === "mix"}">Mix all concepts</button>
+    </div>
+    <button type="button" class="btn btn--solid hs-wide" data-hact="generate">Generate six variations</button>`;
+}
+
+function templatesPanel() {
+  const list = PRESETS.filter((p) => /^h-/.test(p.id));
+  const d = state.heritage;
+  byId("hsTemplates").innerHTML = `${d ? `<div class="mine__add">
+      <input class="mine__in" id="hsTplName" type="text" maxlength="40" autocomplete="off" placeholder="Name, e.g. Heritage olive" aria-label="Name for this heritage design">
+      <button type="button" class="btn" data-hact="addtpl">Add</button>
+    </div>` : `<p class="note note--tight">Choose a concept first, then add it here.</p>`}
+    <div class="mine">${list.length ? list.map((p) => `<div class="mine__row">
+        <button type="button" class="mine__apply" data-htpl-use="${p.id}">${hesc(p.name)}<small>${hesc(designLabel(p.heritage))} · A4 portrait</small></button>
+        <button type="button" class="ed__btn ed__btn--del" data-htpl-del="${p.id}" aria-label="Remove ${hesc(p.name)} from Ready made designs">×</button>
+      </div>`).join("") : `<p class="note note--tight">None added yet. Ready made designs shows only the sheet designs.</p>`}</div>`;
+}
+
+function lookPanels() {
+  const d = state.heritage;
+  const on = active() && d;
+  byId("hsLookOff").hidden = Boolean(on);
+  $$(".hs-look").forEach((g) => (g.hidden = !on));
+  if (!on) return;
+  const body = (id) => byId(`hsB-${id}`);
+  const pal = PALETTES.map((p) => `<button type="button" class="hs-pal${d.palette === p.id ? " is-on" : ""}" data-hset="palette" data-hval="${p.id}" aria-pressed="${d.palette === p.id}"><i class="sw-a pal-${p.id}"></i><i class="sw-b pal-${p.id}"></i><i class="sw-c pal-${p.id}"></i><span>${hesc(p.name)}</span></button>`).join("");
+  body("palette").innerHTML = `<div class="hs-pals">${pal}</div>${tools("palette")}`;
+  body("type").innerHTML = selectRow("English", "latin", FONTS_LATIN) + selectRow("Arabic", "arabic", FONTS_ARABIC) + tools("type");
+  body("header").innerHTML = `${sub("Drinks page")}${artPicker("header.drinks", "scene", SCENES)}${sub("Desserts page")}${artPicker("header.desserts", "scene", SCENES)}${selectRow("Header height", "header.size", [{ id: "tall", name: "Tall, drawing under the logo" }, { id: "compact", name: "Compact, drawing beside the logo" }])}${tools("header")}`;
+  body("spots").innerHTML = `${toggleRow("Show section drawings", "layout.spotsOn")}${SLOTS.map((s) => `<details class="hs-slot"${s.id === "hot" ? " open" : ""}><summary>${hesc(s.name)}</summary>${artPicker(`spots.${s.id}`, "spot", SPOTS)}</details>`).join("")}${tools("spots")}`;
+  body("frame").innerHTML = `${sub("Section frame")}${chips("frame", FRAMES)}${sub("Section title")}${chips("title", TITLES)}${tools("frame")}`;
+  body("ornament").innerHTML = `${sub("Rule ornament")}${artPicker("divider", "orn", ORNAMENTS, { uploads: false })}${sub("Page corners")}${chips("corners", CORNERS)}${sub("Paper")}${chips("texture", TEXTURES)}${tools("ornament")}`;
+  const ups = (cur) => [...UPLOADS.values()].map((u) => `<option value="${u.id}"${cur === u.id ? " selected" : ""}>${hesc(u.name)}</option>`).join("");
+  const photoRows = menu().desserts.items.map((it) => `<label class="hs-row"><span>${hesc(it.en)}</span><select class="hs-select" data-hphoto="${hesc(it.key)}"><option value="">Original photo</option>${ups(d.photos[it.key] || "")}</select></label>`).join("");
+  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", "layout.dessertCols", [{ id: 2, name: "2" }, { id: 3, name: "3" }, { id: 4, name: "4" }], "num")}${toggleRow("Number the cards", "layout.numbers")}${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
+  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Social handles and place", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
+  body("hand").innerHTML = `${chips("rough", ROUGH, "num")}<button type="button" class="btn hs-wide" data-hact="reseed">Redraw by hand</button>${tools("hand")}`;
+}
+
+let picked = null;
+function picturesPanel() {
+  const d = state.heritage;
+  const on = active() && d;
+  byId("hsPicOff").hidden = Boolean(on);
+  $$(".hs-pic").forEach((g) => (g.hidden = !on));
+  if (!on) return;
+  const slotSel = (u) => `<label class="hs-row"><span>Section drawing</span><select class="hs-select" data-hslot-up="${u.id}"><option value="">Choose a section</option>${SLOTS.map((s) => `<option value="${s.id}">${hesc(s.name)}</option>`).join("")}</select></label>`;
+  const dessertSel = (u) => `<label class="hs-row"><span>Dessert photo</span><select class="hs-select" data-hdessert-up="${u.id}"><option value="">Choose a dessert</option>${menu().desserts.items.map((it) => `<option value="${hesc(it.key)}">${hesc(it.en)}</option>`).join("")}</select></label>`;
+  byId("hsLib").innerHTML = UPLOADS.size ? [...UPLOADS.values()].map((u) => `<article class="hs-up">
+      <img class="hs-up__img" src="${u.src}" alt="">
+      <div class="hs-up__body">
+        <input class="mine__in" data-hrename="${u.id}" value="${hesc(u.name)}" maxlength="60" aria-label="Picture name">
+        <div class="quick">
+          <button type="button" class="quick__b" data-hplace="${u.id}" data-hpage="drinks">Place on drinks page</button>
+          <button type="button" class="quick__b" data-hplace="${u.id}" data-hpage="desserts">Place on desserts page</button>
+          <button type="button" class="quick__b" data-hheader="${u.id}" data-hpage="drinks">Drinks header</button>
+          <button type="button" class="quick__b" data-hheader="${u.id}" data-hpage="desserts">Desserts header</button>
+          <button type="button" class="quick__b quick__b--wide" data-hbg="${u.id}">Page background</button>
+        </div>
+        ${slotSel(u)}${dessertSel(u)}
+        <button type="button" class="btn hs-wide hs-warn" data-hdel="${u.id}">Delete picture</button>
+      </div>
+    </article>`).join("") : `<p class="note note--tight">No pictures yet.</p>`;
+  const range = (s, k, label, min, max, step = 1) => `<label class="hs-row hs-row--range"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${s[k]}" data-hstk="${s.id}" data-hk="${k}"></label>`;
+  byId("hsPlaced").innerHTML = (d.stickers || []).length ? d.stickers.map((s) => {
+    const u = UPLOADS.get(s.upload);
+    return `<article class="hs-stk${picked === s.id ? " is-on" : ""}">
+      <header class="hs-stk__head">${u ? `<img src="${u.src}" alt="">` : ""}<b>${hesc(u ? u.name : "Missing picture")}</b><span>${s.page === "drinks" ? "Drinks page" : "Desserts page"}</span></header>
+      ${range(s, "x", "Across", 0, 100)}${range(s, "y", "Down", 0, 100)}${range(s, "w", "Width", 4, 100)}${range(s, "rot", "Turn", -180, 180)}${range(s, "opacity", "Strength", 0.1, 1, 0.05)}
+      <label class="hs-row"><span>Layer</span><select class="hs-select" data-hstk="${s.id}" data-hk="layer"><option value="above"${s.layer !== "below" ? " selected" : ""}>Above the menu</option><option value="below"${s.layer === "below" ? " selected" : ""}>Behind the menu</option></select></label>
+      <button type="button" class="btn hs-wide hs-warn" data-hunstk="${s.id}">Remove from page</button>
+    </article>`;
+  }).join("") : `<p class="note note--tight">Nothing placed yet. Use Place on drinks page or Place on desserts page below.</p>`;
+  const bg = d.background || {};
+  byId("hsBg").innerHTML = bg.upload && UPLOADS.has(bg.upload)
+    ? `<label class="hs-row hs-row--range"><span>Strength</span><input type="range" min="0.05" max="1" step="0.05" value="${bg.opacity}" data-hbgop="1"></label><button type="button" class="btn hs-wide" data-hbg="">Remove background</button>`
+    : `<p class="note note--tight">No background picture. Use Page background on any picture below.</p>`;
+}
+
+function metaLines() {
+  const d = state.heritage;
+  const set = (key, text) => { const el = document.querySelector(`[data-meta="${key}"]`); if (el) el.textContent = text; };
+  set("heritage", active() && d ? `In use: ${designLabel(d)}` : d ? `Kept: ${designLabel(d)}` : "Optional illustrated designs");
+  set("heritage-look", active() && d ? `${PALETTES.find((p) => p.id === d.palette)?.name || ""} · ${FONTS_LATIN.find((f) => f.id === d.latin)?.name || ""}` : "For heritage designs");
+  set("heritage-pictures", `${UPLOADS.size} picture${UPLOADS.size === 1 ? "" : "s"}${active() && d && d.stickers.length ? ` · ${d.stickers.length} placed` : ""}`);
+}
+
+let lastPanelKey = "";
+function renderPanels(force = false) {
+  if (!byId("hsConcepts")) return;
+  const key = JSON.stringify([state.preset, state.heritage, UPLOADS.size, [...UPLOADS.values()].map((u) => u.name), ui, PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => p.id + p.name), picked]);
+  metaLines();
+  if (!force && key === lastPanelKey) return;
+  lastPanelKey = key;
+  const scrollBox = document.querySelector(".panel");
+  const top = scrollBox ? scrollBox.scrollTop : 0;
+  choosePanel();
+  generatePanel();
+  templatesPanel();
+  lookPanels();
+  picturesPanel();
+  paintSwatches(byId("hsFolds") || document);
+  $$(".hs-fold").forEach((f) => paintSwatches(f));
+  if (scrollBox) scrollBox.scrollTop = top;
+  thumbsDirty = true;
+  if (byId("hsChooseFold")?.open) renderThumbs();
+}
+
+/* Concept thumbnails use the live menu, one per frame so the panel stays quick. */
+let thumbsDirty = true;
+let thumbToken = 0;
+function renderThumbs() {
+  if (!thumbsDirty) return;
+  thumbsDirty = false;
+  const token = ++thumbToken;
+  const list = $$("[data-hthumb]");
+  const base = state.heritage || freshDesign();
+  const step = () => {
+    if (token !== thumbToken || !list.length) return;
+    const h = list.shift();
+    mountPages(h, normal({ ...base, ...fromConcept(h.dataset.hthumb), seed: base.seed, pages: { drinks: true, desserts: false } }), 64);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- variations overlay (styled like Compare) ---------------- */
+
+function buildOverlay() {
+  const el = document.createElement("div");
+  el.className = "compare hs-vars";
+  el.id = "hsVars";
+  el.hidden = true;
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-labelledby", "hsVarsTitle");
+  el.innerHTML = `<div class="compare__inner">
+      <div class="compare__head">
+        <h2 id="hsVarsTitle">Heritage variations</h2>
+        <p class="hs-vars__lede">Nothing changes until you choose. Use one on the canvas, keep it in My designs, or add it to Ready made designs.</p>
+        <button type="button" class="btn" data-hact="generate">Generate again</button>
+        <button type="button" class="btn" data-hact="closevars">Close</button>
+      </div>
+      <div class="hs-vars__grid" id="hsVarsGrid"></div>
+    </div>`;
+  document.body.append(el);
+  el.addEventListener("click", onClick);
+  el.addEventListener("keydown", (e) => { if (e.key === "Escape") closeVariations(); });
+}
+
+function openVariations() {
+  const grid = byId("hsVarsGrid");
+  grid.innerHTML = variations.map((v, i) => `<div class="compare__cell hs-var">
+      <h3>${hesc(designLabel(v))}</h3>
+      <div class="compare__frame hs-var__pages" data-hvar="${i}"></div>
+      <div class="hs-var__acts">
+        <button type="button" class="btn btn--solid" data-huse="${i}">Use this</button>
+        <button type="button" class="btn" data-hkeep="${i}">Keep in My designs</button>
+        <button type="button" class="btn" data-hvtpl="${i}">Add to Ready made</button>
+      </div>
+    </div>`).join("");
+  byId("hsVars").hidden = false;
+  const w = grid.clientWidth || 900;
+  const cols = w > 1100 ? 3 : w > 640 ? 2 : 1;
+  const each = (w - (cols - 1) * 18) / cols;
+  variations.forEach((v, i) => mountPages(grid.querySelector(`[data-hvar="${i}"]`), v, Math.max(90, (each - 16) / 2)));
+  const first = grid.querySelector("[data-huse]");
+  if (first) first.focus();
+}
+
+function closeVariations() {
+  byId("hsVars").hidden = true;
+  const g = $("[data-hact=\"generate\"]", byId("hsGenerate"));
+  if (g) g.focus();
+}
+
+/* ---------------- events ---------------- */
+
+function coerce(v, type) {
+  if (type === "num") return Number(v);
+  if (type === "bool") return Boolean(v);
+  return v;
+}
+
+function keepInMine(design, label) {
+  const name = `${label}`.slice(0, 40);
+  const look = { ...orig.currentLook(), preset: "heritage", heritage: clone(design) };
+  const at = mine.findIndex((m) => m.name.toLowerCase() === name.toLowerCase());
+  if (at >= 0) mine[at] = { name, look };
+  else mine.push({ name, look });
+  writeMine();
+  renderMine();
+  toast(`${name} kept in My designs, in Start here.`);
+}
+
+function onClick(e) {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const ds = b.dataset;
+  if (ds.hset !== undefined && ds.hval !== undefined) {
+    const v = coerce(ds.hval, ds.htype || (ds.hset === "rough" ? "num" : ""));
+    commit((d) => setPath(d, ds.hset, v));
+    return;
+  }
+  if (ds.hconcept) {
+    const look = fromConcept(ds.hconcept, ds.hpalette);
+    useHeritage((d) => { applyLook(look, d); d.seed = newSeed(); }, `${conceptName(ds.hconcept)} is on the canvas. Nothing is kept or approved until you choose.`);
+    return;
+  }
+  if (ds.htplConcept) {
+    const has = templateFor(ds.htplConcept);
+    if (has) {
+      removeTemplate(has.id);
+      toast(`${has.name} removed from Ready made designs.`);
+    } else {
+      const d = normal({ ...(state.heritage ? clone(state.heritage) : freshDesign()), ...fromConcept(ds.htplConcept) });
+      addTemplate(conceptName(ds.htplConcept), d, ds.htplConcept);
+      toast(`${conceptName(ds.htplConcept)} added to Ready made designs, in Start here.`);
+    }
+    renderPresets();
+    renderPanels(true);
+    return;
+  }
+  if (ds.htplUse) {
+    saveEdits(true);
+    applyPreset(ds.htplUse);
+    state.zoom = null;
+    syncUI();
+    saveEdits(true);
+    toast(`${PRESETS.find((p) => p.id === ds.htplUse).name} applied.`);
+    return;
+  }
+  if (ds.htplDel) {
+    const gone = removeTemplate(ds.htplDel);
+    if (gone) toast(`${gone.name} removed from Ready made designs. Your heritage design is unchanged.`);
+    syncUI();
+    return;
+  }
+  if (ds.hscope) { ui.scope = ds.hscope; saveUi(); renderPanels(true); return; }
+  if (ds.huse !== undefined) {
+    const v = variations[+ds.huse];
+    if (!v) return;
+    useHeritage((d) => applyLook(v, d), "Variation is on the canvas. Undo goes back.");
+    closeVariations();
+    return;
+  }
+  if (ds.hkeep !== undefined) {
+    const v = variations[+ds.hkeep];
+    if (v) keepInMine(v, `Heritage ${mine.length + 1}: ${conceptName(v.concept)}`);
+    return;
+  }
+  if (ds.hvtpl !== undefined) {
+    const v = variations[+ds.hvtpl];
+    if (!v) return;
+    addTemplate(`Heritage ${PRESETS.filter((p) => /^h-/.test(p.id)).length + 1}: ${conceptName(v.concept)}`, v);
+    renderPresets();
+    renderPanels(true);
+    toast("Added to Ready made designs, in Start here.");
+    return;
+  }
+  if (ds.hplace) {
+    commit((d) => {
+      d.stickers.push({ id: uid(), upload: ds.hplace, page: ds.hpage, x: 50, y: 50, w: 30, rot: 0, opacity: 1, layer: "above" });
+      d.pages[ds.hpage] = true;
+    });
+    toast("Placed. Drag it on the page or use the sliders under Placed on the pages.");
+    return;
+  }
+  if (ds.hheader) { commit((d) => (d.header[ds.hpage] = `up:${ds.hheader}`)); return; }
+  if (ds.hbg !== undefined) { commit((d) => (d.background = { upload: ds.hbg || null, opacity: d.background ? d.background.opacity : 0.18 })); return; }
+  if (ds.hunstk) { commit((d) => (d.stickers = d.stickers.filter((s) => s.id !== ds.hunstk))); return; }
+  if (ds.hdel) { removeUpload(ds.hdel); return; }
+  switch (ds.hact) {
+    case "generate": generate(); break;
+    case "closevars": closeVariations(); break;
+    case "reseed": commit((d) => (d.seed = newSeed())); break;
+    case "back": backToSheet(); break;
+    case "resume": useHeritage(() => {}, "Your heritage design is back on the canvas."); break;
+    case "addtpl": {
+      if (!state.heritage) return;
+      const input = byId("hsTplName");
+      const name = (input && input.value.trim()) || `Heritage ${PRESETS.filter((p) => /^h-/.test(p.id)).length + 1}: ${conceptName(state.heritage.concept)}`;
+      const id = addTemplate(name, state.heritage);
+      if (active()) state.preset = id;
+      syncUI();
+      saveEdits(true);
+      toast(`${name} added to Ready made designs, in Start here.`);
+      break;
+    }
+  }
+}
+
+function onChange(e) {
+  const el = e.target;
+  const ds = el.dataset;
+  if (ds.hset) {
+    const v = ds.htype === "bool" ? el.checked : coerce(el.value, ds.htype);
+    commit((d) => setPath(d, ds.hset, v));
+    return;
+  }
+  if (ds.hlock) { ui.locks[ds.hlock] = el.checked; saveUi(); return; }
+  if (ds.htake) {
+    const c = CONCEPTS.find((x) => x.id === el.value);
+    if (!c) return;
+    commit((d) => {
+      GROUP_KEYS[ds.htake].forEach((k) => (d[k] = clone(c.look[k])));
+      if (c.id !== d.concept) d.mix = [...(d.mix || []), c.id];
+    });
+    return;
+  }
+  if (ds.hphoto) { commit((d) => { if (el.value) d.photos[ds.hphoto] = el.value; else delete d.photos[ds.hphoto]; }); return; }
+  if (ds.hslotUp && el.value) { commit((d) => (d.spots[el.value] = `up:${ds.hslotUp}`)); return; }
+  if (ds.hdessertUp && el.value) { commit((d) => (d.photos[el.value] = ds.hdessertUp)); return; }
+  if (ds.hrename) {
+    const u = UPLOADS.get(ds.hrename);
+    if (u) { u.name = el.value.trim().slice(0, 60) || u.name; uploadPut(u).catch(() => {}); renderPanels(true); }
+    return;
+  }
+  if (ds.hstk && ds.hk === "layer") { commit((d) => { const s = d.stickers.find((x) => x.id === ds.hstk); if (s) s.layer = el.value; }); return; }
+  if (ds.hstk) { commit((d) => { const s = d.stickers.find((x) => x.id === ds.hstk); if (s) s[ds.hk] = Number(el.value); }); return; }
+  if (ds.hbgop) { commit((d) => (d.background.opacity = Number(el.value))); return; }
+  if (el.id === "hsFile") { addFiles(el.files); el.value = ""; }
+}
+
+/* Slider feedback without rebuilding the pages on every step. */
+function onInput(e) {
+  const el = e.target;
+  if (el.type !== "range") return;
+  const map = { x: ["--x", "%"], y: ["--y", "%"], w: ["--w", "%"], rot: ["--r", "deg"], opacity: ["--o", ""] };
+  if (el.dataset.hstk) {
+    const img = document.querySelector(`#canvas [data-stk="${el.dataset.hstk}"]`);
+    const m = map[el.dataset.hk];
+    if (img && m) img.style.setProperty(m[0], el.value + m[1]);
+  }
+  if (el.dataset.hbgop) $$("#canvas .bg-up").forEach((img) => img.style.setProperty("--o", el.value));
+}
+
+/* Drag a placed picture on the canvas. */
+function onPointerDown(e) {
+  if (!active()) return;
+  const img = e.target.closest("#canvas .stk");
+  if (!img) return;
+  e.preventDefault();
+  const id = img.dataset.stk;
+  const rect = img.closest(".hp").getBoundingClientRect();
+  picked = id;
+  img.classList.add("hs-picked");
+  img.setPointerCapture(e.pointerId);
+  let x = null;
+  let y = null;
+  const move = (ev) => {
+    x = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+    y = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+    img.style.setProperty("--x", `${x}%`);
+    img.style.setProperty("--y", `${y}%`);
+  };
+  const up = () => {
+    img.removeEventListener("pointermove", move);
+    img.removeEventListener("pointerup", up);
+    img.removeEventListener("pointercancel", up);
+    if (x !== null) commit((d) => { const s = d.stickers.find((q) => q.id === id); if (s) { s.x = Math.round(x * 10) / 10; s.y = Math.round(y * 10) / 10; } });
+    else renderPanels(true);
+  };
+  img.addEventListener("pointermove", move);
+  img.addEventListener("pointerup", up);
+  img.addEventListener("pointercancel", up);
+}
+
+/* ---------------- uploads ---------------- */
+
+function usedUploads(designs) {
+  const ids = new Set();
+  designs.filter(Boolean).forEach((d) => JSON.stringify(d).replace(/"(?:up:)?([a-z0-9]{8})"/g, (_, id) => { if (UPLOADS.has(id)) ids.add(id); return ""; }));
+  return [...ids].map((id) => UPLOADS.get(id));
+}
+
+function importUploads(list) {
+  const good = list.filter((u) => u && /^[a-z0-9]{8}$/.test(String(u.id)) && /^data:image\//.test(String(u.src)));
+  good.forEach((u) => UPLOADS.set(u.id, u));
+  Promise.all(good.map((u) => uploadPut(u))).catch(() => toast("Pictures cannot be stored in this browser, so they last for this visit."));
+  if (good.length) setTimeout(() => renderCanvas(), 0);
+}
+
+async function addFiles(files) {
+  const list = [...(files || [])];
+  let added = 0;
+  for (const f of list) {
+    try {
+      const img = await readImage(f);
+      const u = { id: uid(), name: f.name.replace(/\.[a-z0-9]+$/i, "").slice(0, 60) || "Picture", ...img, at: Date.now() };
+      UPLOADS.set(u.id, u);
+      added++;
+      await uploadPut(u).catch(() => toast("Pictures cannot be stored in this browser, so they last for this visit."));
+    } catch (err) {
+      toast(`${f.name} could not be read as a picture.`);
+    }
+  }
+  if (added) toast(`${added} picture${added > 1 ? "s" : ""} added. Choose where to use ${added > 1 ? "them" : "it"}.`);
+  renderPanels(true);
+}
+
+async function removeUpload(id) {
+  if (!confirm("Delete this picture? Designs that use it will show nothing in its place.")) return;
+  await uploadDelete(id).catch(() => {});
+  UPLOADS.delete(id);
+  renderCanvas();
+}
+
+/* ---------------- sheet folds while a heritage design is in use ---------------- */
+
+function markSheetFolds() {
+  $$("#panelDesign > .fold").forEach((f) => {
+    if (f.classList.contains("hs-fold")) return;
+    if (f.dataset.fold === "start") {
+      $$(":scope > .group", f).forEach((g) => {
+        if (!g.querySelector("#presets, #mineList")) g.classList.add("hs-sheet-only");
+      });
+      const note = document.createElement("div");
+      note.className = "hs-dim-note";
+      note.innerHTML = `<p>A heritage design is on the canvas. Smart and quick edits shape the sheet designs, so they are set aside for now. Choose a ready made design to return to them.</p>`;
+      f.querySelector(".fold__hint")?.after(note);
+      return;
+    }
+    f.classList.add("hs-dim");
+    const note = document.createElement("div");
+    note.className = "hs-dim-note";
+    note.innerHTML = `<p>These settings shape the sheet designs. The heritage design on the canvas is styled in Heritage look and Heritage pictures.</p><button type="button" class="btn" data-hact="back">Back to sheet designs</button>`;
+    f.querySelector("summary").after(note);
+    note.addEventListener("click", onClick);
+  });
+}
+
+/* ---------------- start ---------------- */
+
+function adoptSaved() {
+  if (state.heritage !== undefined) return;
+  state.heritage = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && Object.hasOwn(saved, "heritage")) {
+      state.heritage = saved.heritage ? normal(saved.heritage) : null;
+      state.heritageReturn = saved.heritageReturn || null;
+    }
+  } catch (e) { /* nothing saved */ }
+  /* The earlier standalone studio kept its work under its own key. */
+  try {
+    const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
+    if (old && old.design && !state.heritage) state.heritage = normal(old.design);
+    if (old && old.locks && !Object.keys(ui.locks).length) { ui.locks = old.locks; saveUi(); }
+  } catch (e) { /* nothing to carry over */ }
+}
+
+function wireOnce() {
+  $$(".hs-fold").forEach((f) => {
+    f.addEventListener("click", onClick);
+    f.addEventListener("change", onChange);
+    f.addEventListener("input", onInput);
+  });
+  byId("canvas").addEventListener("pointerdown", onPointerDown);
+  const drop = byId("hsDrop");
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("is-over"); addFiles(e.dataTransfer.files); });
+  byId("hsChooseFold").addEventListener("toggle", () => { if (byId("hsChooseFold").open) renderThumbs(); });
+
+  /* Save file carries the pictures a heritage design uses. */
+  byId("exportBtn").addEventListener("click", () => { exporting = true; setTimeout(() => (exporting = false), 0); }, true);
+
+  /* A kept heritage design is applied by the sheet's own handler. A copy is
+     taken so later edits never change what was kept. */
+  byId("mineList").addEventListener("click", (e) => {
+    const apply = e.target.closest("[data-mine]");
+    const d = apply && mine[+apply.dataset.mine];
+    if (!d || !d.look) return;
+    if (d.look.heritage) {
+      if (!active()) state.heritageReturn = state.preset;
+      if (!PRESETS.some((p) => p.id === d.look.preset)) d.look.preset = "heritage";
+      cloneNext = true;
+    }
+  }, true);
+
+  /* Surprise me picks among the sheet designs only, as before. */
+  document.querySelectorAll("[data-quick=\"surprise\"]").forEach((b) => b.addEventListener("click", () => {
+    const held = PRESETS.filter((p) => isHeritage(p.id));
+    held.forEach((p) => PRESETS.splice(PRESETS.indexOf(p), 1));
+    setTimeout(() => held.forEach((p) => PRESETS.push(p)), 0);
+  }, true));
+
+  /* The sheet's Escape and print keep working; heritage pages print as A4. */
+  window.addEventListener("resize", () => { if (!byId("hsVars").hidden && variations.length) openVariations(); });
+}
+
+function start() {
+  if (!byId("hsConcepts")) return;
+  adoptSaved();
+  buildOverlay();
+  markSheetFolds();
+  watchCompare();
+  wireOnce();
+  const booted = history.last !== null;
+  if (booted) {
+    syncUI();
+    history.last = snapshot();
+  }
+  uploadsAll()
+    .then((all) => { all.forEach((u) => UPLOADS.set(u.id, u)); if (byId("canvas").children.length) renderCanvas(); else renderPanels(true); })
+    .catch(() => renderPanels(true));
+}
+
+start();
