@@ -114,11 +114,11 @@ function background(d, uploads) {
   return `${tex}<img class="bg-up" src="${bg.src}" alt="" data-css="--o:${Number(d.background.opacity) || 0.2}">`;
 }
 
-function stickers(d, page, uploads, layer) {
-  return (d.stickers || []).filter((s) => s.page === page && (s.layer || "above") === layer).map((s) => {
+function stickers(d, page, uploads) {
+  return (d.stickers || []).filter((s) => s.page === page).map((s) => {
     const u = uploads.get(s.upload);
     if (!u) return "";
-    return `<img class="stk stk--${layer}" data-stk="${esc(s.id)}" src="${u.src}" alt="" data-css="--x:${s.x}%;--y:${s.y}%;--w:${s.w}%;--r:${s.rot}deg;--o:${s.opacity}">`;
+    return `<img class="stk stk--below" data-stk="${esc(s.id)}" src="${u.src}" alt="" data-css="--x:${s.x}%;--y:${s.y}%;--w:${s.w}%;--r:${s.rot}deg;--o:${Math.min(.4, Number(s.opacity) || 0)}">`;
   }).join("");
 }
 
@@ -128,7 +128,7 @@ function pageWrap(d, page, inner, uploads, menu) {
     `lay-${d.layout.drinks}`, `lang-${d.layout.lang}`, `rough-${d.rough}`,
     d.corners && d.corners !== "none" ? "has-cn" : ""
   ].filter(Boolean).join(" ");
-  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads, "below")}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${menu.footer ? `<div class="hp-footer">${menu.footer}</div>` : ""}</div>${stickers(d, page, uploads, "above")}</article>`;
+  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads)}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${menu.footer ? `<div class="hp-footer">${menu.footer}</div>` : ""}</div></article>`;
 }
 
 function drinksPage(d, menu, uploads) {

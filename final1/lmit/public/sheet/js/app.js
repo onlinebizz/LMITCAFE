@@ -881,7 +881,9 @@ function sheetWidthPx(art) {
 
 function applyZoom() {
   const canvas = byId("canvas");
-  const avail = canvas.clientWidth - 52;
+  if (!canvas.clientWidth) return;
+  const cs = getComputedStyle(canvas);
+  const avail = Math.max(1, canvas.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
   // Scale with a transform, not CSS zoom: zoom re-lays the text at another
   // size, so rows came out taller on screen than on paper and the last
   // drinks could spill. A transform shows exactly the printed layout.
@@ -889,14 +891,22 @@ function applyZoom() {
     const sheet = w.firstElementChild;
     if (!sheet) return;
     const z = state.zoom ?? Math.min(1.1, avail / sheetWidthPx(sheet));
-    w.style.removeProperty("zoom");
-    sheet.style.setProperty("transform-origin", "0 0");
-    sheet.style.setProperty("transform", `scale(${z})`);
-    w.style.setProperty("width", `${sheet.offsetWidth * z}px`);
-    w.style.setProperty("height", `${sheet.offsetHeight * z}px`);
-    w.classList.add("is-scaled");
+    scaleSheetWrap(w, z);
   });
   byId("zoomLabel").textContent = state.zoom ? `${Math.round(state.zoom * 100)}%` : "Fit";
+}
+
+function scaleSheetWrap(w, z) {
+  const sheet = w.firstElementChild;
+  if (!sheet) return;
+  w.style.removeProperty("zoom");
+  sheet.style.setProperty("transform-origin", "0 0");
+  sheet.style.setProperty("transform", `scale(${z})`);
+  // Use fractional CSS dimensions so the outermost paper pixels don't clip.
+  const cs = getComputedStyle(sheet);
+  w.style.setProperty("width", `${parseFloat(cs.width) * z}px`);
+  w.style.setProperty("height", `${parseFloat(cs.height) * z}px`);
+  w.classList.add("is-scaled");
 }
 
 /* ---------------- controls ---------------- */
@@ -1783,9 +1793,20 @@ function wire() {
   byId("closeCompare").addEventListener("click", () => (byId("compare").hidden = true));
 
   window.addEventListener("resize", applyZoom);
+  window.addEventListener("resize", layoutCompare);
 }
 
 /* ---------------- compare ---------------- */
+
+function layoutCompare() {
+  if (byId("compare").hidden) return;
+  byId("compareGrid").querySelectorAll(".sheet-wrap").forEach((w) => {
+    const sheet = w.firstElementChild;
+    if (!sheet) return;
+    const avail = w.parentElement.clientWidth;
+    if (avail) scaleSheetWrap(w, Math.min(.44, avail / sheetWidthPx(sheet)));
+  });
+}
 
 function openCompare() {
   const picks = byId("picks");
@@ -1808,19 +1829,20 @@ function openCompare() {
   grid.innerHTML = state.compare
     .map((id) => {
       const markup = RENDERERS[id]();
-      const first = markup.slice(0, markup.indexOf("</article>") + 10);
-      const dessert = state.menuFormat === "duo"
-        ? markup.split("</article>").find((part) => part.includes('data-duo="desserts"'))
-        : null;
+      const pages = markup.split("</article>").filter((part) => part.includes("<article"));
+      const first = pages.find((part) => !part.includes('data-duo="desserts"')) || pages[0];
+      const dessert = state.menuFormat === "duo" ? pages.find((part) => part.includes('data-duo="desserts"')) : null;
+      const preview = pages.some((part) => part.includes('class="hp '))
+        ? pages : [...new Set([first, dessert].filter(Boolean))];
       return `<div class="compare__cell">
         <h3>${esc(PRESETS.find((p) => p.id === id).name)}</h3>
-        <div class="compare__frame"><div class="sheet-wrap">${first}</div>${dessert ? `<div class="sheet-wrap">${dessert}</article></div>` : ""}</div>
+        <div class="compare__frame">${preview.map((part) => `<div class="sheet-wrap">${part}</article></div>`).join("")}</div>
       </div>`;
     })
     .join("");
 
-  grid.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = w.firstElementChild.dataset.orientation === "landscape" ? 0.24 : 0.34));
   byId("compare").hidden = false;
+  layoutCompare();
 }
 
 /* ---------------- toast ---------------- */

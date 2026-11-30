@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=heritage-editor";
+import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=menu-fit";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -128,6 +128,7 @@ function normal(d) {
   out.header = { ...base.header, ...(d && d.header) };
   out.spots = { ...base.spots, ...(d && d.spots) };
   out.pages = { ...base.pages, ...(d && d.pages) };
+  if (!out.pages.drinks && !out.pages.desserts) out.pages.drinks = true;
   out.background = { ...base.background, ...(d && d.background) };
   out.layout.qr ??= true;
   out.colours = out.colours && typeof out.colours === "object" && !Array.isArray(out.colours) ? out.colours : {};
@@ -586,9 +587,13 @@ function renderHeritageCanvas() {
   const d = ensureDesign();
   if (cloneNext) { state.heritage = clone(d); cloneNext = false; }
   const canvas = byId("canvas");
-  canvas.innerHTML = pagesHtml(state.heritage).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="sheet-wrap hs-wrap">${c}</article></div>`).join("");
-  hydrate(canvas);
-  const tight = fit(canvas, true);
+  // On phones the canvas is hidden while editing. Measure in the offscreen
+  // probe so opening Preview or Print doesn't reveal an unfitted draft.
+  const root = canvas.clientWidth ? canvas : byId("probe");
+  root.innerHTML = pagesHtml(state.heritage).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="sheet-wrap hs-wrap">${c}</article></div>`).join("");
+  hydrate(root);
+  const tight = fit(root, true);
+  if (root !== canvas) canvas.replaceChildren(...root.children);
   const n = canvas.children.length;
   byId("stageMeta").textContent = `A4 portrait · ${n} page${n === 1 ? "" : "s"} · ${designLabel(state.heritage)}`;
   const hint = byId("printHint");
@@ -795,7 +800,8 @@ function watchCompare() {
   new MutationObserver(() => {
     if (!grid.querySelector(".hp, .hx")) return;
     hydrate(grid);
-    fit(grid);
+    fit(grid, true);
+    layoutCompare();
     requestAnimationFrame(() => placeTouchSlots(grid));
   }).observe(grid, { childList: true });
 }
@@ -1037,8 +1043,7 @@ function picturesPanel() {
     const u = UPLOADS.get(s.upload);
     return `<article class="hs-stk${picked === s.id ? " is-on" : ""}">
       <header class="hs-stk__head">${u ? `<img src="${u.src}" alt="">` : ""}<b>${hesc(u ? u.name : "Missing picture")}</b><span>${s.page === "drinks" ? "Drinks page" : "Desserts page"}</span></header>
-      ${range(s, "x", "Across", 0, 100)}${range(s, "y", "Down", 0, 100)}${range(s, "w", "Width", 4, 100)}${range(s, "rot", "Turn", -180, 180)}${range(s, "opacity", "Strength", 0.1, 1, 0.05)}
-      <label class="hs-row"><span>Layer</span><select class="hs-select" data-hstk="${s.id}" data-hk="layer"><option value="above"${s.layer !== "below" ? " selected" : ""}>Above the menu</option><option value="below"${s.layer === "below" ? " selected" : ""}>Behind the menu</option></select></label>
+      ${range(s, "x", "Across", 0, 100)}${range(s, "y", "Down", 0, 100)}${range(s, "w", "Width", 4, 100)}${range(s, "rot", "Turn", -180, 180)}${range(s, "opacity", "Strength", 0.1, 0.4, 0.05)}
       <button type="button" class="btn hs-wide hs-warn" data-hunstk="${s.id}">Remove from page</button>
     </article>`;
   }).join("") : `<p class="note note--tight">Nothing placed yet. Use Place on drinks page or Place on desserts page below.</p>`;
@@ -1261,7 +1266,7 @@ function onClick(e) {
   }
   if (ds.hplace) {
     commit((d) => {
-      d.stickers.push({ id: uid(), upload: ds.hplace, page: ds.hpage, x: 50, y: 50, w: 30, rot: 0, opacity: 1, layer: "above" });
+      d.stickers.push({ id: uid(), upload: ds.hplace, page: ds.hpage, x: 50, y: 50, w: 30, rot: 0, opacity: 0.22, layer: "below" });
       d.pages[ds.hpage] = true;
     });
     toast("Placed. Drag it on the page or use the sliders under Placed on the pages.");
@@ -1304,6 +1309,12 @@ function onChange(e) {
   }
   if (ds.hset) {
     const v = ds.htype === "bool" ? el.checked : coerce(el.value, ds.htype);
+    if (!v && ds.hset.startsWith("pages.") && state.heritage &&
+        !state.heritage.pages[ds.hset === "pages.drinks" ? "desserts" : "drinks"]) {
+      el.checked = true;
+      toast("Keep at least one page on.");
+      return;
+    }
     commit((d) => setPath(d, ds.hset, v));
     return;
   }
@@ -1329,7 +1340,6 @@ function onChange(e) {
     if (u) { u.name = el.value.trim().slice(0, 60) || u.name; uploadPut(u).catch(() => {}); renderPanels(true); }
     return;
   }
-  if (ds.hstk && ds.hk === "layer") { commit((d) => { const s = d.stickers.find((x) => x.id === ds.hstk); if (s) s.layer = el.value; }); return; }
   if (ds.hstk) { commit((d) => { const s = d.stickers.find((x) => x.id === ds.hstk); if (s) s[ds.hk] = Number(el.value); }); return; }
   if (ds.hbgop) { commit((d) => (d.background.opacity = Number(el.value))); return; }
   if (el.id === "hsFile") { addFiles(el.files); el.value = ""; }

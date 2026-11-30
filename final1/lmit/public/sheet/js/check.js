@@ -42,12 +42,13 @@
 
   // the colour behind an element: the first opaque background on the way up
   function groundOf(el) {
+    const paper = el.closest(".sheet, .hp");
     for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
       const c = rgba(getComputedStyle(n).backgroundColor);
       if (c && c[3] > 0.6) return c;
-      if (n.classList.contains("sheet")) break;
+      if (n === paper) break;
     }
-    return rgba(getComputedStyle(el.closest(".sheet")).backgroundColor) || [255, 255, 255, 1];
+    return [255, 255, 255, 1];
   }
   function contrastOf(el) {
     const bg = groundOf(el);
@@ -101,6 +102,20 @@
   function runChecks() {
     const res = [];
     const add = (level, title, detail, fixes = []) => res.push({ level, title, detail, fixes });
+    const heritage = [...byId("canvas").querySelectorAll(".hp")];
+    if (heritage.length) {
+      const tight = heritage.some((p) => p.dataset.tight === "true");
+      if (tight) add("warn", "Some Heritage content may be clipped", "Shorten long names, descriptions or footer text and check again.");
+      else add("ok", `Content fits across ${heritage.length} A4 pages`, "");
+      const labels = heritage.flatMap((p) => [...p.querySelectorAll(".it-en, .it-ar, .it-pr, .dc-en, .dc-ar, .dc-pr, .st-names > *, .hd-names > *")]);
+      if (labels.some((el) => el.textContent.trim() && contrastOf(el) < 3)) {
+        add("warn", "Low contrast on Heritage text", "Choose a darker text colour on light paper, or a lighter text colour on dark paper.");
+      } else add("ok", "No low-contrast item or category text found", "");
+      if (state.heritage?.layout.qr && heritage.some((p) => !p.querySelector(".s-qr svg"))) {
+        add("warn", "QR code is missing", "Set a short, valid menu URL in the footer.");
+      }
+      return res;
+    }
     const sheets = [...byId("canvas").querySelectorAll(usesPhotoPages() ? `.sheet[data-duo="${activeScope()}"]` : ".sheet")];
     const first = sheets[0];
     if (!first) return res;
