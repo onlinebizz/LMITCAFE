@@ -59,6 +59,7 @@
 .photo-dialog {
   width: min(34rem, calc(100% - 1.25rem));
   max-height: min(94dvh, 46rem);
+  margin: auto;
   padding: 1rem;
   border: 1px solid var(--brass);
   border-radius: .75rem;
