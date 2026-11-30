@@ -484,7 +484,7 @@ function renderStage() {
   }
   S.view = "design";
   const ap = S.approved ? S.shortlist.find((x) => x.id === S.approved.id) : null;
-  const intro = !S.started ? `<p class="st-note">Nothing has been chosen yet. Browse the concepts on the left, then shape the one you like.</p>` : "";
+  const intro = !S.started ? `<p class="st-note">Nothing has been chosen yet. Browse the concepts in the Concepts tab, then shape the one you like.</p>` : "";
   st.innerHTML = `<div class="st-head"><h2>${esc(designLabel(S.design))}</h2>${ap ? `<p class="ap-badge">Approved design: ${esc(ap.name)}</p>` : ""}<p class="st-src">Menu from the ${MENU.source === "live" ? "live dashboard catalog" : "saved catalog (the live menu could not be reached)"}.</p></div>${intro}<div class="pages" id="pages"></div>`;
   const holder = $("#pages", st);
   holder.classList.add("is-editing");
@@ -516,7 +516,7 @@ function onClick(e) {
   const b = e.target.closest("button, [data-tab]");
   if (!b || b.disabled) return;
   const ds = b.dataset;
-  if (ds.tab) { S.tab = ds.tab; if (S.view !== "design" && ds.tab !== "concepts" && ds.tab !== "shortlist") S.view = "design"; renderAll(); return; }
+  if (ds.tab) { S.tab = ds.tab; if (S.view !== "design" && ds.tab !== "concepts" && ds.tab !== "shortlist") S.view = "design"; renderAll(); if (matchMedia("(max-width: 860px)").matches) { const pn = $(".pn"); if (pn) pn.scrollIntoView({ block: "start" }); } return; }
   if (ds.set && ds.val !== undefined) {
     const v = coerce(ds.val, ds.type || (ds.set === "rough" ? "num" : ""));
     commit((d) => setPath(d, ds.set, v));
