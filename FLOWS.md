@@ -178,3 +178,12 @@ from the original Node server. The existing application is the design baseline.
   it appears beside TikTok in the footer and the visit section on the home
   page. No other settings were changed.
 - Local Workers suite: 19 tests passed; menu, screen and health routes 200.
+
+## Heritage menu studio, 2026-11-30
+- Signed out, `/heritage` redirects to `/admin/?next=heritage`; signed in it opens the studio.
+- Each of the seven concept thumbnails shows a drinks page; starting one shows both A4 pages with no red tight border.
+- Generate six variations works within a concept and across all concepts; Keep locks hold.
+- Upload a picture, place it on the drinks page, drag it, set it as background and as a dessert photo; reload and confirm it is still there.
+- Save two designs, compare them, approve one after the confirm prompt, withdraw it.
+- Print or PDF gives exactly two A4 pages. Product names and prices match `/api/menu`.
+- Phone width 390: tabs scroll to the controls; previews fit the screen.
