@@ -356,6 +356,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 .sheet-wrap { position: relative; box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.85), 0 2px 0 rgba(201, 162, 87, 0.08); }
+.sheet-wrap.is-scaled { overflow: hidden; flex: none; }
 .sheet-wrap::after {
   content: "";
   position: absolute; inset: 0;
@@ -439,7 +440,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .bar, .panel, .stage__bar, .compare, .toast { display: none !important; }
   .shell { display: block; height: auto; }
   .stage, .stage__scroll { display: block; overflow: visible; padding: 0; background: #fff; }
-  .sheet-wrap { box-shadow: none; break-after: page; page-break-after: always; zoom: 1 !important; }
+  .sheet-wrap { box-shadow: none; break-after: page; page-break-after: always; zoom: 1 !important; width: auto !important; height: auto !important; }
+  .sheet-wrap.is-scaled > .sheet { transform: none !important; }
   .sheet-wrap::after { display: none; }
   .sheet-wrap:last-child { break-after: auto; page-break-after: auto; }
 }

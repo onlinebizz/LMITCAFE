@@ -868,7 +868,20 @@ function sheetWidthPx(art) {
 function applyZoom() {
   const canvas = byId("canvas");
   const avail = canvas.clientWidth - 52;
-  canvas.querySelectorAll(".sheet-wrap").forEach((w) => (w.style.zoom = state.zoom ?? Math.min(1.1, avail / sheetWidthPx(w.firstElementChild))));
+  // Scale with a transform, not CSS zoom: zoom re-lays the text at another
+  // size, so rows came out taller on screen than on paper and the last
+  // drinks could spill. A transform shows exactly the printed layout.
+  canvas.querySelectorAll(".sheet-wrap").forEach((w) => {
+    const sheet = w.firstElementChild;
+    if (!sheet) return;
+    const z = state.zoom ?? Math.min(1.1, avail / sheetWidthPx(sheet));
+    w.style.removeProperty("zoom");
+    sheet.style.setProperty("transform-origin", "0 0");
+    sheet.style.setProperty("transform", `scale(${z})`);
+    w.style.setProperty("width", `${sheet.offsetWidth * z}px`);
+    w.style.setProperty("height", `${sheet.offsetHeight * z}px`);
+    w.classList.add("is-scaled");
+  });
   byId("zoomLabel").textContent = state.zoom ? `${Math.round(state.zoom * 100)}%` : "Fit";
 }
 
