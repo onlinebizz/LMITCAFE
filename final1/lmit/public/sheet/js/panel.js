@@ -149,7 +149,11 @@
       }
     }
     const hit = new Set(matches(panel, words));
-    panel.querySelectorAll(".group").forEach((g) => g.classList.toggle("is-filtered", !hit.has(g)));
+    panel.querySelectorAll(".group").forEach((g) => {
+      const visible = hit.has(g) || [...hit].some((match) => g.contains(match));
+      g.classList.toggle("is-filtered", !visible);
+      if (visible && g.matches("details.compact-tools")) g.open = true;
+    });
     panel.querySelectorAll(".fold").forEach((f) => {
       const any = [...f.querySelectorAll(".group")].some((g) => hit.has(g));
       f.classList.toggle("is-filtered", !any);
@@ -271,6 +275,7 @@
     saveFolds();
     const pinned = document.querySelector(".panel__nav").offsetHeight;
     const target = byId(targetId) || f;
+    if (target.matches("details")) target.open = true;
     // On a phone the panel is part of the page, so the window scrolls instead.
     if (scroller.scrollHeight > scroller.clientHeight + 1) {
       const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
@@ -281,7 +286,7 @@
     f.classList.remove("is-flash");
     void f.offsetWidth;
     f.classList.add("is-flash");
-    const heading = target === f ? f.querySelector(".fold__sum") : target.querySelector("h2");
+    const heading = target === f ? f.querySelector(".fold__sum") : target.querySelector("h2, summary");
     if (heading && target !== f) heading.tabIndex = -1;
     heading?.focus({ preventScroll: true });
   }

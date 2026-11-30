@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-format">
 <link rel="stylesheet" href="/sheet/css/heritage.css?v=clear-switch">
 <link rel="stylesheet" href="/sheet/css/photo-frame.css?v=1">
+<link rel="stylesheet" href="/sheet/css/block-placement.css?v=1">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -78,30 +79,32 @@
     <p class="finder__none" id="findNone" role="status" hidden>No available setting matches. Try a simpler word.</p>
 
     <div class="tabpanel is-active" data-panel="design" id="panelDesign" role="tabpanel" aria-labelledby="tabDesign">
-      <details class="fold" data-fold="start" data-short="Templates &amp; quick edits" open>
-        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Templates &amp; quick edits</span><span class="fold__meta" data-meta="start">Ready made and saved templates</span></summary>
-      <section class="group" id="savedTemplates">
-        <h2 class="group__title">Saved templates</h2>
+      <details class="fold" data-fold="start" data-short="Templates" open>
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Templates</span><span class="fold__meta" data-meta="start">Ready made and saved templates</span></summary>
+      <details class="group compact-tools" id="savedTemplates">
+        <summary class="group__title">Saved templates</summary>
         <p class="note note--tight">Open a saved look without changing your menu items. Older templates get the latest editor automatically. To move a design to another device, use File → Export design file.</p>
         <div class="mine__add">
           <input class="mine__in" id="mineName" type="text" maxlength="40" autocomplete="off" placeholder="Name, e.g. Winter A4" aria-label="Name for this design">
           <button class="btn" id="mineSave">Save</button>
         </div>
         <div class="mine" id="mineList"></div>
-      </section>
-      <section class="group" id="sheetTemplates">
-        <h2 class="group__title">Ready made designs</h2>
+      </details>
+      <details class="group compact-tools" id="sheetTemplates">
+        <summary class="group__title">Ready-made designs</summary>
         <p class="note note--tight">Choose the look of your menu. Use Page and spacing → Pages to show to choose which items appear.</p>
         <div class="presets" id="presets"></div>
-      </section>
-      <section class="group" id="styleScope">
-        <h2 class="group__title" id="styleScopeTitle">Template behavior</h2>
+      </details>
+      <details class="group compact-tools" id="styleScope">
+        <summary class="group__title" id="styleScopeTitle">Template behavior</summary>
         <p class="group__hint">Use one template when switching pages, or choose different templates for each section. Content and photo layouts are edited separately.</p>
         <div class="seg" data-opt="styleTarget" role="group" aria-labelledby="styleScopeTitle">
           <button type="button" data-value="both">Same template</button>
           <button type="button" data-value="active">Separate templates</button>
         </div>
-      </section>
+      </details>
+      <details class="group compact-tools">
+        <summary class="group__title">Quick adjustments</summary>
       <section class="group">
         <h2 class="group__title">Smart edits</h2>
         <p class="group__hint">Fit the current section without removing items or switching paper. With separate templates, you can also borrow colors and fonts from the other section.</p>
@@ -136,12 +139,13 @@
         </div>
       </section>
       </details>
+      </details>
 
       <details class="fold" data-fold="layout" data-short="Layout">
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">2</b>Page and spacing</span><span class="fold__meta" data-meta="layout"></span></summary>
       <p class="fold__hint">Paper size, columns, spacing and the border around the page.</p>
       <h3 class="fold__sub">Size and columns</h3>
-      <section class="group">
+      <section class="group" id="pagesToShow">
         <h2 class="group__title">Pages to show</h2>
         <p class="group__hint">Show the full menu in one layout or give beverages and desserts their own pages. This does not choose a template.</p>
         <div class="seg" data-opt="menuFormat" role="group" aria-label="Pages to show">
@@ -694,7 +698,7 @@
       <h3 class="fold__sub hs-look" hidden>Pages</h3>
       <section class="group hs-look" id="hsG-photo" hidden>
         <h2 class="group__title">Heritage dessert photos</h2>
-        <p class="group__hint">Photos use the largest available catalog image, with the whole picture in frame. Click a photo on the page to replace it.</p>
+        <p class="group__hint">Photos use the largest available catalog image. Click a photo in Preview to rotate, adjust or replace it.</p>
         <div class="hs-body" id="hsB-photo"></div>
       </section>
       <section class="group hs-look" id="hsG-layout" hidden>
@@ -1024,6 +1028,8 @@
       <div class="stage__left">
         <div class="stage__meta" id="stageMeta" tabindex="-1">A4 · 4 pages</div>
         <button class="check-chip" id="checkChip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="checks" title="Design check: what to look at before printing">Checking</button>
+        <button class="btn move-toggle" id="pageOptionsShortcut" type="button">Pages</button>
+        <button class="btn move-toggle" id="moveBlocks" type="button" aria-expanded="false" aria-controls="placementTools">Move blocks</button>
       </div>
       <p class="stage__hint" id="printHint">Saving a PDF? Set margins to None. The ground prints even with background graphics off.</p>
       <div class="zoom">
@@ -1031,6 +1037,22 @@
         <span id="zoomLabel">Fit</span>
         <button id="zoomIn" aria-label="Zoom in">+</button>
       </div>
+    </div>
+    <div class="move-tools" id="placementTools" hidden>
+      <div class="move-tools__controls">
+        <div class="move-tools__group" role="group" aria-label="What to move">
+          <button class="btn" type="button" data-move-kind="text" aria-pressed="true">Text</button>
+          <button class="btn" type="button" data-move-kind="category" aria-pressed="false">Category</button>
+        </div>
+        <div class="move-tools__group" role="group" aria-label="Adjust selected block">
+          <button class="btn" type="button" data-nudge="-1,0" aria-label="Move left" disabled>←</button>
+          <button class="btn" type="button" data-nudge="0,-1" aria-label="Move up" disabled>↑</button>
+          <button class="btn" type="button" data-nudge="0,1" aria-label="Move down" disabled>↓</button>
+          <button class="btn" type="button" data-nudge="1,0" aria-label="Move right" disabled>→</button>
+          <button class="btn" type="button" data-placement-reset disabled>Reset position</button>
+        </div>
+      </div>
+      <p id="placementMessage" role="status">Select text on the preview.</p>
     </div>
     <div id="heritageEditTools" class="heritage-edit-tools" hidden>
       <div class="heritage-edit-tools__row" role="group" aria-label="Heritage page and logo">
@@ -1118,12 +1140,13 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/photo-frame.js?v=1"></script>
-<script src="/sheet/js/app.js?v=photo-frame"></script>
+<script src="/sheet/js/photo-frame.js?v=2"></script>
+<script src="/sheet/js/app.js?v=move-blocks"></script>
 <script src="/sheet/js/quick.js?v=photo-frame"></script>
-<script src="/sheet/js/panel.js?v=tool-groups"></script>
+<script src="/sheet/js/panel.js?v=compact-tools"></script>
 <script src="/sheet/js/check.js?v=heritage-format"></script>
 <script src="/sheet/js/mobile.js?v=tool-groups"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=photo-frame"></script>
+<script src="/sheet/js/block-placement.js?v=1"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=move-blocks"></script>
 </body>
 </html>

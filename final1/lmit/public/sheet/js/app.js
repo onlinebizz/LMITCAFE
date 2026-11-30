@@ -912,6 +912,7 @@ function applyZoom() {
     scaleSheetWrap(w, z);
   });
   byId("zoomLabel").textContent = state.zoom ? `${Math.round(state.zoom * 100)}%` : "Fit";
+  window.refreshBlockPlacement?.();
 }
 
 function scaleSheetWrap(w, z) {
@@ -931,6 +932,7 @@ function scaleSheetWrap(w, z) {
 
 function showTemplatePreview(name) {
   if (typeof closeBar === "function") closeBar();
+  window.closeBlockPlacement?.();
   state.zoom = null;
   syncUI();
   saveEdits(true);
@@ -1057,7 +1059,7 @@ function snapshot() {
   const { design, brand, social } = captureProfile();
   const savedProfiles = { ...profiles, [activeScope()]: { design, brand, social } };
   return JSON.stringify({ v: 1, design: { ...design, menuFormat: state.menuFormat, editTarget: state.editTarget, styleTarget: state.styleTarget },
-    cats: CATEGORIES, social, brand, profiles: savedProfiles });
+    cats: CATEGORIES, social, brand, profiles: savedProfiles, blockPlacement: state.blockPlacement || {} });
 }
 
 function restore(json) {
@@ -1072,6 +1074,7 @@ function restore(json) {
   state.menuFormat = [...SCOPES, "duo"].includes(design.menuFormat) ? design.menuFormat : "classic";
   state.editTarget = design.editTarget === "desserts" ? "desserts" : "beverages";
   state.styleTarget = design.styleTarget === "active" ? "active" : "both";
+  state.blockPlacement = normalizeBlockPlacement(data.blockPlacement);
   profiles = seedProfiles({ design, brand: data.brand, social: data.social }, state.menuFormat);
   SCOPES.forEach((kind) => {
     if (data.profiles?.[kind]?.design) profiles[kind] = data.profiles[kind];
@@ -1215,18 +1218,23 @@ function currentLook() {
     "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos"];
   const look = Object.fromEntries(keys.map((key) => [key, state[key]]));
   look.qrText = Object.fromEntries(QR_TEXT_KEYS.map((key) => [key, BRAND[key]]));
+  look.blockPlacement = Object.fromEntries(Object.entries(state.blockPlacement || {}).filter(([key]) => key.startsWith(`${state.preset}|`)));
   return look;
 }
 
 function applySavedLook(look, name = null) {
   // Apply only supported design settings, never menu content or the editing scope.
-  const keys = Object.keys(currentLook()).filter((key) => key !== "qrText");
+  const keys = Object.keys(currentLook()).filter((key) => !["qrText", "blockPlacement"].includes(key));
   const preset = availablePreset(look.preset, look.heritage);
   Object.assign(state, lookOf(preset));
   keys.forEach((key) => {
   if (look[key] != null) state[key] = look[key];
   });
   state.preset = preset;
+  if (look.blockPlacement) {
+    state.blockPlacement = { ...Object.fromEntries(Object.entries(state.blockPlacement || {}).filter(([key]) => !key.startsWith(`${preset}|`))),
+      ...normalizeBlockPlacement(look.blockPlacement) };
+  }
   state.templateName = name;
   state.approved = false;
   if (!Object.hasOwn(PAPER, state.paper)) state.paper = "a4";

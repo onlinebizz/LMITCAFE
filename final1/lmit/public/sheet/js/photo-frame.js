@@ -50,8 +50,8 @@ function openPhotoFrame(frame) {
   previewFrame.style.setProperty("--sample-height", `${Math.min(215, 340 / (ratio || 1.5))}px`);
   previewFrame.style.backgroundColor = computed.backgroundColor;
   previewFrame.style.borderRadius = computed.borderRadius;
-  previewFrame.style.setProperty("--photo-object", getComputedStyle(image).getPropertyValue("--photo-object").trim() || "contain");
-  previewFrame.style.setProperty("--photo-align", getComputedStyle(image).getPropertyValue("--photo-align").trim() || "center");
+  previewFrame.style.setProperty("--photo-object", computed.getPropertyValue("--photo-object").trim() || "contain");
+  previewFrame.style.setProperty("--photo-align", computed.getPropertyValue("--photo-align").trim() || "center");
   preview.className = `photo-frame__preview${heritage ? ` ${Array.from(frame.parentElement.classList).find((c) => c.startsWith("ph--")) || ""}` : ""}`;
   preview.replaceChildren(previewFrame);
   byId("photoFrameProduct").textContent = title;

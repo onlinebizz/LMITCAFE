@@ -110,7 +110,7 @@ function menu(d) {
 
 /* ---------------- designs ---------------- */
 
-const CONTENT_KEYS = ["hidden", "photos", "photoVisibility", "photoEdits", "stickers", "background", "pages"];
+const CONTENT_KEYS = ["hidden", "photos", "photoVisibility", "photoEdits", "blockPlacement", "stickers", "background", "pages"];
 const GROUP_KEYS = {
   palette: ["palette"], type: ["latin", "arabic"], header: ["header"], spots: ["spots"],
   frame: ["frame", "title"], ornament: ["divider", "corners", "texture"], photo: ["photo"],
@@ -160,6 +160,7 @@ function normal(d) {
     const frame = normalizePhotoFrame(edit);
     return photoFrameChanged(frame) ? [[key, frame]] : [];
   }));
+  out.blockPlacement = normalizeBlockPlacement(out.blockPlacement);
   return out;
 }
 
@@ -1063,7 +1064,7 @@ function lookPanels() {
   const wide = d.layout.orientation === "landscape";
   const cols = (wide ? [5, 3, 4, 6] : [3, 2, 4]).map((id) => ({ id, name: String(id) }));
   const photoSizes = (wide ? [30, 34, 40] : [34, 30, 40]).map((id) => ({ id, name: { 30: "Compact", 34: "Standard", 40: "Larger" }[id] }));
-  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", wide ? "layout.dessertColsWide" : "layout.dessertCols", cols, "num")}${selectRow("Photo size", "layout.photoHeight", photoSizes, "num")}${toggleRow("Number the cards", "layout.numbers")}<p class="group__hint">Photos fit without cropping. Click a photo on the page to replace it.</p>${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
+  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", wide ? "layout.dessertColsWide" : "layout.dessertCols", cols, "num")}${selectRow("Photo size", "layout.photoHeight", photoSizes, "num")}${toggleRow("Number the cards", "layout.numbers")}<p class="group__hint">Each photo shows in full by default. Click it in Preview to edit its framing.</p>${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
   body("layout").innerHTML = selectRow("Page orientation", "layout.orientation", ORIENTATIONS) + selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
   body("hand").innerHTML = `${chips("rough", ROUGH, "num")}<button type="button" class="btn hs-wide" data-hact="reseed">Redraw by hand</button>${tools("hand")}`;
 }
