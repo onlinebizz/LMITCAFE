@@ -259,9 +259,17 @@ img.spot { height: auto; }
 .col-art { width: 100%; }
 .col .orn { width: 18mm; }
 .body--journal { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: start; }
-.body--journal .sec:nth-child(2) { margin-top: calc(8mm * var(--k)); }
-.body--journal .sec:nth-child(2) .spot { width: calc(36mm * var(--k)); }
-.body--journal .sec:nth-child(1) .spot { width: calc(40mm * var(--k)); }
+.body--journal .spot {
+  position: static;
+  order: -1;
+  align-self: center;
+  width: calc(27mm * var(--k));
+  height: calc(12mm * var(--k));
+  margin-bottom: calc(1.5mm * var(--k));
+  opacity: .6;
+  object-fit: contain;
+}
+.body--journal .spot .art { height: 100%; }
 .body > .sec[hidden], .body[hidden] { display: none; }
 .body:not(.body--desserts):has(> .sec[hidden]) > .sec:not([hidden]) { grid-column: 1 / -1; }
 
