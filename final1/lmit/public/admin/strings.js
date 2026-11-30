@@ -3,7 +3,9 @@ const ar5 = (zero, one, two, few, many, other) => ({ zero, one, two, few, many, 
 
 const en = {
   login_id: 'Username or email',
-  open_screen: 'Open counter screen', open_customer_menu: 'Open phone menu', open_sheet: 'Print the menu sheet',
+  open_screen: 'Open counter screen', open_customer_menu: 'Open phone menu', open_sheet: 'Menu Studio',
+  group_menu: 'Manage menu', group_website: 'Manage website', group_preview: 'Preview as a guest', group_account: 'Account & language',
+  group_public_pages: 'Website & display', group_cafe_details: 'Café details',
   ws_screen: 'Counter screen', screen_auto_scroll: 'Automatic scrolling',
   screen_scroll_hint: 'The screen stays still and scrolls manually by default. Enable this only for an unattended display. Touching or scrolling the screen pauses automatic motion.',
   extra_settings: 'More settings', optional_details: 'Extra details (optional)',
@@ -124,7 +126,9 @@ const en = {
 
 const ar = {
   login_id: 'اسم المستخدم أو البريد الإلكتروني',
-  open_screen: 'افتح شاشة الكاشير', open_customer_menu: 'افتح قائمة الجوال', open_sheet: 'اطبع ورقة القائمة',
+  open_screen: 'افتح شاشة الكاشير', open_customer_menu: 'افتح قائمة الجوال', open_sheet: 'استوديو القائمة',
+  group_menu: 'إدارة القائمة', group_website: 'إدارة الموقع', group_preview: 'المعاينة كزائر', group_account: 'الحساب واللغة',
+  group_public_pages: 'الموقع وشاشة العرض', group_cafe_details: 'بيانات المقهى',
   ws_screen: 'شاشة الكاشير', screen_auto_scroll: 'التمرير التلقائي',
   screen_scroll_hint: 'الشاشة ثابتة افتراضيًا ويمكن تمريرها يدويًا. فعّل هذا الخيار فقط للعرض التلقائي. لمس الشاشة أو تمريرها يوقف الحركة مؤقتًا.',
   extra_settings: 'إعدادات إضافية', optional_details: 'تفاصيل إضافية (اختياري)',

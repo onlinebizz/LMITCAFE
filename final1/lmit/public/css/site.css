@@ -142,7 +142,9 @@ section { padding: var(--space-8) var(--gutter); max-width: var(--max); margin: 
 .foot-in { max-width: var(--max); margin: 0 auto; padding: var(--space-7) var(--gutter) var(--space-6); display: grid; gap: var(--space-5); }
 .foot-logo { width: 190px; height: auto; }
 .foot-cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-5); }
-.foot-links { display: flex; gap: 1.5rem; }
+.foot-group { display: grid; align-content: start; gap: .5rem; min-width: 0; }
+.foot-group-title { margin: 0; font-family: var(--font-body); color: var(--brass-300); font-size: .875rem; font-weight: 600; }
+.foot-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .foot-links a { text-decoration: none; padding: .5rem 0; } .foot-links a:hover { color: var(--brass-300); }
 .foot .chip { border-color: rgba(240, 223, 200, .4); } .foot .chip:hover { background: var(--brass-400); color: var(--forest-950); border-color: var(--brass-400); }
 .foot-social { display: flex; }

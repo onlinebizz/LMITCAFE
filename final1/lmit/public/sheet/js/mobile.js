@@ -40,9 +40,9 @@
   // "More options" in the edit bar and the Go to strip open the panel.
   const goTo = window.goToFold;
   if (typeof goTo === "function") {
-    window.goToFold = function (id) {
+    window.goToFold = function (...args) {
       if (narrow.matches && view !== "edit") setView("edit", { keepScroll: true });
-      return goTo(id);
+      return goTo(...args);
     };
   }
 

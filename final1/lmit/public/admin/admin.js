@@ -7,7 +7,7 @@ import overview from './overview.js';
 import products from './products.js';
 import categories from './categories.js';
 import photos from './photos.js';
-import website from './website.js';
+import website from './website.js?v=feature-groups';
 import orders from './orders.js';
 import account from './account.js';
 
@@ -34,9 +34,20 @@ let skipGuard = false;
 let main;
 let route = { name: 'products', parts: [], query: new URLSearchParams() };
 
-const siteHref = () => (lang() === 'ar' ? '/menu' : '/en/menu');
-const screenHref = () => (lang() === 'ar' ? '/screen' : '/en/screen');
-const sheetHref = () => '/sheet';
+const localPath = (path = '') => `${lang() === 'ar' ? '' : '/en'}${path}` || '/';
+const featureGroups = () => [
+  { key: 'group_menu', items: ['products', 'categories', 'photos'].map((id) => NAV.find((n) => n.id === id))
+    .concat({ key: 'open_sheet', icon: 'menu_items', href: '/sheet/' }) },
+  { key: 'group_website', items: [NAV.find((n) => n.id === 'website')] },
+  { key: 'group_preview', items: [
+    { key: 'open_site', icon: 'external', href: localPath(), external: true },
+    { key: 'open_customer_menu', icon: 'menu_items', href: localPath('/menu'), external: true },
+    { key: 'open_screen', icon: 'site', href: localPath('/screen'), external: true },
+  ] },
+  { key: 'group_account', items: [NAV.find((n) => n.id === 'account'),
+    { key: 'lang_other', icon: 'globe', action: switchLang },
+    { key: 'sign_out', icon: 'logout', action: signOut }] },
+];
 
 // ---------- routing ----------
 function parseHash() {
@@ -135,6 +146,27 @@ function navLink(n, cls) {
   return a;
 }
 
+function groupedLinks(cls, onNavigate) {
+  const item = (n) => {
+    if (n.id) {
+      const a = navLink(n, cls);
+      if (n.id === route.name) a.setAttribute('aria-current', 'page');
+      if (onNavigate) a.addEventListener('click', onNavigate);
+      return a;
+    }
+    const label = [ic(n.icon), h('span', t(n.key))];
+    if (n.href) return h('a', { class: cls, href: n.href,
+      target: n.external ? '_blank' : null, rel: n.external ? 'noopener' : null }, label);
+    return h('button', { class: cls, type: 'button', on: { click: () => {
+      onNavigate?.();
+      n.action();
+    } } }, label);
+  };
+  return featureGroups().map(({ key, items }) => h('div', { class: 'feature-group' },
+    h('p', { class: 'feature-group-title' }, t(key)),
+    items.map(item)));
+}
+
 async function switchLang() {
   if (isDirty()) {
     const ok = await confirmDialog({ title: t('discard_title'), body: t('discard_body'), confirm: t('discard_confirm'), cancel: t('keep_editing') });
@@ -157,22 +189,12 @@ async function signOut() {
 }
 
 function openMore() {
-  const item = (icon, label, onClick, href) => (href
-    ? h('a', { class: 'more-item', href, target: '_blank', rel: 'noopener' }, ic(icon), h('span', label))
-    : h('button', { type: 'button', class: 'more-item', on: { click: onClick } }, ic(icon), h('span', label)));
-  const links = ['categories', 'account'].map((id) => {
-    const n = NAV.find((x) => x.id === id);
-    return h('a', { class: 'more-item', href: `#/${id}`, on: { click: () => d.close() } }, ic(n.icon), h('span', t(n.key)));
-  });
   const d = openDialog({
     title: t('more'), cls: 'dlg-sheet',
-    body: h('div', { class: 'more-list' }, links,
-      item('site', t('open_screen'), null, screenHref()),
-      item('external', t('open_customer_menu'), null, siteHref()),
-      item('menu_items', t('open_sheet'), null, sheetHref()),
-      item('globe', t('lang_other'), () => { d.close(); switchLang(); }),
-      item('logout', t('sign_out'), () => { d.close(); signOut(); })),
+    body: h('nav', { class: 'more-list', 'aria-label': t('main_nav') },
+      navLink(NAV[0], 'more-item'), groupedLinks('more-item', () => d.close())),
   });
+  d.el.querySelector('[data-nav="overview"]').addEventListener('click', () => d.close());
 }
 
 function buildShell() {
@@ -181,15 +203,7 @@ function buildShell() {
   const side = h('aside', { class: 'side' },
     h('a', { class: 'side-logo', href: '#/products', 'aria-label': t('brand') }, h('img', { src: '/brand/logo-lockup-cream.png', width: 240, height: 97, alt: t('brand') })),
     h('nav', { class: 'side-nav', 'aria-label': t('main_nav') },
-      NAV.filter((n) => TABS.includes(n.id)).map((n) => navLink(n, 'side-link')),
-      h('details', { class: 'admin-advanced' }, h('summary', t('extra_settings')),
-        NAV.filter((n) => ['categories', 'account'].includes(n.id)).map((n) => navLink(n, 'side-link')))),
-    h('div', { class: 'side-foot' },
-      h('a', { class: 'side-link', href: screenHref(), target: '_blank', rel: 'noopener' }, ic('site'), h('span', { class: 'nl-text' }, t('open_screen'))),
-      h('a', { class: 'side-link', href: siteHref(), target: '_blank', rel: 'noopener' }, ic('external'), h('span', { class: 'nl-text' }, t('open_customer_menu'))),
-      h('a', { class: 'side-link', href: sheetHref(), target: '_blank', rel: 'noopener' }, ic('menu_items'), h('span', { class: 'nl-text' }, t('open_sheet'))),
-      h('button', { type: 'button', class: 'side-link', on: { click: switchLang } }, ic('globe'), h('span', { class: 'nl-text' }, t('lang_other'))),
-      h('button', { type: 'button', class: 'side-link', on: { click: signOut } }, ic('logout'), h('span', { class: 'nl-text' }, t('sign_out')))));
+      navLink(NAV[0], 'side-link'), groupedLinks('side-link')));
   const top = h('header', { class: 'topbar' },
     h('img', { src: '/brand/logo-mark-cream.png', alt: '', width: 32, height: 32, class: 'topbar-mark' }),
     h('span', { class: 'topbar-name' }, t('brand')),
@@ -221,7 +235,6 @@ function startApp(u) {
   if (wantsSheet()) { location.replace('/sheet/'); return; }
   user = u;
   app.className = 'shell';
-  if (!location.hash || location.hash === '#') location.hash = '#/overview';
   currentHash = location.hash;
   buildShell();
   startStream();

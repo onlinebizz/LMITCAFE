@@ -44,13 +44,13 @@ const orig = {
   snapshot: window.snapshot,
   restore: window.restore,
   applyPreset: window.applyPreset,
+  applySavedLook: window.applySavedLook,
   currentLook: window.currentLook,
   renderPresets: window.renderPresets
 };
 
 let UPLOADS = new Map();
 let exporting = false;
-let cloneNext = false;
 let ui = { locks: {}, scope: "concept" };
 try { ui = { ...ui, ...JSON.parse(localStorage.getItem(UIKEY) || "{}") }; } catch (e) { /* defaults */ }
 const saveUi = () => { try { localStorage.setItem(UIKEY, JSON.stringify(ui)); } catch (e) { /* session only */ } };
@@ -65,7 +65,8 @@ function photoInfo(it, ii, d) {
   const key = itemKey(it, ii);
   const custom = d?.photos?.[key];
   const own = it.sheetUpload && window.sheetUploadSrc?.(it.sheetUpload);
-  const live = catalogFullPhotos.has(it.productId) ? catalogFullPhotos.get(it.productId) : itemPhoto(it);
+  const productId = catalogProductId(it);
+  const live = catalogFullPhotos.has(productId) ? catalogFullPhotos.get(productId) : itemPhoto(it);
   return { key, custom, src: UPLOADS.get(custom)?.src || own || live || "", hidden: d?.photoVisibility?.[key] ?? Boolean(it.sheetPhotoHidden) };
 }
 
@@ -127,8 +128,8 @@ const ORIENTATIONS = [{ id: "portrait", name: "Vertical (portrait)" }, { id: "la
 const LOGO_SIZES = [{ id: "small", name: "Small" }, { id: "original", name: "Original" }, { id: "large", name: "Big" }];
 
 function normal(d) {
-  const base = freshDesign(d && d.concept);
-  const out = { ...base, ...(d || {}) };
+  const base = freshDesign(d?.concept);
+  const out = { ...base, ...d };
   out.layout = { ...base.layout, ...(d && d.layout) };
   out.header = { ...base.header, ...(d && d.header) };
   out.layout.orientation = out.layout.orientation === "landscape" ? "landscape" : "portrait";
@@ -203,7 +204,7 @@ function writeTemplates() {
 function addTemplate(name, design, fromConcept = null) {
   const id = `h-${uid()}`;
   const at = PRESETS.indexOf(studioEntry());
-  PRESETS.splice(at < 0 ? PRESETS.length : at, 0, { id, name: name.slice(0, 60), note: `Heritage · ${conceptName(design.concept)} · two A4 pages`, look: {}, heritage: clone(design), fromConcept });
+  PRESETS.splice(at < 0 ? PRESETS.length : at, 0, { id, name: name.slice(0, 60), note: `Heritage · ${conceptName(design.concept)}`, look: {}, heritage: normal(clone(design)), fromConcept });
   writeTemplates();
   return id;
 }
@@ -601,7 +602,6 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plac
 
 function renderHeritageCanvas() {
   const d = ensureDesign();
-  if (cloneNext) { state.heritage = clone(d); cloneNext = false; }
   const canvas = byId("canvas");
   // On phones the canvas is hidden while editing. Measure in the offscreen
   // probe so opening Preview or Print doesn't reveal an unfitted draft.
@@ -651,23 +651,23 @@ window.build = function build(preset) {
 
 window.snapshot = function snapshot() {
   const data = JSON.parse(orig.snapshot());
-  data.heritage = state.heritage || null;
+  data.heritage = state.heritage ? normal(state.heritage) : null;
   data.heritageReturn = state.heritageReturn || null;
   data.heritageTouch = state.heritageTouch || null;
-  if (exporting) data.heritageUploads = usedUploads([state.heritage, ...PRESETS.map((p) => p.heritage), CATEGORIES]);
+  if (exporting) data.heritageUploads = usedUploads([data.heritage, CATEGORIES]);
   return JSON.stringify(data);
 };
 
 window.restore = function restore(json) {
-  const ok = orig.restore(json);
-  if (!ok) return ok;
-  let data = null;
-  try { data = typeof json === "string" ? JSON.parse(json) : json; } catch (e) { data = null; }
-  if (data && Object.hasOwn(data, "heritage")) state.heritage = data.heritage ? normal(data.heritage) : null;
-  if (data && Object.hasOwn(data, "heritageReturn")) state.heritageReturn = data.heritageReturn;
-  if (data && Object.hasOwn(data, "heritageTouch")) state.heritageTouch = data.heritageTouch;
-  if (data && Array.isArray(data.heritageUploads)) importUploads(data.heritageUploads);
-  return ok;
+  let data;
+  try { data = typeof json === "string" ? JSON.parse(json) : json; } catch { return false; }
+  if (!orig.restore(data)) return false;
+  const design = data.heritage || PRESETS.find((p) => p.id === state.preset)?.heritage;
+  state.heritage = design ? normal(clone(design)) : null;
+  state.heritageReturn = data.heritageReturn || null;
+  state.heritageTouch = data.heritageTouch || null;
+  if (Array.isArray(data.heritageUploads)) importUploads(data.heritageUploads);
+  return true;
 };
 
 window.applyPreset = function applyPreset(id) {
@@ -682,9 +682,21 @@ window.applyPreset = function applyPreset(id) {
 
 window.currentLook = function currentLook() {
   const look = orig.currentLook();
-  if (isHeritage(look.preset) && state.heritage) look.heritage = clone(state.heritage);
-  else if (state.heritageTouch) look.heritageTouch = clone(state.heritageTouch);
+  if (isHeritage(look.preset) && state.heritage) look.heritage = normal(clone(state.heritage));
+  else look.heritageTouch = clone(state.heritageTouch) || null;
   return look;
+};
+
+window.applySavedLook = function applySavedLook(look) {
+  const previous = state.preset;
+  orig.applySavedLook(look);
+  if (active()) {
+    if (!isHeritage(previous)) state.heritageReturn = previous;
+    const design = look.heritage || PRESETS.find((p) => p.id === state.preset)?.heritage;
+    state.heritage = design ? normal(clone(design)) : freshDesign();
+  } else if (Object.hasOwn(look, "heritageTouch")) {
+    state.heritageTouch = clone(look.heritageTouch);
+  }
 };
 
 /* Ready made designs: heritage entries get their colours as the swatch and
@@ -1204,11 +1216,11 @@ function keepInMine(design, label) {
   else mine.push({ name, look });
   writeMine();
   renderMine();
-  toast(`${name} kept in My designs, in Start here.`);
+  toast(`${name} saved in Saved templates.`);
 }
 
 function openSaveCopy() {
-  window.goToFold?.("start");
+  window.goToFold?.("start", "savedTemplates");
   const name = byId("mineName");
   name.value = `${designLabel(state.heritage)} copy`.slice(0, 40);
   name.focus();
@@ -1521,10 +1533,6 @@ function markSheetFolds() {
       $$(":scope > .group", f).forEach((g) => {
         if (!g.querySelector("#presets, #mineList")) g.classList.add("hs-sheet-only");
       });
-      const note = document.createElement("div");
-      note.className = "hs-dim-note";
-      note.innerHTML = `<p>A heritage design is on the canvas. Smart and quick edits shape the sheet designs, so they are set aside for now. Choose a ready made design to return to them.</p>`;
-      f.querySelector(".fold__hint")?.after(note);
       return;
     }
     f.classList.add("hs-dim");
@@ -1576,19 +1584,6 @@ function wireOnce() {
 
   /* Save file carries the pictures a heritage design uses. */
   byId("exportBtn").addEventListener("click", () => { exporting = true; setTimeout(() => (exporting = false), 0); }, true);
-
-  /* A kept heritage design is applied by the sheet's own handler. A copy is
-     taken so later edits never change what was kept. */
-  byId("mineList").addEventListener("click", (e) => {
-    const apply = e.target.closest("[data-mine]");
-    const d = apply && mine[+apply.dataset.mine];
-    if (!d || !d.look) return;
-    if (d.look.heritage) {
-      if (!active()) state.heritageReturn = state.preset;
-      if (!PRESETS.some((p) => p.id === d.look.preset)) d.look.preset = "heritage";
-      cloneNext = true;
-    }
-  }, true);
 
   /* Surprise me picks among the sheet designs only, as before. */
   document.querySelectorAll("[data-quick=\"surprise\"]").forEach((b) => b.addEventListener("click", () => {

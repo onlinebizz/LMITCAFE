@@ -114,6 +114,8 @@ function itemPhoto(it) {
     const own = window.sheetUploadSrc(it.sheetUpload);
     if (own) return own;
   }
+  const id = catalogProductId(it);
+  if (catalogPreviewPhotos.has(id)) return catalogPreviewPhotos.get(id) || "";
   if (typeof it.photo === "string" && /^\/media\/[a-f0-9]+-(\d+|orig)\.(webp|png|jpg|jpeg|avif|gif)$/.test(it.photo)) return it.photo;
   const supplied = it.photo === undefined ? it.img : it.photo?.startsWith?.(DUO_ASSETS) ? it.photo.slice(DUO_ASSETS.length) : null;
   return Object.values(PHOTO_CROPS).some((name) => `${name}.webp` === supplied) ? DUO_ASSETS + supplied : "";
@@ -767,6 +769,10 @@ function withItalianos(cats) {
 }
 
 const catalogFullPhotos = new Map();
+const catalogPreviewPhotos = new Map();
+const catalogProductIds = new Map();
+const itemNamesKey = (en, ar) => JSON.stringify([String(en || "").trim().toLowerCase(), String(ar || "").trim()]);
+const catalogProductId = (item) => item.productId ?? catalogProductIds.get(itemNamesKey(item.en, item.ar));
 
 async function loadCatalog() {
   try {
@@ -775,7 +781,12 @@ async function loadCatalog() {
     const data = await res.json();
     const cats = (data.categories || []).filter((c) => (c.products || []).length);
     if (!cats.length) return null;
-    cats.forEach((c) => c.products.forEach((p) => catalogFullPhotos.set(p.id, catalogPhoto(p.image, true))));
+    cats.forEach((c) => c.products.forEach((p) => {
+      catalogFullPhotos.set(p.id, catalogPhoto(p.image, true));
+      catalogPreviewPhotos.set(p.id, catalogPhoto(p.image));
+      const key = itemNamesKey(p.name_en, p.name_ar);
+      catalogProductIds.set(key, catalogProductIds.has(key) ? null : p.id);
+    }));
     return withItalianos(
       cats.map((c) => ({
         id: c.slug || String(c.id),
@@ -956,10 +967,16 @@ function captureProfile() {
   return { design: Object.fromEntries(PROFILE_KEYS.map((key) => [key, state[key]])), brand: { ...BRAND }, social: { ...SOCIAL } };
 }
 
+function availablePreset(id, heritage) {
+  if (PRESETS.some((p) => p.id === id)) return id;
+  return /^h-/.test(String(id)) && heritage && typeof heritage === "object" &&
+    PRESETS.some((p) => p.id === "heritage") ? "heritage" : "classic";
+}
+
 function applyProfile(profile) {
   const design = profile?.design || {};
   PROFILE_KEYS.forEach((key) => (state[key] = design[key] ?? PROFILE_DEFAULTS[key]));
-  if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
+  state.preset = availablePreset(state.preset);
   if (!Object.hasOwn(PAPER, state.paper)) state.paper = "a4";
   if (state.duoOrientation !== "landscape") state.duoOrientation = "portrait";
   if (!["auto", "2", "3", "4"].includes(state.sectionColumns)) state.sectionColumns = "auto";
@@ -1023,6 +1040,9 @@ function restore(json) {
   profiles = seedProfiles({ design, brand: data.brand, social: data.social }, state.menuFormat);
   SCOPES.forEach((kind) => {
     if (data.profiles?.[kind]?.design) profiles[kind] = data.profiles[kind];
+    const profile = profiles[kind];
+    profiles[kind] = { ...profile, design: { ...profile.design,
+      preset: availablePreset(profile.design.preset, data.heritage) } };
   });
   applyProfile(profiles[activeScope()]);
   CATEGORIES.length = 0;
@@ -1125,6 +1145,7 @@ function importDesign(file) {
   reader.onload = () => {
     if (restore(String(reader.result))) {
       refreshAll();
+      saveEdits(true);
       toast("Design opened from the file.");
     } else {
       toast("That file is not a saved menu sheet.");
@@ -1153,10 +1174,29 @@ function writeMine() {
   }
 }
 function currentLook() {
-  const look = { preset: state.preset, paper: state.paper, lang: state.lang, numbers: state.numbers };
-  [...Object.keys(BASE_LOOK), "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality", "dessertFit", "beveragePhotos", "contHead"]
-    .forEach((k) => (look[k] = state[k]));
+  const keys = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "hotMode",
+    "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality",
+    "dessertBalance", "dessertFit", "beveragePhotos", "contHead", "duoDescriptions", "itemDescriptions",
+    "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos"];
+  const look = Object.fromEntries(keys.map((key) => [key, state[key]]));
+  look.qrText = Object.fromEntries(["qrUrl", "qrCapEn", "qrCapAr"].map((key) => [key, BRAND[key]]));
   return look;
+}
+
+function applySavedLook(look) {
+  // Apply only supported design settings, never menu content or the editing scope.
+  const keys = Object.keys(currentLook()).filter((key) => key !== "qrText");
+  const preset = availablePreset(look.preset, look.heritage);
+  Object.assign(state, lookOf(preset));
+  keys.forEach((key) => {
+    if (look[key] != null) state[key] = look[key];
+  });
+  state.preset = preset;
+  state.approved = false;
+  if (!Object.hasOwn(PAPER, state.paper)) state.paper = "a4";
+  for (const key of ["qrUrl", "qrCapEn", "qrCapAr"]) {
+    if (typeof look.qrText?.[key] === "string") BRAND[key] = look.qrText[key];
+  }
 }
 function renderMine() {
   const box = byId("mineList");
@@ -1166,8 +1206,8 @@ function renderMine() {
         .map(
           (d, i) => `<div class="mine__row">
         <button class="mine__apply" data-mine="${i}" title="Apply this design">${esc(d.name)}<small>${esc(
-            (PRESETS.find((p) => p.id === d.look.preset) || PRESETS[0]).name
-          )} · ${esc(PAPER_LABEL[d.look.paper] || "")}</small></button>
+            (PRESETS.find((p) => p.id === availablePreset(d.look.preset, d.look.heritage)) || PRESETS[0]).name
+          )} · ${esc(d.look.heritage ? `A4 ${d.look.heritage.layout?.orientation === "landscape" ? "landscape" : "portrait"}` : PAPER_LABEL[d.look.paper] || "")}</small></button>
         <button class="ed__btn ed__btn--del" data-mine-del="${i}" aria-label="Remove ${esc(d.name)}">×</button>
       </div>`
         )
@@ -1186,7 +1226,7 @@ function wireMine() {
     writeMine();
     renderMine();
     byId("mineName").value = "";
-    toast(at >= 0 ? `${name} updated.` : `${name} kept. Apply it any time from My designs.`);
+    toast(at >= 0 ? `${name} updated.` : `${name} saved in Saved templates.`);
   };
   byId("mineSave").addEventListener("click", save);
   byId("mineName").addEventListener("keydown", (e) => {
@@ -1198,18 +1238,18 @@ function wireMine() {
     if (apply) {
       const d = mine[+apply.dataset.mine];
       if (!d) return;
-      Object.assign(state, BASE_LOOK, d.look);
-      if (!PRESETS.some((p) => p.id === state.preset)) state.preset = "classic";
-      if (!PAPER[state.paper]) state.paper = "a4";
+      saveEdits(true);
+      applySavedLook(d.look);
       state.zoom = null;
       syncUI();
+      saveEdits(true);
       toast(`${d.name} applied.`);
     }
     if (del) {
       const [gone] = mine.splice(+del.dataset.mineDel, 1);
       writeMine();
       renderMine();
-      if (gone) toast(`${gone.name} removed from My designs.`);
+      if (gone) toast(`${gone.name} removed from Saved templates.`);
     }
   });
 }
@@ -1816,9 +1856,13 @@ function layoutCompare() {
 
 function openCompare() {
   const picks = byId("picks");
-  picks.innerHTML = PRESETS.map(
-    (p) => `<button class="pick${state.compare.includes(p.id) ? " is-on" : ""}" data-id="${p.id}">${esc(p.name)}</button>`
-  ).join("");
+  const saved = mine.map((d) => ({ id: `saved:${d.name.toLowerCase()}`, name: d.name, look: d.look }));
+  const entries = new Map([...PRESETS, ...saved].map((p) => [p.id, p]));
+  state.compare = state.compare.filter((id) => entries.has(id));
+  const group = (label, list) => list.length ? `<div class="compare__group"><span>${label}</span>${list.map(
+    (p) => `<button class="pick${state.compare.includes(p.id) ? " is-on" : ""}" data-id="${esc(p.id)}" aria-pressed="${state.compare.includes(p.id)}">${esc(p.name)}</button>`
+  ).join("")}</div>` : "";
+  picks.innerHTML = group("Ready made designs", PRESETS) + group("Saved templates", saved);
 
   picks.querySelectorAll(".pick").forEach((b) =>
     b.addEventListener("click", () => {
@@ -1834,14 +1878,28 @@ function openCompare() {
 
   grid.innerHTML = state.compare
     .map((id) => {
-      const markup = RENDERERS[id]();
+      const entry = entries.get(id);
+      let markup;
+      if (id.startsWith("saved:")) {
+        const before = { ...state };
+        const brand = { ...BRAND };
+        try {
+          applySavedLook(entry.look);
+          markup = RENDERERS[state.preset]();
+        } finally {
+          Object.assign(state, before);
+          Object.assign(BRAND, brand);
+        }
+      } else {
+        markup = RENDERERS[id]();
+      }
       const pages = markup.split("</article>").filter((part) => part.includes("<article"));
       const first = pages.find((part) => !part.includes('data-duo="desserts"')) || pages[0];
       const dessert = state.menuFormat === "duo" ? pages.find((part) => part.includes('data-duo="desserts"')) : null;
       const preview = pages.some((part) => part.includes('class="hp '))
         ? pages : [...new Set([first, dessert].filter(Boolean))];
       return `<div class="compare__cell">
-        <h3>${esc(PRESETS.find((p) => p.id === id).name)}</h3>
+        <h3>${esc(entry.name)}</h3>
         <div class="compare__frame">${preview.map((part) => `<div class="sheet-wrap">${part}</article></div>`).join("")}</div>
       </div>`;
     })

@@ -29,6 +29,7 @@ const list = {
     root.append(
       pageHead(t('nav_menu'), addBtn), h('p', { class: 'hint menu-help' }, t('menu_help')),
       h('div', { class: 'menu-destinations' },
+        h('a', { class: 'menu-destination', href: '/sheet/' }, ic('menu_items'), t('open_sheet')),
         h('a', { class: 'menu-destination', href: lang() === 'ar' ? '/screen' : '/en/screen', target: '_blank', rel: 'noopener' }, ic('site'), t('open_screen')),
         h('a', { class: 'menu-destination', href: lang() === 'ar' ? '/menu' : '/en/menu', target: '_blank', rel: 'noopener' }, ic('external'), t('open_customer_menu'))),
       h('div', { class: 'filters' }, h('div', { class: 'search-wrap' }, ic('search'), search), catSel.el, availSel.el),

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#082519">
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
-<link rel="stylesheet" href="/sheet/css/studio.css?v=menu-fit">
+<link rel="stylesheet" href="/sheet/css/studio.css?v=tool-groups">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
 <link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-format">
 <link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-format">
@@ -22,7 +22,7 @@
 <header class="bar">
   <div class="mark">
     <span class="mark__word">LMIT</span>
-    <span class="mark__sub">Menu sheet</span>
+    <span class="mark__sub">Menu Studio</span>
   </div>
 
   <div class="bar__mid" id="barTitle">House</div>
@@ -30,12 +30,26 @@
   <div class="bar__actions">
     <button class="btn btn--icon" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
     <button class="btn btn--icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
-    <button class="btn" id="exportBtn" title="Save this design and its content as a file">Save file</button>
-    <button class="btn" id="importBtn" title="Open a design saved as a file">Open file</button>
+    <details class="bar-menu" id="templateTools">
+      <summary class="btn">Templates</summary>
+      <div class="bar-menu__list">
+        <button class="btn" type="button" data-goto="start" data-go-target="savedTemplates">Saved templates</button>
+        <button class="btn" type="button" data-goto="start" data-go-target="sheetTemplates">Ready made designs</button>
+        <button class="btn" type="button" data-goto="heritage" data-go-target="heritageTemplates">Heritage designs</button>
+      </div>
+    </details>
+    <details class="bar-menu" id="fileTools">
+      <summary class="btn">File</summary>
+      <div class="bar-menu__list">
+        <button class="btn" id="exportBtn" title="Save this design and its content as a file">Export design file</button>
+        <button class="btn" id="importBtn" title="Open a design saved as a file">Open design file</button>
+        <button class="btn" id="compareBtn">Compare designs</button>
+        <button class="btn" id="approveBtn">Approve design</button>
+        <a class="btn" href="/admin/">Owner Dashboard</a>
+      </div>
+    </details>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
-    <button class="btn" id="compareBtn">Compare</button>
-    <button class="btn" id="printBtn">Print</button>
-    <button class="btn btn--solid" id="approveBtn">Approve design</button>
+    <button class="btn btn--solid" id="printBtn">Print</button>
   </div>
 </header>
 
@@ -63,9 +77,22 @@
     <p class="finder__none" id="findNone" role="status" hidden>No available setting matches. Try a simpler word.</p>
 
     <div class="tabpanel is-active" data-panel="design" id="panelDesign" role="tabpanel" aria-labelledby="tabDesign">
-      <details class="fold" data-fold="start" data-short="Presets" open>
-        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Start here</span><span class="fold__meta" data-meta="start">Quick edits, ready designs and saved looks</span></summary>
-      <p class="fold__hint">One click edits, ready made designs and the looks you have kept.</p>
+      <details class="fold" data-fold="start" data-short="Templates &amp; quick edits" open>
+        <summary class="fold__sum"><span class="fold__name"><b class="fold__num">1</b>Templates &amp; quick edits</span><span class="fold__meta" data-meta="start">Ready made and saved templates</span></summary>
+      <section class="group" id="savedTemplates">
+        <h2 class="group__title">Saved templates</h2>
+        <p class="note note--tight">Open a saved look without changing your menu items. Older templates get the latest editor automatically. To move a design to another device, use File → Export design file.</p>
+        <div class="mine__add">
+          <input class="mine__in" id="mineName" type="text" maxlength="40" autocomplete="off" placeholder="Name, e.g. Winter A4" aria-label="Name for this design">
+          <button class="btn" id="mineSave">Save</button>
+        </div>
+        <div class="mine" id="mineList"></div>
+      </section>
+      <section class="group" id="sheetTemplates">
+        <h2 class="group__title">Ready made designs</h2>
+        <p class="note note--tight">Choose a starting design, then make it your own.</p>
+        <div class="presets" id="presets"></div>
+      </section>
       <section class="group">
         <h2 class="group__title">Smart edits</h2>
         <p class="group__hint">Fit the current section without removing items or switching paper. In Both, borrow the other section’s colors, fonts and treatments without copying its content or layout.</p>
@@ -106,20 +133,6 @@
           <button class="quick__b quick__b--wide" data-quick="surprise" title="A random mix of fonts, colours, layout and title styles">Surprise me</button>
           <button class="quick__b quick__b--wide" data-quick="resetLook" title="Undo every design tweak since the design was chosen">Reset this design</button>
         </div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">Ready made designs</h2>
-        <p class="note note--tight">Choose a starting design, then tune it with the controls below.</p>
-        <div class="presets" id="presets"></div>
-      </section>
-      <section class="group">
-        <h2 class="group__title">My designs</h2>
-        <p class="note note--tight">Keep the current look under a name and return to it later. Content is not changed when a saved design is applied.</p>
-        <div class="mine__add">
-          <input class="mine__in" id="mineName" type="text" maxlength="40" autocomplete="off" placeholder="Name, e.g. Winter A4" aria-label="Name for this design">
-          <button class="btn" id="mineSave">Keep</button>
-        </div>
-        <div class="mine" id="mineList"></div>
       </section>
       </details>
 
@@ -599,7 +612,7 @@
         <summary class="fold__sum"><span class="fold__name"><b class="fold__num">9</b>Heritage designs</span><span class="fold__meta" data-meta="heritage">Optional illustrated designs</span></summary>
       <p class="fold__hint">Optional illustrated designs on two A4 pages, drinks and desserts, drawn from the previous LMIT menus. Names and prices come from the Content tab. The sheet designs above stay as they are.</p>
       <h3 class="fold__sub">Choose</h3>
-      <section class="group">
+      <section class="group" id="heritageTemplates">
         <h2 class="group__title">Heritage concepts</h2>
         <p class="group__hint">Seven directions, each with its own drawings, frames, lettering and colour. Showing one on the canvas does not keep or approve it.</p>
         <div class="hs-status-box" id="hsStatus"></div>
@@ -1078,11 +1091,11 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=editable-pages"></script>
+<script src="/sheet/js/app.js?v=saved-template-sync"></script>
 <script src="/sheet/js/quick.js?v=heritage-format"></script>
-<script src="/sheet/js/panel.js?v=heritage-editor"></script>
+<script src="/sheet/js/panel.js?v=tool-groups"></script>
 <script src="/sheet/js/check.js?v=heritage-format"></script>
-<script src="/sheet/js/mobile.js"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-format"></script>
+<script src="/sheet/js/mobile.js?v=tool-groups"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=saved-template-sync"></script>
 </body>
 </html>

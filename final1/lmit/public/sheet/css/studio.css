@@ -107,6 +107,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 .bar__actions { display: flex; gap: 8px; align-items: center; }
+.bar-menu { position: relative; }
+.bar-menu > summary.btn { list-style: none; display: flex; align-items: center; gap: 6px; }
+.bar-menu > summary::-webkit-details-marker { display: none; }
+.bar-menu > summary::after { content: "⌄"; }
+.bar-menu[open] > summary { border-color: var(--brass); }
+.bar-menu__list {
+  position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 30;
+  display: grid; gap: 3px; width: max-content; min-width: 176px; max-width: min(230px, 90vw);
+  padding: 6px; background: var(--forest-950); border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 25px #0006;
+}
+.bar-menu__list .btn { min-height: 44px; text-align: start; text-decoration: none; display: flex; align-items: center; }
+.compare__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.compare__group > span { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 
 .btn {
   font-size: 11px;
@@ -1056,11 +1070,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .jump {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   padding: 8px 14px 14px;
   border-bottom: 1px solid var(--line);
 }
+#toolCategory { width: 100%; min-height: 44px; color-scheme: dark; }
 .jump__b {
   min-height: 32px;
   padding: 4px 3px;
@@ -1267,12 +1281,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .bar__actions {
     order: 3;
     flex-wrap: nowrap;
-    overflow-x: auto;
+    overflow: visible;
     scrollbar-width: none;
     padding-bottom: 2px;
   }
   .bar__actions::-webkit-scrollbar { display: none; }
   .bar__actions .btn { flex: none; min-height: 44px; }
+  .bar-menu__list { inset-inline-start: 0; inset-inline-end: auto; max-width: 180px; }
+  #fileTools .bar-menu__list { inset-inline-start: auto; inset-inline-end: 0; }
 
   /* the edit bar becomes a sheet along the bottom, above the view switch */
   .qbar {

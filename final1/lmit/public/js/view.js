@@ -210,11 +210,15 @@ export function renderFooter(site, lang) {
   const b = site.business || {};
   const home = homePath(lang);
   const tag = b.tagline_en || '';
+  const socials = socialLinks(site);
+  const section = (anchor) => `${home === '/' ? '' : home}/#${anchor}`;
+  const navLabel = lang === 'ar' ? 'تصفّح الموقع' : 'Explore the café';
+  const socialLabel = lang === 'ar' ? 'تابعنا' : 'Follow us';
   return `<div class="foot-in">
     <img class="foot-logo" src="/brand/logo-lockup-cream.png" width="300" height="121" alt="${esc(lang === 'ar' ? b.name_ar : b.name_en)}" loading="lazy">
     <div class="foot-cols">
-      <nav aria-label="${esc(t(lang, 'nav_menu'))}" class="foot-links"><a href="${menuPath(lang)}">${esc(t(lang, 'nav_menu'))}</a><a href="${home === '/' ? '' : home}/#visit">${esc(t(lang, 'nav_visit'))}</a></nav>
-      <div class="foot-social">${socialLinks(site)}</div>
+      <nav aria-label="${esc(navLabel)}" class="foot-group"><h2 class="foot-group-title">${esc(navLabel)}</h2><div class="foot-links"><a href="${home}">${esc(t(lang, 'nav_home'))}</a><a href="${menuPath(lang)}">${esc(t(lang, 'nav_menu'))}</a><a href="${section('wall')}">${esc(t(lang, 'nav_wall'))}</a><a href="${section('visit')}">${esc(t(lang, 'nav_visit'))}</a></div></nav>
+      ${socials ? `<div class="foot-group"><h2 class="foot-group-title">${esc(socialLabel)}</h2><div class="foot-social">${socials}</div></div>` : ''}
     </div>
     <p class="foot-note"><span lang="en" dir="ltr">${esc(tag)}</span><span>&copy; ${new Date().getFullYear()} ${esc(lang === 'ar' ? b.name_ar : b.name_en)}. ${esc(t(lang, 'rights'))}.</span></p>
   </div>`;

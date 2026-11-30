@@ -63,7 +63,7 @@
     "Draft checks": "audit proofread fix missing translation price description cleanup whitespace smart",
     "Quick edits": "one click fit page bigger smaller swap ink surprise reset colours font pair round sort",
     "Ready made designs": "template preset style theme",
-    "My designs": "save saved keep favourite",
+    "Saved templates": "my designs save saved keep favourite",
     "Paper size": "size a4 a5 phone print",
     "Paper colour": "background colour color paper board dark light",
     "Accent colour": "color highlight brass rose navy teal olive plum",
@@ -127,7 +127,12 @@
   }
 
   function matches(panel, words) {
-    return [...panel.querySelectorAll(".group")].filter((g) => !g.closest("[hidden]") && words.every((w) => g.dataset.find.includes(w)));
+    return [...panel.querySelectorAll(".group")].filter((g) => !g.closest("[hidden]") &&
+      !(document.body.classList.contains("hs-on") && g.closest(".hs-dim, .hs-sheet-only")) &&
+      words.every((w) => {
+        const title = g.querySelector(".group__title")?.textContent.trim() || "";
+        return `${g.dataset.find} ${ALSO[title] || ""} ${g.textContent}`.toLowerCase().includes(w);
+      }));
   }
 
   function runFind() {
@@ -224,6 +229,7 @@
       if (el && document.activeElement !== el) el.value = BRAND[id] || "";
     });
     if (finder.value) runFind();
+    renderJump();
   };
 
   /* ---------- QR code address ---------- */
@@ -252,7 +258,7 @@
   const jump = byId("jump");
   const scroller = document.querySelector(".panel");
 
-  function goToFold(id) {
+  function goToFold(id, targetId) {
     const f = document.querySelector(`.fold[data-fold="${id}"]`);
     if (!f) return;
     const panel = f.closest(".tabpanel");
@@ -264,43 +270,67 @@
     f.open = true;
     saveFolds();
     const pinned = document.querySelector(".panel__nav").offsetHeight;
+    const target = byId(targetId) || f;
     // On a phone the panel is part of the page, so the window scrolls instead.
     if (scroller.scrollHeight > scroller.clientHeight + 1) {
-      const top = f.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
+      const top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - pinned - 4;
       scroller.scrollTo({ top, behavior: "smooth" });
     } else {
-      window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - pinned - 4, behavior: "smooth" });
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - pinned - 4, behavior: "smooth" });
     }
     f.classList.remove("is-flash");
     void f.offsetWidth;
     f.classList.add("is-flash");
-    f.querySelector(".fold__sum").focus({ preventScroll: true });
+    const heading = target === f ? f.querySelector(".fold__sum") : target.querySelector("h2");
+    if (heading && target !== f) heading.tabIndex = -1;
+    heading?.focus({ preventScroll: true });
   }
   window.goToFold = goToFold;
 
   function renderJump() {
     if (!jump) return;
-    const list = panelFolds();
-    jump.innerHTML =
-      `<span class="jump__k">${activePanel().dataset.panel === "design" ? "Design tools" : "Content tools"}</span>` +
-      list
-        .map((f) => `<button class="jump__b${f.open ? " is-open" : ""}" type="button" data-jump="${f.dataset.fold}">${esc(f.dataset.short || "")}</button>`)
-        .join("");
+    const key = `${activePanel().dataset.panel}:${document.body.classList.contains("hs-on")}`;
+    if (jump.dataset.mode === key) return;
+    jump.dataset.mode = key;
+    const nav = activePanel().dataset.panel === "content"
+      ? [["Menu content", ["menu", "words"]], ["Contact & QR", ["foot"]]]
+      : document.body.classList.contains("hs-on")
+        ? [["Templates", ["start", "heritage"]], ["Customize Heritage", ["heritage-look", "heritage-pictures"]]]
+        : [["Templates", ["start", "heritage"]], ["Page design", ["layout", "head", "cats", "detail"]],
+          ["Colour, fonts & languages", ["colour", "type", "lang"]]];
+    const names = { foot: "Footer & QR", menu: "Items, prices & categories", words: "Titles, notes & features", head: "Header & logo", cats: "Category titles", "heritage-pictures": "Heritage photos & backgrounds" };
+    jump.innerHTML = `<label class="jump__k" for="toolCategory">Jump to a section</label><select id="toolCategory" class="finder__input">
+      <option value="">Choose a section…</option>${nav.map(([name, ids]) =>
+        `<optgroup label="${esc(name)}">${ids.map((id) => {
+          const fold = folds.find((f) => f.dataset.fold === id);
+          return `<option value="${id}">${esc(names[id] || fold.dataset.short)}</option>`;
+        }).join("")}</optgroup>`).join("")}</select>`;
   }
   if (jump) {
-    jump.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-jump]");
-      if (b) goToFold(b.dataset.jump);
+    jump.addEventListener("change", (e) => {
+      if (e.target.id !== "toolCategory" || !e.target.value) return;
+      const value = e.target.value;
+      e.target.value = "";
+      goToFold(value);
     });
-    folds.forEach((f) => f.addEventListener("toggle", () => {
-      const b = jump.querySelector(`[data-jump="${f.dataset.fold}"]`);
-      if (b) b.classList.toggle("is-open", f.open);
-    }));
     // the tab switch itself runs after this listener, so redraw on the next tick
     document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTimeout(renderJump, 0)));
     renderJump();
   }
-  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goToFold(b.dataset.goto)));
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => window.goToFold(b.dataset.goto, b.dataset.goTarget)));
+  const menus = [...document.querySelectorAll(".bar-menu")];
+  document.addEventListener("click", (e) => {
+    menus.forEach((menu) => {
+      if (e.target.closest(".bar-menu") !== menu || e.target.closest(".bar-menu__list")) menu.open = false;
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    menus.filter((menu) => menu.open).forEach((menu) => {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    });
+  });
 
   syncFoldAll();
   window.afterSync();

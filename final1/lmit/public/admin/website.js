@@ -5,7 +5,11 @@ import { h, ic, pageHead, field, selectField, toggle, btn, toast, setDirty, clea
 import { pickName } from './format.js';
 import { imageField, imgEl, pickImages, altOf } from './media-ui.js';
 
-const SUBS = ['screen', 'hours', 'business', 'home', 'announcement', 'search'];
+const SETTINGS_GROUPS = [
+  { key: 'group_public_pages', ids: ['home', 'announcement', 'screen', 'search'] },
+  { key: 'group_cafe_details', ids: ['business', 'hours'] },
+];
+const SUBS = SETTINGS_GROUPS.flatMap(({ ids }) => ids);
 const ICONS = ['friends', 'calm', 'oxygen', 'bean', 'leaf', 'cup'];
 const DAY_ORDER = [6, 0, 1, 2, 3, 4, 5];
 
@@ -317,7 +321,12 @@ export default {
   async mount(root, route) {
     const sub = SUBS.includes(route.parts[0]) ? route.parts[0] : 'home';
     const { settings } = await api.get('/api/admin/settings');
-    const nav = h('nav', { class: 'subnav', 'aria-label': t('nav_website') }, SUBS.map((x) => h('a', { href: `#/website/${x}`, class: 'subnav-link', 'aria-current': x === sub ? 'page' : null }, t(`ws_${x}`))));
+    const nav = h('nav', { class: 'website-groups', 'aria-label': t('nav_website') },
+      SETTINGS_GROUPS.map(({ key, ids }) => h('div', { class: 'website-group' },
+        h('p', { class: 'feature-group-title' }, t(key)),
+        h('div', { class: 'website-group-links' }, ids.map((x) => h('a', {
+          href: `#/website/${x}`, class: 'subnav-link', 'aria-current': x === sub ? 'page' : null,
+        }, t(`ws_${x}`)))))));
     const body = h('div', { class: 'ws-body' });
     root.append(pageHead(t('nav_website')), nav, body);
     if (sub === 'screen') screenSettings(body, settings);

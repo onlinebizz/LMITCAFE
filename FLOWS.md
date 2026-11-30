@@ -1,5 +1,12 @@
 # LMIT migration checks
 
+## Saved designs and feature navigation
+
+- Open an older Heritage draft, a named Saved template, an added Heritage template and a design JSON. Each must get the current layout, logo, photos and QR editors while keeping its existing choices; opening one design must not inherit settings from another.
+- Save a standard sheet with customized layout and QR settings, change those settings, then open the saved look. Style and QR should restore; item names and prices should not change. Export an added Heritage template, and import it into a fresh browser with no matching preset ID. Check orientation, logo, QR, Preview, Compare, print and reload.
+- In Menu Studio, use Templates for originals and saved copies, Design and Content for editing groups, and File for open, export, compare and approve. Test search and shortcuts at desktop and 375px.
+- In Owner Dashboard, use Menu, Website, Preview and Account groups on desktop and in mobile More. Verify the same destinations in Arabic and English, including deep links into Website settings. Home, phone menu and counter remain customer-facing, with no owner controls.
+
 ## Menu Studio editor
 
 - On every Heritage concept, switch Page orientation above Preview between Vertical and Horizontal. Check that all products, photos, and QR codes fit, that Compare and saved designs use the chosen orientation, and that an exported PDF uses the matching A4 paper. Test original, small, and big logos on both pages; verify that other sheet templates keep their settings. On mobile, use All Heritage options to jump to Photos, Colours, or Items & prices.
