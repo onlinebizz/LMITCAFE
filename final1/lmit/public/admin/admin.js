@@ -170,6 +170,7 @@ function openMore() {
       item('site', t('open_screen'), null, screenHref()),
       item('external', t('open_customer_menu'), null, siteHref()),
       item('menu_items', t('open_sheet'), null, sheetHref()),
+      item('menu_items', t('open_heritage'), null, '/heritage/'),
       item('globe', t('lang_other'), () => { d.close(); switchLang(); }),
       item('logout', t('sign_out'), () => { d.close(); signOut(); })),
   });
@@ -188,6 +189,7 @@ function buildShell() {
       h('a', { class: 'side-link', href: screenHref(), target: '_blank', rel: 'noopener' }, ic('site'), h('span', { class: 'nl-text' }, t('open_screen'))),
       h('a', { class: 'side-link', href: siteHref(), target: '_blank', rel: 'noopener' }, ic('external'), h('span', { class: 'nl-text' }, t('open_customer_menu'))),
       h('a', { class: 'side-link', href: sheetHref(), target: '_blank', rel: 'noopener' }, ic('menu_items'), h('span', { class: 'nl-text' }, t('open_sheet'))),
+      h('a', { class: 'side-link', href: '/heritage/', target: '_blank', rel: 'noopener' }, ic('menu_items'), h('span', { class: 'nl-text' }, t('open_heritage'))),
       h('button', { type: 'button', class: 'side-link', on: { click: switchLang } }, ic('globe'), h('span', { class: 'nl-text' }, t('lang_other'))),
       h('button', { type: 'button', class: 'side-link', on: { click: signOut } }, ic('logout'), h('span', { class: 'nl-text' }, t('sign_out')))));
   const top = h('header', { class: 'topbar' },
@@ -211,14 +213,17 @@ function endSession(message) {
   showLogin(app, { message, done: startApp });
 }
 
-// The menu sheet sends signed out visitors here with ?next=sheet. Only that
-// one fixed target is honoured, so the parameter cannot redirect elsewhere.
-function wantsSheet() {
-  return new URLSearchParams(location.search).get('next') === 'sheet';
+// The menu sheet and Heritage Studio send signed out visitors here with
+// ?next=sheet or ?next=heritage. Only those fixed targets are honoured, so the
+// parameter cannot redirect elsewhere.
+const STUDIO_TARGETS = { sheet: '/sheet/', heritage: '/heritage/' };
+function wantsStudio() {
+  const next = new URLSearchParams(location.search).get('next');
+  return Object.hasOwn(STUDIO_TARGETS, next) ? STUDIO_TARGETS[next] : '';
 }
 
 function startApp(u) {
-  if (wantsSheet()) { location.replace('/sheet/'); return; }
+  if (wantsStudio()) { location.replace(wantsStudio()); return; }
   user = u;
   app.className = 'shell';
   if (!location.hash || location.hash === '#') location.hash = '#/overview';
