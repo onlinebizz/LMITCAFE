@@ -162,18 +162,18 @@ img.hd-scene { width: 100%; object-fit: cover; border-radius: 1.5mm; }
 }
 .fr--tile { border: .3mm solid var(--soft); border-radius: 4mm; }
 .fr--ink { background: var(--panel); }
-.fr-ink { position: absolute; inset: 0; color: var(--ink); pointer-events: none; }
-.fr-ink .art { width: 100%; height: 100%; }
+.frs-ink { position: absolute; inset: 0; color: var(--ink); pointer-events: none; }
+.frs-ink .art { width: 100%; height: 100%; }
 .fr--stamp {
   border: 1.5mm dotted var(--paper);
   box-shadow: inset 0 0 0 1.3mm var(--panel), inset 0 0 0 1.55mm var(--accent);
   padding: calc(6mm * var(--k)) calc(6.5mm * var(--k)) calc(5mm * var(--k));
 }
 .fr--qatt { padding-top: calc(10mm * var(--k)); padding-bottom: calc(9mm * var(--k)); }
-.fr-qatt { position: absolute; left: 0; right: 0; height: calc(5mm * var(--k)); overflow: hidden; }
-.fr-qatt .art { width: 100%; height: 100%; }
-.fr-qatt--top { top: 0; }
-.fr-qatt--bottom { bottom: 0; }
+.frs-qatt { position: absolute; left: 0; right: 0; height: calc(5mm * var(--k)); overflow: hidden; }
+.frs-qatt .art { width: 100%; height: 100%; }
+.frs-qatt--top { top: 0; }
+.frs-qatt--bottom { bottom: 0; }
 .fr--brass { background: transparent; border: .3mm solid var(--accent); outline: .3mm solid var(--accent); outline-offset: -1.6mm; padding: calc(6mm * var(--k)); }
 .fr--none { background: transparent; padding: 0; }
 

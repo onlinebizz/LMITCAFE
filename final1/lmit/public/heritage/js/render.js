@@ -69,8 +69,8 @@ function itemRow(d, it, i) {
 
 function section(d, sec, slot, index, uploads, extra = "") {
   const items = (sec.items || []).filter((it) => !d.hidden.includes(it.key));
-  const frame = d.frame === "ink" ? `<span class="fr-ink">${frameSvg(d.seed + index, d.rough)}</span>` : "";
-  const edges = d.frame === "qatt" ? `<span class="fr-qatt fr-qatt--top">${qattStrip(d.seed, 40)}</span><span class="fr-qatt fr-qatt--bottom">${qattStrip(d.seed + 1, 40)}</span>` : "";
+  const frame = d.frame === "ink" ? `<span class="frs-ink">${frameSvg(d.seed + index, d.rough)}</span>` : "";
+  const edges = d.frame === "qatt" ? `<span class="frs-qatt frs-qatt--top">${qattStrip(d.seed, 40)}</span><span class="frs-qatt frs-qatt--bottom">${qattStrip(d.seed + 1, 40)}</span>` : "";
   const spot = d.layout.spotsOn ? art("spot", d.spots[slot], d, uploads, "spot") : "";
   const body = sec.note !== undefined
     ? `<div class="note"><p lang="ar" dir="rtl">${esc(sec.noteAr)}</p><p>${esc(sec.note)}</p></div>`
