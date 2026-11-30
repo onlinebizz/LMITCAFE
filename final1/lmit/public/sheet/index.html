@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/sheet/css/studio.css?v=tool-groups">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
 <link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-format">
-<link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-format">
+<link rel="stylesheet" href="/sheet/css/heritage.css?v=clear-switch">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -245,10 +245,10 @@
       </section>
       <section class="group">
         <h2 class="group__title">Long categories</h2>
-        <p class="group__hint">When a category runs into the next column, One heading keeps a single title and lines the rows up beside it. Repeat heading adds the title again with "continued".</p>
+        <p class="group__hint">Drinks pages name the category in each column. On Original sheets, you can show it only once. The continued marker is optional.</p>
         <div class="seg" data-opt="contHead" role="group" aria-label="Long categories">
           <button data-value="once">One heading</button>
-          <button data-value="repeat">Repeat heading</button>
+          <button data-value="repeat">Show “continued”</button>
         </div>
       </section>
       </div>
@@ -1021,7 +1021,7 @@
   <main class="stage">
     <div class="stage__bar">
       <div class="stage__left">
-        <div class="stage__meta" id="stageMeta">A4 · 4 pages</div>
+        <div class="stage__meta" id="stageMeta" tabindex="-1">A4 · 4 pages</div>
         <button class="check-chip" id="checkChip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="checks" title="Design check: what to look at before printing">Checking</button>
       </div>
       <p class="stage__hint" id="printHint">Saving a PDF? Set margins to None. The ground prints even with background graphics off.</p>
@@ -1091,11 +1091,11 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=saved-template-sync"></script>
+<script src="/sheet/js/app.js?v=clear-switch"></script>
 <script src="/sheet/js/quick.js?v=heritage-format"></script>
 <script src="/sheet/js/panel.js?v=tool-groups"></script>
 <script src="/sheet/js/check.js?v=heritage-format"></script>
 <script src="/sheet/js/mobile.js?v=tool-groups"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=saved-template-sync"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=clear-switch"></script>
 </body>
 </html>

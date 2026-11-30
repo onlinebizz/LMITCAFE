@@ -1,5 +1,11 @@
 # LMIT migration checks
 
+## Template switching and legibility
+
+- In Design → Page and spacing, choose Beverages + desserts. Enable both brew panels and a Heritage background drawing, then switch to Easy Read. Both languages in the green category headers must stay sharp, with no glow in Preview or Print. When drinks flow into a second column, it should have a readable category label and no dropped or repeated items.
+- Scroll deep into a design and open its item editor. Switch to a ready-made, Heritage, or saved template. The editor closes, the preview returns to page one and the active design name updates. On a phone, choosing a template shows Preview right away.
+- Apply a saved Heritage template, then switch to an original concept. The active name is the new concept, not the saved template. Check page orientation, logo, and QR edits, Undo and reopening the saved copy. Neither the original concepts nor the menu data may be overwritten.
+
 ## Saved designs and feature navigation
 
 - Open an older Heritage draft, a named Saved template, an added Heritage template and a design JSON. Each must get the current layout, logo, photos and QR editors while keeping its existing choices; opening one design must not inherit settings from another.

@@ -16,6 +16,7 @@ const state = {
   editTarget: "beverages",
   styleTarget: "both",
   preset: "classic",
+  templateName: null,
   paper: "a4",
   lang: "both",
   numbers: false,
@@ -289,9 +290,8 @@ function footer({ contact = true, showQr = state.qr, editable = false, qrSetting
 
 function catSection(cat, continuation) {
   const card = isHot(cat) && state.hotMode ? ` data-card="true"` : "";
-  // "once": a category that runs on keeps one heading. In the next column on
-  // the same page the heading keeps its space but is not shown, so the rows
-  // line up with the first column. On a new page it shows, without a label.
+  // Original sheets keep aligned rows across columns. A drinks-page column
+  // may start much higher than the preceding category, so always name it.
   const repeat = state.contHead === "repeat";
   const cont = continuation && repeat ? `<span class="s-cont">continued</span>` : "";
   const sec = document.createElement("section");
@@ -612,7 +612,7 @@ function paginateDuo(kind, compact = false) {
         row.remove();
         if (!list.children.length) list.parentElement.remove();
         snug(content.children[col], content);
-        let where = "same";
+        let where = "column";
         if (col < lastCol) {
           col += 1;
         } else {
@@ -840,7 +840,7 @@ function build(preset) {
 const RENDERERS = new Proxy({}, { get: (_, id) => () => build(String(id)) });
 
 function applyPreset(id) {
-  applyStyle({ ...lookOf(id), preset: id, approved: false });
+  applyStyle({ ...lookOf(id), preset: id, templateName: null, approved: false });
 }
 
 function applyStyle(style) {
@@ -928,9 +928,25 @@ function scaleSheetWrap(w, z) {
 
 /* ---------------- controls ---------------- */
 
+function showTemplatePreview(name) {
+  if (typeof closeBar === "function") closeBar();
+  state.zoom = null;
+  syncUI();
+  saveEdits(true);
+  if (window.matchMedia("(max-width: 980px)").matches) {
+    window.setMobileView?.("preview", { keepScroll: true });
+    window.scrollTo(0, 0);
+    byId("stageMeta").focus({ preventScroll: true });
+  }
+  const canvas = byId("canvas");
+  canvas.scrollTop = 0;
+  canvas.scrollLeft = 0;
+  toast(`${name} is on the preview.`);
+}
+
 function renderPresets() {
   byId("presets").innerHTML = PRESETS.map(
-    (p, i) => `<button class="preset${p.id === state.preset ? " is-active" : ""}" data-preset="${p.id}">
+    (p, i) => `<button class="preset${p.id === state.preset ? " is-active" : ""}" data-preset="${p.id}" aria-pressed="${p.id === state.preset}">
       <span class="preset__num">${String(i + 1).padStart(2, "0")}</span>
       <span><span class="preset__name">${esc(p.name)}</span><span class="preset__note">${esc(p.note)}</span></span>
       <span class="preset__sw" data-ground="${lookOf(p.id).ground}" data-accent="${lookOf(p.id).accent}" data-cat-style="${lookOf(p.id).catStyle}" aria-hidden="true"><i></i></span>
@@ -939,12 +955,13 @@ function renderPresets() {
 
   byId("presets").querySelectorAll(".preset").forEach((b) =>
     b.addEventListener("click", () => {
+      const id = b.dataset.preset;
       saveEdits(true);
-      applyPreset(b.dataset.preset);
-      state.zoom = null;
-      syncUI();
-      saveEdits(true);
-      toast(`${PRESETS.find((p) => p.id === state.preset).name} applied${stylesBothSections() ? " to both sections" : ""}.`);
+      applyPreset(id);
+      showTemplatePreview(PRESETS.find((p) => p.id === state.preset).name);
+      if (!window.matchMedia("(max-width: 980px)").matches) {
+        byId("presets").querySelector(`[data-preset="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+      }
     })
   );
 }
@@ -955,7 +972,7 @@ function renderPresets() {
    Storage can be blocked (a preview frame, private mode); then edits simply
    last for the session. A file export carries a design to another device. */
 const STORE_KEY = "lmit-sheet-v1";
-const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "paper", "lang", "numbers", "noteOn", "showPlace",
+const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "templateName", "paper", "lang", "numbers", "noteOn", "showPlace",
   "tagline", "taglineText", "socialIG", "socialTT", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos", "showHours", "feature", "approved", "itemDescriptions",
   ...Object.keys(BREW_DEFAULTS), ...Object.keys(DUO_DEFAULTS), "editTarget"];
 const PROFILE_KEYS = DESIGN_KEYS.filter((key) => !["menuFormat", "editTarget"].includes(key));
@@ -1183,15 +1200,16 @@ function currentLook() {
   return look;
 }
 
-function applySavedLook(look) {
+function applySavedLook(look, name = null) {
   // Apply only supported design settings, never menu content or the editing scope.
   const keys = Object.keys(currentLook()).filter((key) => key !== "qrText");
   const preset = availablePreset(look.preset, look.heritage);
   Object.assign(state, lookOf(preset));
   keys.forEach((key) => {
-    if (look[key] != null) state[key] = look[key];
+  if (look[key] != null) state[key] = look[key];
   });
   state.preset = preset;
+  state.templateName = name;
   state.approved = false;
   if (!Object.hasOwn(PAPER, state.paper)) state.paper = "a4";
   for (const key of ["qrUrl", "qrCapEn", "qrCapAr"]) {
@@ -1239,11 +1257,12 @@ function wireMine() {
       const d = mine[+apply.dataset.mine];
       if (!d) return;
       saveEdits(true);
-      applySavedLook(d.look);
-      state.zoom = null;
-      syncUI();
-      saveEdits(true);
-      toast(`${d.name} applied.`);
+      applySavedLook(d.look, d.name);
+      showTemplatePreview(d.name);
+      renderMine();
+      if (!window.matchMedia("(max-width: 980px)").matches) {
+        byId("mineList").querySelector(`[data-mine="${apply.dataset.mine}"]`)?.focus({ preventScroll: true });
+      }
     }
     if (del) {
       const [gone] = mine.splice(+del.dataset.mineDel, 1);
@@ -1740,7 +1759,8 @@ function syncUI() {
   syncBools();
   byId("hotMode").checked = state.hotMode;
   syncSocialSwitches();
-  byId("barTitle").textContent = `${state.menuFormat === "duo" ? `${SCOPE_LABEL[activeScope()]} · ` : ""}${PRESETS.find((p) => p.id === state.preset).name}`;
+  const activeDesign = state.templateName || window.templateDisplayName?.() || PRESETS.find((p) => p.id === state.preset).name;
+  byId("barTitle").textContent = `${state.menuFormat === "duo" && !heritageDesignOn() ? `${SCOPE_LABEL[activeScope()]} · ` : ""}${activeDesign}`;
   byId("approveBtn").textContent = state.approved ? "Approved" : "Approve design";
   byId("approveBtn").classList.toggle("is-approved", state.approved);
   renderCanvas();

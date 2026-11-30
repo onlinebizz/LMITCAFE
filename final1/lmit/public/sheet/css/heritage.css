@@ -442,21 +442,14 @@ body.hs-on .group.hs-sheet-only { display: none; }
 .sheet .hxs--rule.hxs--spot .art .ln { stroke-width: 4.5; }
 .sheet .hxs--rule.hxs--spot .art .th { stroke-width: 3; }
 
-/* The drawing behind the menu stays where it is, but the lines break around
-   the products: names, Arabic, prices and descriptions get a halo in the
-   paper colour, so the text reads cleanly over the drawing. */
-.sheet:has(.hx-scene) :is(.s-name, .s-ar, .s-duo-desc, .s-original-desc, .s-cat-head h2, .s-ar-title, .s-cont),
-.sheet:has(.hx-scene):not([data-chip="solid"]) .s-price {
-  text-shadow:
-    0.45mm 0 0.2mm var(--paper), -0.45mm 0 0.2mm var(--paper), 0 0.45mm 0.2mm var(--paper), 0 -0.45mm 0.2mm var(--paper),
-    0.32mm 0.32mm 0.2mm var(--paper), -0.32mm 0.32mm 0.2mm var(--paper), 0.32mm -0.32mm 0.2mm var(--paper), -0.32mm -0.32mm 0.2mm var(--paper),
-    0 0 1mm var(--paper), 0 0 1.6mm var(--paper), 0 0 2.2mm var(--paper);
+/* Mute the drawing behind text, not the glyphs. A blur on paper-coloured
+   type wipes out the Arabic joins and English counters on a solid title band. */
+.sheet:has(.hx-scene):not([data-cat-style="band"]) .s-cat:not([data-card="true"]) > .s-cat-head,
+.sheet:has(.hx-scene) :is(.s-duo-content .s-duo-row, .s-grid .s-item) {
+  background-color: color-mix(in srgb, var(--paper) 84%, transparent);
 }
-.sheet:has(.hx-scene) .s-cur { filter: drop-shadow(0 0 0.35mm var(--paper)) drop-shadow(0 0 0.8mm var(--paper)); }
-/* behind each drinks row the drawing fades further, so prices and names sit
-   on calm paper while the drawing still shows between and around them */
-.sheet:has(.hx-scene) :is(.s-duo-content .s-duo-row, .s-grid .s-item) { background: color-mix(in srgb, var(--paper) 72%, transparent); }
-/* a carded category has its own solid ground, so it needs neither */
-.sheet:has(.hx-scene) .s-cat[data-card="true"] :is(.s-name, .s-ar, .s-duo-desc, .s-original-desc, .s-cat-head h2, .s-ar-title, .s-cont, .s-price) { text-shadow: none; }
+/* Cards and filled title bands already have their own ground. */
 .sheet:has(.hx-scene) .s-cat[data-card="true"] :is(.s-duo-row, .s-item) { background: none; }
-.sheet:has(.hx-scene) .s-cat[data-card="true"] .s-cur { filter: none; }
+.hs-card__options { color: var(--cream-dim); font-size: 12px; }
+.hs-card__options > summary { cursor: pointer; padding-block: 7px; }
+.hs-card__options .hs-card__sw { margin-block: 3px 8px; }

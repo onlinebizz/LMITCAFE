@@ -35,6 +35,7 @@ const OLD_KEY = "lmit-heritage-v1";
 const isHeritage = (id) => id === "heritage" || /^h-/.test(String(id || ""));
 const active = () => isHeritage(state.preset);
 const studioEntry = () => PRESETS.find((p) => p.id === "heritage");
+window.templateDisplayName = () => state.preset === "heritage" && state.heritage ? designLabel(state.heritage) : "";
 
 /* ---------------- the sheet's functions, wrapped ---------------- */
 
@@ -677,6 +678,7 @@ window.applyPreset = function applyPreset(id) {
   if (entry && entry.heritage) state.heritage = normal(clone(entry.heritage));
   else ensureDesign();
   state.preset = id;
+  state.templateName = null;
   state.approved = false;
 };
 
@@ -687,9 +689,9 @@ window.currentLook = function currentLook() {
   return look;
 };
 
-window.applySavedLook = function applySavedLook(look) {
+window.applySavedLook = function applySavedLook(look, name) {
   const previous = state.preset;
-  orig.applySavedLook(look);
+  orig.applySavedLook(look, name);
   if (active()) {
     if (!isHeritage(previous)) state.heritageReturn = previous;
     const design = look.heritage || PRESETS.find((p) => p.id === state.preset)?.heritage;
@@ -729,10 +731,8 @@ function backToSheet() {
   const back = state.heritageReturn && !isHeritage(state.heritageReturn) && PRESETS.some((p) => p.id === state.heritageReturn) ? state.heritageReturn : "classic";
   saveEdits(true);
   state.preset = back;
-  state.zoom = null;
-  syncUI();
-  saveEdits(true);
-  toast(`Back to ${PRESETS.find((p) => p.id === back).name}. Your heritage design is kept in Heritage designs.`);
+  state.templateName = null;
+  showTemplatePreview(PRESETS.find((p) => p.id === back).name);
 }
 
 function useHeritage(mutate, message) {
@@ -740,11 +740,10 @@ function useHeritage(mutate, message) {
   if (!active()) state.heritageReturn = state.preset;
   ensureDesign();
   mutate(state.heritage);
-  if (!active()) state.preset = "heritage";
+  state.preset = "heritage";
+  state.templateName = null;
   state.approved = false;
-  state.zoom = null;
-  syncUI();
-  saveEdits(true);
+  showTemplatePreview(designLabel(state.heritage));
   if (message) toast(message);
 }
 
@@ -942,11 +941,13 @@ function choosePanel() {
       <div class="hs-card__body">
         <h3 class="hs-card__name">${hesc(c.name)}</h3>
         <p class="hs-card__note">${hesc(c.note)}</p>
-        <div class="hs-card__sw">${sw}</div>
         <div class="hs-card__acts">
-          <button type="button" class="quick__b" data-hconcept="${c.id}">${isOn ? "Reset to original concept" : "Edit this template"}</button>
-          <button type="button" class="quick__b" data-htpl-concept="${c.id}" aria-pressed="${Boolean(added)}">${added ? "In Ready made designs" : "Add to Ready made designs"}</button>
+          <button type="button" class="quick__b" data-hconcept="${c.id}">${isOn && state.preset === "heritage" && !state.templateName ? "Reset to original concept" : "Use this template"}</button>
         </div>
+        <details class="hs-card__options"><summary>Palette &amp; library options</summary>
+          <div class="hs-card__sw">${sw}</div>
+          <button type="button" class="quick__b" data-htpl-concept="${c.id}" aria-pressed="${Boolean(added)}">${added ? "In Ready made designs" : "Add to Ready made designs"}</button>
+        </details>
       </div>
     </article>`;
   }).join("");
@@ -971,7 +972,7 @@ function templatesPanel() {
       <button type="button" class="btn" data-hact="addtpl">Add</button>
     </div>` : `<p class="note note--tight">Choose a concept first, then add it here.</p>`}
     <div class="mine">${list.length ? list.map((p) => `<div class="mine__row">
-        <button type="button" class="mine__apply" data-htpl-use="${p.id}">${hesc(p.name)}<small>${hesc(designLabel(p.heritage))} · A4 portrait</small></button>
+        <button type="button" class="mine__apply" data-htpl-use="${p.id}">${hesc(p.name)}<small>${hesc(designLabel(p.heritage))} · A4 ${p.heritage.layout?.orientation === "landscape" ? "landscape" : "portrait"}</small></button>
         <button type="button" class="ed__btn ed__btn--del" data-htpl-del="${p.id}" aria-label="Remove ${hesc(p.name)} from Ready made designs">×</button>
       </div>`).join("") : `<p class="note note--tight">None added yet. Ready made designs shows only the sheet designs.</p>`}</div>`;
 }
@@ -1241,7 +1242,22 @@ function onClick(e) {
   }
   if (ds.hconcept) {
     const look = fromConcept(ds.hconcept, ds.hpalette);
-    useHeritage((d) => { applyLook(look, d); d.seed = newSeed(); }, `${conceptName(ds.hconcept)} is on the canvas. Nothing is kept or approved until you choose.`);
+    const reset = !ds.hpalette && state.preset === "heritage" && !state.templateName && state.heritage?.concept === ds.hconcept;
+    useHeritage((d) => {
+      const { orientation } = d.layout;
+      const { logoSize } = d.header;
+      const { qrPages } = d;
+      applyLook(look, d);
+      if (!reset) {
+        d.layout.orientation = orientation;
+        d.header.logoSize = logoSize;
+        d.qrPages = qrPages;
+      }
+      d.seed = newSeed();
+    });
+    if (!window.matchMedia("(max-width: 980px)").matches) {
+      $(`[data-hconcept="${CSS.escape(ds.hconcept)}"]:not([data-hpalette])`)?.focus({ preventScroll: true });
+    }
     return;
   }
   if (ds.htplConcept) {
@@ -1261,10 +1277,7 @@ function onClick(e) {
   if (ds.htplUse) {
     saveEdits(true);
     applyPreset(ds.htplUse);
-    state.zoom = null;
-    syncUI();
-    saveEdits(true);
-    toast(`${PRESETS.find((p) => p.id === ds.htplUse).name} applied.`);
+    showTemplatePreview(PRESETS.find((p) => p.id === ds.htplUse).name);
     return;
   }
   if (ds.htplDel) {
@@ -1336,7 +1349,10 @@ function onClick(e) {
       const input = byId("hsTplName");
       const name = (input && input.value.trim()) || `Heritage ${PRESETS.filter((p) => /^h-/.test(p.id)).length + 1}: ${conceptName(state.heritage.concept)}`;
       const id = addTemplate(name, state.heritage);
-      if (active()) state.preset = id;
+      if (active()) {
+        state.preset = id;
+        state.templateName = null;
+      }
       syncUI();
       saveEdits(true);
       toast(`${name} added to Ready made designs, in Start here.`);
