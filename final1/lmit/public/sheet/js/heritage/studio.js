@@ -292,7 +292,7 @@ window.snapshot = function snapshot() {
   data.heritage = state.heritage || null;
   data.heritageReturn = state.heritageReturn || null;
   data.heritageTouch = state.heritageTouch || null;
-  if (exporting) data.heritageUploads = usedUploads([state.heritage, ...PRESETS.map((p) => p.heritage)]);
+  if (exporting) data.heritageUploads = usedUploads([state.heritage, ...PRESETS.map((p) => p.heritage), CATEGORIES]);
   return JSON.stringify(data);
 };
 
@@ -1013,6 +1013,34 @@ async function addFiles(files) {
   if (added) toast(`${added} picture${added > 1 ? "s" : ""} added. Choose where to use ${added > 1 ? "them" : "it"}.`);
   renderPanels(true);
 }
+
+/* Own photos for menu items on the sheet's photo pages. The item keeps only
+   the picture id; the picture itself stays in this browser with the other
+   uploads, and Export carries it along. */
+window.sheetUploadSrc = (id) => UPLOADS.get(id)?.src || "";
+window.pickItemPhoto = (it, done) => {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.addEventListener("change", async () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    try {
+      const img = await readImage(f);
+      const u = { id: uid(), name: (it.en || f.name.replace(/\.[a-z0-9]+$/i, "")).slice(0, 60) || "Picture", ...img, at: Date.now() };
+      UPLOADS.set(u.id, u);
+      await uploadPut(u).catch(() => toast("Pictures cannot be stored in this browser, so this one lasts for this visit."));
+      it.sheetUpload = u.id;
+      it.sheetPhotoHidden = false;
+      done();
+      renderPanels(true);
+      toast(`New photo for ${it.en || it.ar}. Original photo puts the menu photo back.`);
+    } catch {
+      toast(`${f.name} could not be read as a picture.`);
+    }
+  });
+  input.click();
+};
 
 async function removeUpload(id) {
   if (!confirm("Delete this picture? Designs that use it will show nothing in its place.")) return;

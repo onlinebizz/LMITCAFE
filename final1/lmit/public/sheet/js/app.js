@@ -109,6 +109,11 @@ function catalogPhoto(image) {
 }
 
 function itemPhoto(it) {
+  // the owner's own photo for this item, uploaded in the sheet (kept in this browser)
+  if (it.sheetUpload && window.sheetUploadSrc) {
+    const own = window.sheetUploadSrc(it.sheetUpload);
+    if (own) return own;
+  }
   if (typeof it.photo === "string" && /^\/media\/[a-f0-9]+-(\d+|orig)\.(webp|png|jpg|jpeg|avif|gif)$/.test(it.photo)) return it.photo;
   const supplied = it.photo === undefined ? it.img : it.photo?.startsWith?.(DUO_ASSETS) ? it.photo.slice(DUO_ASSETS.length) : null;
   return Object.values(PHOTO_CROPS).some((name) => `${name}.webp` === supplied) ? DUO_ASSETS + supplied : "";

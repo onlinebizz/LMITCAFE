@@ -18,8 +18,11 @@ function qItemHTML(it, ci, ii) {
   const tag = TAGS[it.tag] ? TAGS[it.tag].en : "No label";
   const list = CATEGORIES[ci].items;
   const dessertFields = dessertPlacementFields(CATEGORIES[ci], ci, ii, `quick-${ci}-${ii}`);
-  const photoControl = usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos) && itemPhoto(it)
-    ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "";
+  const photoPage = usesPhotoPages() && (isDesserts(CATEGORIES[ci]) || state.beveragePhotos);
+  const photoControl = !photoPage ? "" : (itemPhoto(it)
+    ? `<button class="qbar__b${it.sheetPhotoHidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!it.sheetPhotoHidden}">Show photo</button>` : "") +
+    (window.pickItemPhoto ? `<button class="qbar__b" data-q="itemUpload">${itemPhoto(it) ? "Change photo" : "Add photo"}</button>` : "") +
+    (it.sheetUpload ? `<button class="qbar__b" data-q="itemUploadClear">Original photo</button>` : "");
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
     <div class="qbar__fields">
       <input class="qbar__in" data-qf="en" value="${esc(it.en)}" placeholder="Name" aria-label="Name">
@@ -226,6 +229,12 @@ function onBarClick(e) {
       return afterQuick();
     case "itemPhoto":
       it.sheetPhotoHidden = !it.sheetPhotoHidden;
+      return afterQuick();
+    case "itemUpload":
+      if (window.pickItemPhoto) window.pickItemPhoto(it, afterQuick);
+      return;
+    case "itemUploadClear":
+      delete it.sheetUpload;
       return afterQuick();
     case "up":
     case "down": {
