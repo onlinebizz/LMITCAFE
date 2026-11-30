@@ -544,27 +544,50 @@ function paginateDuo(kind, compact = false) {
     if (!content.children.length) content.innerHTML = '<div class="s-duo-column"></div>'.repeat(beverageCols);
     return content;
   };
-  for (const cat of kind === "beverages" ? drinks : []) {
+  // A column that misses by a hair closes its row spacing a little (never the
+  // type) so the last drink stays with its category instead of moving on.
+  const SNUG = 4;
+  const snug = (column, content) => {
+    for (let level = 0; level <= SNUG; level += 1) {
+      if (level) column.dataset.snug = String(level);
+      else delete column.dataset.snug;
+      if (fits(content)) return;
+    }
+    delete column.dataset.snug;
+  };
+  // A heading that would break its title over two lines puts the Arabic on
+  // its own line instead, so each title stays whole at its own size.
+  const fitHead = (sec) => {
+    const head = sec.querySelector(".s-cat-head");
+    if (!head) return;
+    head.dataset.head = "line";
+    if (head.scrollWidth > head.clientWidth + 1) head.dataset.head = "stack";
+    if (head.scrollWidth > head.clientWidth + 1) head.dataset.head = "wrap";
+  };
+  const placeDrinks = (cat, startCol) => {
     const firstCol = !stacked && isCold(cat) && beverageCols > 1 ? groupWidth : 0;
     const lastCol = stacked || firstCol ? beverageCols - 1 : groupWidth - 1;
-    let col = stacked ? stackCol : firstCol;
+    let col = stacked ? stackCol : startCol ?? firstCol;
     let index = stacked ? stackIndex : 0;
     let content = drinkPage(index);
     const section = (continuation = false) => {
       const sec = catSection(cat, continuation);
       content.children[col].append(sec);
+      fitHead(sec);
       return sec.querySelector(".s-items");
     };
     let list = section();
     for (const entry of visible(cat)) {
       list.insertAdjacentHTML("beforeend", rows(cat, [entry]));
       fitDrinkCaption(list.lastElementChild);
+      if (!fits(content)) snug(content.children[col], content);
       let moved = false;
       while (!fits(content) && (!moved || list.children.length > 1 || list.parentElement.previousElementSibling || col < lastCol)) {
         moved = true;
         const row = list.lastElementChild;
         row.remove();
         if (!list.children.length) list.parentElement.remove();
+        snug(content.children[col], content);
         if (col < lastCol) {
           col += 1;
         } else {
@@ -574,8 +597,29 @@ function paginateDuo(kind, compact = false) {
         list = section(true);
         list.append(row);
         fitDrinkCaption(row);
+        if (!fits(content)) snug(content.children[col], content);
       }
     }
+    return { index, col };
+  };
+  // Hot columns the hot drinks leave empty on the first page go to cold when
+  // cold would otherwise start a new page beside an empty column.
+  const warm = drinks.filter((cat) => !isCold(cat));
+  let hotUsed = warm.length ? -1 : groupWidth - 1;
+  for (const cat of kind === "beverages" ? drinks : []) {
+    const before = pages.length;
+    let { index, col } = placeDrinks(cat);
+    const coldStart = Math.min(groupWidth, hotUsed + 1);
+    if (!stacked && isCold(cat) && beverageCols > 1 && coldStart < groupWidth && pages.length > before) {
+      for (const art of pages.splice(before)) art.remove();
+      for (const sec of pages.flatMap((art) => [...art.querySelectorAll(".s-cat")]).filter((sec) => sec.dataset.cat === cat.id)) {
+        const column = sec.parentElement;
+        sec.remove();
+        delete column.dataset.snug;
+      }
+      ({ index, col } = placeDrinks(cat, coldStart));
+    }
+    if (!isCold(cat)) hotUsed = index ? groupWidth - 1 : Math.max(hotUsed, col);
     if (stacked) [stackIndex, stackCol] = [index, col];
   }
 

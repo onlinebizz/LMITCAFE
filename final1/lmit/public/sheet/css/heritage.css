@@ -402,3 +402,11 @@ body.hs-on .group.hs-sheet-only { display: none; }
 .hs-srcb__art { display: block; border-radius: 5px; background: var(--paper); color: var(--ink); padding: 4px; overflow: hidden; }
 .hs-srcb__art .art { width: 100%; height: 38px; }
 .hs-srcb__name { line-height: 1.3; }
+
+/* square drawings that match a heading (cup, iced cup, dallah, cake) */
+.sheet .hxs--spot .art { width: var(--spot, 7mm); height: auto; }
+.sheet .hxs--rule.hxs--spot .art { flex: none; width: var(--spot, 12mm); }
+.sheet .hxs--spot .art .ln { stroke-width: 6.5; }
+.sheet .hxs--spot .art .th { stroke-width: 4.5; }
+.sheet .hxs--rule.hxs--spot .art .ln { stroke-width: 4.5; }
+.sheet .hxs--rule.hxs--spot .art .th { stroke-width: 3; }

@@ -1166,3 +1166,22 @@
 
 /* the Menu and place lines beside the logo */
 .sheet[data-kicker="off"] .s-kicker { display: none; }
+
+/* A drinks column that misses by a hair closes its row spacing slightly
+   (the type keeps its size) so its last drink stays in place. */
+.sheet[data-duo="beverages"] .s-duo-column[data-snug="1"] .s-duo-row + .s-duo-row { margin-top: -0.4px; }
+.sheet[data-duo="beverages"] .s-duo-column[data-snug="2"] .s-duo-row + .s-duo-row { margin-top: -0.8px; }
+.sheet[data-duo="beverages"] .s-duo-column[data-snug="3"] .s-duo-row + .s-duo-row { margin-top: -1.2px; }
+.sheet[data-duo="beverages"] .s-duo-column[data-snug="4"] .s-duo-row + .s-duo-row { margin-top: -1.6px; }
+
+/* Drinks headings: measured on one line, then stacked with the Arabic on its
+   own line when the column is too narrow for both, instead of breaking words. */
+.sheet[data-duo] .s-cat-head[data-head="line"] > * { white-space: nowrap; flex-shrink: 0; }
+.sheet[data-duo] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) { flex-wrap: wrap; row-gap: 1mm; }
+.sheet[data-duo] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2 { flex: 1 1 auto; }
+.sheet[data-duo] .s-cat-head[data-head="stack"] h2 { white-space: nowrap; }
+.sheet[data-duo] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) .s-ar-title { flex: 1 0 100%; text-align: end; }
+.sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) .s-ar-title { flex: none; text-align: center; }
+.sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2 { flex: none; gap: 1.6mm; }
+.sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2::before,
+.sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2::after { width: 3mm; }
