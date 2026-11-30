@@ -138,6 +138,7 @@ const BASE_LOOK = {
   nameWeight: "regular",
   priceWeight: "regular",
   itemTypeSize: "standard",
+  priceSize: "standard",
   translationGap: "standard",
   descriptionSize: "standard",
   kicker: true

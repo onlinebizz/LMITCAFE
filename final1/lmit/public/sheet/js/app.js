@@ -60,7 +60,7 @@ const SHEET_ATTRS = [
   "preset", "ground", "scale", "density", "lang", "paper", "ar", "latin", "arfont", "price", "rules",
   "cols", "flow", "head", "logo", "frame", "catStyle", "accent", "lead", "arpos", "texture",
   "chip", "nameCase", "catGap", "ruleTone", "titleSize", "nameWeight", "priceWeight",
-  "itemTypeSize", "translationGap", "descriptionSize"
+  "itemTypeSize", "translationGap", "descriptionSize", "priceSize"
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -616,15 +616,32 @@ function paginateDuo(kind, compact = false) {
   for (const cat of kind === "beverages" ? drinks : []) {
     const before = pages.length;
     let { index, col } = placeDrinks(cat);
-    const coldStart = Math.min(groupWidth, hotUsed + 1);
-    if (!stacked && isCold(cat) && beverageCols > 1 && coldStart < groupWidth && pages.length > before) {
+    const undo = () => {
       for (const art of pages.splice(before)) art.remove();
       for (const sec of pages.flatMap((art) => [...art.querySelectorAll(".s-cat")]).filter((sec) => sec.dataset.cat === cat.id)) {
         const column = sec.parentElement;
         sec.remove();
-        delete column.dataset.snug;
+        snug(column, column.parentElement);
       }
-      ({ index, col } = placeDrinks(cat, coldStart));
+    };
+    if (!stacked && isCold(cat) && beverageCols > 1 && pages.length > before) {
+      // Cold would start a new page. First try a hot column left empty, then
+      // let cold begin under the hot drinks and run on across the page, so a
+      // larger text size keeps every drink on the page whenever it has room.
+      const coldStart = Math.min(groupWidth, hotUsed + 1);
+      const tries = [];
+      if (coldStart < groupWidth) tries.push(coldStart);
+      if (hotUsed >= 0 && hotUsed < groupWidth) tries.push(hotUsed);
+      let placed = false;
+      for (const start of tries) {
+        undo();
+        ({ index, col } = placeDrinks(cat, start));
+        if (pages.length === before) { placed = true; break; }
+      }
+      if (!placed && tries.length) {
+        undo();
+        ({ index, col } = placeDrinks(cat));
+      }
     }
     if (!isCold(cat)) hotUsed = index ? groupWidth - 1 : Math.max(hotUsed, col);
     if (stacked) [stackIndex, stackCol] = [index, col];

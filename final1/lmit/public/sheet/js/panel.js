@@ -181,7 +181,7 @@
     cats: () => join(seg("catStyle"), state.titleSize !== "m" && `${seg("titleSize")} titles`, state.nameCase === "caps" && "Capital names", state.nameWeight === "bold" && "Bold names", on(state.numbers, "Numbered")),
     lang: () => join(seg("lang"), state.lang === "both" && seg("lead")),
     detail: () =>
-      join(seg("price"), state.chip !== "none" && seg("chip"), state.priceWeight === "bold" && "Bold", state.rules === "none" ? "No rules" : state.ruleTone === "accent" && "Accent lines", on(state.leaders, "Leaders"), on(state.colRule, "Column lines")),
+      join(seg("price"), state.chip !== "none" && seg("chip"), state.priceWeight === "bold" && "Bold", state.priceSize && state.priceSize !== "standard" && `${seg("priceSize")} prices`, state.rules === "none" ? "No rules" : state.ruleTone === "accent" && "Accent lines", on(state.leaders, "Leaders"), on(state.colRule, "Column lines")),
     menu: () => {
       const cats = CATEGORIES.filter(inActiveSection);
       return join(`${cats.length} categories`, `${cats.reduce((n, c) => n + c.items.length, 0)} items`);

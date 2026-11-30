@@ -669,7 +669,7 @@ function copySectionStyle() {
   if (state.menuFormat !== "duo") return;
   const source = activeScope() === "desserts" ? "beverages" : "desserts";
   const copyKeys = ["ground", "accent", "tint", "texture", "frame", "watermark", "latin", "arfont", "scale",
-    "ar", "itemTypeSize", "descriptionSize", "nameCase", "nameWeight", "catStyle", "titleSize", "priceWeight", "chip", "rules", "ruleTone"];
+    "ar", "itemTypeSize", "descriptionSize", "nameCase", "nameWeight", "catStyle", "titleSize", "priceWeight", "priceSize", "chip", "rules", "ruleTone"];
   const look = profiles[source]?.design || PROFILE_DEFAULTS;
   const patch = Object.fromEntries(copyKeys.map((key) => [key, look[key] ?? PROFILE_DEFAULTS[key]]));
   if (copyKeys.every((key) => patch[key] === state[key])) return toast("Both sections already use these style settings.");
