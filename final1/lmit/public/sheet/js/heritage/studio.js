@@ -15,8 +15,9 @@
    Nothing is chosen or approved automatically. */
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
-import { SCENES, SPOTS, ORNAMENTS, draw } from "./art.js";
+import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
 import { renderPages, hydrate, fit } from "./render.js";
+import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -179,6 +180,73 @@ function removeTemplate(id) {
 
 const templateFor = (conceptId) => PRESETS.find((p) => /^h-/.test(p.id) && p.fromConcept === conceptId);
 
+/* ---------------- heritage touches for the sheet templates ----------------
+
+   Optional ornaments that any sheet template can wear. They are drawn in the
+   template's own accent and ink, sit in the page margins or faintly behind the
+   menu, and are layered under the template (z-index -1 inside the sheet's own
+   stacking context). Filled mastheads, bands and photos therefore cover them,
+   and no name, price or column moves. A template's own frame or watermark
+   takes precedence over the matching touch. */
+
+const TOUCH_OFF = { on: false, edge: "laurel", corners: "sprig", frame: "none", scene: "none", strength: 0.1, seed: 7 };
+const TOUCH_SETS = [
+  { id: "terraces", name: "Terraces", t: { edge: "laurel", corners: "sprig", frame: "none", scene: "terraces", strength: 0.09 } },
+  { id: "qatt", name: "Al Qatt", t: { edge: "band", corners: "stepped", frame: "none", scene: "none" } },
+  { id: "sketch", name: "Sketchbook", t: { edge: "sprig", corners: "bracket", frame: "hand", scene: "none" } },
+  { id: "dallah", name: "Dallah", t: { edge: "star", corners: "sprig", frame: "none", scene: "dallah", strength: 0.08 } },
+  { id: "quiet", name: "Quiet", t: { edge: "diamond", corners: "none", frame: "none", scene: "none" } }
+];
+const EDGES = [{ id: "none", name: "None" }, { id: "band", name: "Painted band" }, ...ORNAMENTS.filter((o) => o.id !== "qatt")];
+
+const touch = () => ({ ...TOUCH_OFF, ...(state.heritageTouch || {}) });
+
+/* a hand drawn frame in page units, so the wobble stays a pen wobble and
+   does not get stretched into bulges across a whole sheet */
+const handFrames = new Map();
+function handFrame(seed) {
+  if (handFrames.has(seed)) return handFrames.get(seed);
+  const r = rng(seed * 7919);
+  const W = 200, H = 285;
+  // each side is a run of short nearly straight strokes with a slight drift
+  const side = (x1, y1, x2, y2) => {
+    const n = 9;
+    let d = "";
+    for (let i = 1; i <= n; i += 1) {
+      const t = i / n;
+      const j = i === n ? 0 : (r() - 0.5) * 0.7;
+      const x = x1 + (x2 - x1) * t + (y1 === y2 ? 0 : j);
+      const y = y1 + (y2 - y1) * t + (x1 === x2 ? 0 : j);
+      d += ` L${x.toFixed(2)} ${y.toFixed(2)}`;
+    }
+    return d;
+  };
+  const box = (i) => `M${i} ${i}${side(i, i, W - i, i)}${side(W - i, i, W - i, H - i)}${side(W - i, H - i, i, H - i)}${side(i, H - i, i, i)}Z`;
+  const svg = `<svg class="art art--frame" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${box(0.6)}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${box(2.2)}" fill="none" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round" opacity="0.6" vector-effect="non-scaling-stroke"/></svg>`;
+  handFrames.set(seed, svg);
+  return svg;
+}
+
+function touchHtml() {
+  const t = touch();
+  if (!t.on) return "";
+  const parts = [];
+  if (t.scene !== "none") parts.push(`<span class="hx-scene" data-css="opacity:${Number(t.strength) || 0.1}">${draw("scene", t.scene, t.seed, 1)}</span>`);
+  if (t.frame === "hand") parts.push(`<span class="hx-frame">${handFrame(t.seed)}</span>`);
+  if (t.edge === "band") parts.push(`<span class="hx-band hx-band--top">${qattStrip(t.seed, 40)}</span><span class="hx-band hx-band--bottom">${qattStrip(t.seed + 1, 40)}</span>`);
+  else if (t.edge !== "none") {
+    const o = draw("orn", t.edge, t.seed, 1);
+    parts.push(`<span class="hx-edge hx-edge--top"><i></i>${o}<i></i></span><span class="hx-edge hx-edge--bottom"><i></i>${o}<i></i></span>`);
+  }
+  if (t.corners !== "none") parts.push(["tl", "tr", "bl", "br"].map((c) => `<span class="cn cn--${t.corners} cn--${c}"></span>`).join(""));
+  return parts.length ? `<div class="hx" aria-hidden="true">${parts.join("")}</div>` : "";
+}
+
+function withTouches(html) {
+  const extra = touchHtml();
+  return extra ? html.replace(/<\/article>/g, `${extra}</article>`) : html;
+}
+
 /* ---------------- canvas ---------------- */
 
 function renderHeritageCanvas() {
@@ -206,20 +274,24 @@ window.renderCanvas = function renderCanvas() {
   const on = active();
   document.body.classList.toggle("hs-on", on);
   if (on) renderHeritageCanvas();
-  else orig.renderCanvas();
+  else {
+    orig.renderCanvas();
+    hydrate(byId("canvas"));
+  }
   renderPanels();
 };
 
 /* Compare and every other caller of build() see heritage pages for heritage ids. */
 window.build = function build(preset) {
   if (isHeritage(preset)) return pagesHtml(designFor(preset));
-  return orig.build(preset);
+  return withTouches(orig.build(preset));
 };
 
 window.snapshot = function snapshot() {
   const data = JSON.parse(orig.snapshot());
   data.heritage = state.heritage || null;
   data.heritageReturn = state.heritageReturn || null;
+  data.heritageTouch = state.heritageTouch || null;
   if (exporting) data.heritageUploads = usedUploads([state.heritage, ...PRESETS.map((p) => p.heritage)]);
   return JSON.stringify(data);
 };
@@ -231,6 +303,7 @@ window.restore = function restore(json) {
   try { data = typeof json === "string" ? JSON.parse(json) : json; } catch (e) { data = null; }
   if (data && Object.hasOwn(data, "heritage")) state.heritage = data.heritage ? normal(data.heritage) : null;
   if (data && Object.hasOwn(data, "heritageReturn")) state.heritageReturn = data.heritageReturn;
+  if (data && Object.hasOwn(data, "heritageTouch")) state.heritageTouch = data.heritageTouch;
   if (data && Array.isArray(data.heritageUploads)) importUploads(data.heritageUploads);
   return ok;
 };
@@ -248,6 +321,7 @@ window.applyPreset = function applyPreset(id) {
 window.currentLook = function currentLook() {
   const look = orig.currentLook();
   if (isHeritage(look.preset) && state.heritage) look.heritage = clone(state.heritage);
+  else if (state.heritageTouch) look.heritageTouch = clone(state.heritageTouch);
   return look;
 };
 
@@ -384,7 +458,7 @@ function watchCompare() {
   const grid = byId("compareGrid");
   if (!grid) return;
   new MutationObserver(() => {
-    if (!grid.querySelector(".hp")) return;
+    if (!grid.querySelector(".hp, .hx")) return;
     hydrate(grid);
     fit(grid);
   }).observe(grid, { childList: true });
@@ -508,6 +582,42 @@ function templatesPanel() {
       </div>`).join("") : `<p class="note note--tight">None added yet. Ready made designs shows only the sheet designs.</p>`}</div>`;
 }
 
+function touchPanel() {
+  const t = touch();
+  const box = byId("hsTouch");
+  const tile = (key, list, kind) => `<div class="hs-art hs-art--${kind}">${list.map((o) => {
+    const on = String(t[key]) === String(o.id);
+    const face = o.id === "none" ? `<span class="hs-art__none">None</span>`
+      : kind === "edge" ? (o.id === "band" ? qattStrip(t.seed, 40) : draw("orn", o.id, t.seed, 1))
+      : kind === "corner" ? `<span class="hs-cnp"><span class="cn cn--${o.id} cn--tl"></span></span>`
+      : draw("scene", o.id, t.seed, 1);
+    return `<button type="button" class="hs-tile${on ? " is-on" : ""}" data-htouch="${key}" data-hval="${hesc(o.id)}" aria-pressed="${on}" title="${hesc(o.name)}"><span class="hs-tile__face">${face}</span><span class="hs-tile__name">${hesc(o.name)}</span></button>`;
+  }).join("")}</div>`;
+  box.innerHTML = `<label class="hs-row hs-row--switch"><span>Heritage touches on the sheet templates</span><span class="switch"><input type="checkbox" data-htouch-on="1"${t.on ? " checked" : ""}><span></span></span></label>
+    ${active() ? `<p class="note note--tight">Shown on the sheet designs. Use Back to sheet designs to see them on the canvas.</p>` : ""}
+    <div class="hs-touch"${t.on ? "" : " hidden"}>
+      ${sub("Quick sets")}
+      <div class="hs-chips">${TOUCH_SETS.map((x) => `<button type="button" class="hs-chip" data-htouch-set="${x.id}">${hesc(x.name)}</button>`).join("")}</div>
+      ${sub("Top and bottom edge")}${tile("edge", EDGES, "edge")}
+      ${sub("Page corners")}${tile("corners", CORNERS, "corner")}
+      ${sub("Drawing behind the menu")}${tile("scene", [{ id: "none", name: "None" }, ...SCENES.filter((x) => x.id !== "qatt")], "scene")}
+      ${t.scene !== "none" ? `<label class="hs-row hs-row--range"><span>Strength</span><input type="range" min="0.04" max="0.2" step="0.01" value="${t.strength}" data-htouch-strength="1"></label>` : ""}
+      ${toggleTouch("Hand drawn page frame", t.frame === "hand")}
+      <button type="button" class="btn hs-wide" data-htouch-redraw="1">Redraw by hand</button>
+    </div>`;
+}
+
+function toggleTouch(label, on) {
+  return `<label class="hs-row hs-row--switch"><span>${hesc(label)}</span><span class="switch"><input type="checkbox" data-htouch-frame="1"${on ? " checked" : ""}><span></span></span></label>`;
+}
+
+function setTouch(patch, message) {
+  state.heritageTouch = { ...touch(), ...patch };
+  renderCanvas();
+  if (window.afterSync) window.afterSync();
+  if (message) toast(message);
+}
+
 function lookPanels() {
   const d = state.heritage;
   const on = active() && d;
@@ -572,7 +682,8 @@ function picturesPanel() {
 function metaLines() {
   const d = state.heritage;
   const set = (key, text) => { const el = document.querySelector(`[data-meta="${key}"]`); if (el) el.textContent = text; };
-  set("heritage", active() && d ? `In use: ${designLabel(d)}` : d ? `Kept: ${designLabel(d)}` : "Optional illustrated designs");
+  const tOn = touch().on && !active();
+  set("heritage", active() && d ? `In use: ${designLabel(d)}` : [d ? `Kept: ${designLabel(d)}` : "Optional illustrated designs", tOn ? "Touches on" : ""].filter(Boolean).join(" · "));
   set("heritage-look", active() && d ? `${PALETTES.find((p) => p.id === d.palette)?.name || ""} · ${FONTS_LATIN.find((f) => f.id === d.latin)?.name || ""}` : "For heritage designs");
   set("heritage-pictures", `${UPLOADS.size} picture${UPLOADS.size === 1 ? "" : "s"}${active() && d && d.stickers.length ? ` · ${d.stickers.length} placed` : ""}`);
 }
@@ -580,7 +691,7 @@ function metaLines() {
 let lastPanelKey = "";
 function renderPanels(force = false) {
   if (!byId("hsConcepts")) return;
-  const key = JSON.stringify([state.preset, state.heritage, UPLOADS.size, [...UPLOADS.values()].map((u) => u.name), ui, PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => p.id + p.name), picked]);
+  const key = JSON.stringify([state.preset, state.heritage, state.heritageTouch, UPLOADS.size, [...UPLOADS.values()].map((u) => u.name), ui, PRESETS.filter((p) => /^h-/.test(p.id)).map((p) => p.id + p.name), picked]);
   metaLines();
   if (!force && key === lastPanelKey) return;
   lastPanelKey = key;
@@ -589,6 +700,7 @@ function renderPanels(force = false) {
   choosePanel();
   generatePanel();
   templatesPanel();
+  touchPanel();
   lookPanels();
   picturesPanel();
   paintSwatches(byId("hsFolds") || document);
@@ -728,6 +840,13 @@ function onClick(e) {
     syncUI();
     return;
   }
+  if (ds.htouch && ds.hval !== undefined) { setTouch({ [ds.htouch]: ds.hval }); return; }
+  if (ds.htouchSet) {
+    const set = TOUCH_SETS.find((x) => x.id === ds.htouchSet);
+    if (set) setTouch({ strength: 0.1, ...set.t, on: true }, `${set.name} touches on every sheet template. Undo goes back.`);
+    return;
+  }
+  if (ds.htouchRedraw) { setTouch({ seed: newSeed() }); return; }
   if (ds.hscope) { ui.scope = ds.hscope; saveUi(); renderPanels(true); return; }
   if (ds.huse !== undefined) {
     const v = variations[+ds.huse];
@@ -790,6 +909,9 @@ function onChange(e) {
     commit((d) => setPath(d, ds.hset, v));
     return;
   }
+  if (ds.htouchOn) { setTouch({ on: el.checked }, el.checked ? "Heritage touches on. They sit in the margins and behind the menu, in each template's own colours." : "Heritage touches off."); return; }
+  if (ds.htouchFrame) { setTouch({ frame: el.checked ? "hand" : "none" }); return; }
+  if (ds.htouchStrength) { setTouch({ strength: Number(el.value) }); return; }
   if (ds.hlock) { ui.locks[ds.hlock] = el.checked; saveUi(); return; }
   if (ds.htake) {
     const c = CONCEPTS.find((x) => x.id === el.value);
@@ -824,6 +946,7 @@ function onInput(e) {
     const m = map[el.dataset.hk];
     if (img && m) img.style.setProperty(m[0], el.value + m[1]);
   }
+  if (el.dataset.htouchStrength) $$("#canvas .hx-scene").forEach((x) => x.style.setProperty("opacity", el.value));
   if (el.dataset.hbgop) $$("#canvas .bg-up").forEach((img) => img.style.setProperty("--o", el.value));
 }
 
@@ -932,6 +1055,7 @@ function adoptSaved() {
     if (saved && Object.hasOwn(saved, "heritage")) {
       state.heritage = saved.heritage ? normal(saved.heritage) : null;
       state.heritageReturn = saved.heritageReturn || null;
+      state.heritageTouch = saved.heritageTouch || null;
     }
   } catch (e) { /* nothing saved */ }
   /* The earlier standalone studio kept its work under its own key. */

@@ -278,3 +278,78 @@ body.hs-on .group.hs-sheet-only { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .hs-card, .hs-chip, .hs-drop { transition: none; }
 }
+
+/* ---------- heritage touches on the sheet templates ----------
+   Everything sits at z-index -1 inside the sheet's own stacking context, so
+   the template's fills, bands, photos and text always stay on top. */
+
+.sheet .hx {
+  --hx-edge: 3mm;
+  --hx-cn: 0.64;
+  --hx-in: 4mm;
+  --q1: var(--accent);
+  --q2: color-mix(in srgb, var(--accent) 55%, var(--paper));
+  --q3: var(--ink);
+  --q4: color-mix(in srgb, var(--ink) 55%, var(--paper));
+  --panel: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--accent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet[data-paper="a5"] .hx, .sheet[data-paper="phone"] .hx { --hx-edge: 2mm; --hx-cn: 0.46; --hx-in: 2.6mm; }
+
+.sheet .hx-edge {
+  position: absolute;
+  inset-inline: 16mm;
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  height: 8mm;
+}
+.sheet .hx-edge--top { top: var(--hx-edge); }
+.sheet .hx-edge--bottom { bottom: calc(var(--hx-edge) - 1mm); transform: scaleY(-1); }
+.sheet .hx-edge i { flex: 1; height: 0; border-top: 0.25mm solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.sheet .hx-edge .art { width: 16mm; flex: none; }
+.sheet[data-paper="a5"] .hx-edge, .sheet[data-paper="phone"] .hx-edge { inset-inline: 11mm; height: 6mm; }
+.sheet[data-paper="a5"] .hx-edge .art, .sheet[data-paper="phone"] .hx-edge .art { width: 11mm; }
+
+.sheet .hx-band { position: absolute; inset-inline: 0; height: 3.2mm; overflow: hidden; }
+.sheet .hx-band .art { width: 100%; height: 100%; }
+.sheet .hx-band--top { top: 0; }
+.sheet .hx-band--bottom { bottom: 0; }
+
+.sheet .hx .cn { z-index: auto; width: 14mm; height: 14mm; --hx-o: calc(var(--hx-in) - 7mm * (1 - var(--hx-cn))); transform-origin: center; }
+.sheet .hx .cn--tl { top: var(--hx-o); left: var(--hx-o); transform: scale(var(--hx-cn)); }
+.sheet .hx .cn--tr { top: var(--hx-o); right: var(--hx-o); left: auto; transform: scale(calc(var(--hx-cn) * -1), var(--hx-cn)); }
+.sheet .hx .cn--bl { bottom: var(--hx-o); left: var(--hx-o); top: auto; transform: scale(var(--hx-cn), calc(var(--hx-cn) * -1)); }
+.sheet .hx .cn--br { bottom: var(--hx-o); right: var(--hx-o); top: auto; left: auto; transform: scale(calc(var(--hx-cn) * -1)); }
+
+.sheet .hx-frame { position: absolute; inset: 5.5mm; color: var(--accent); }
+.sheet .hx-frame .art { width: 100%; height: 100%; }
+.sheet[data-paper="a5"] .hx-frame, .sheet[data-paper="phone"] .hx-frame { inset: 3.6mm; }
+
+.sheet .hx-scene { position: absolute; inset-inline: 10mm; bottom: 14mm; color: var(--ink); opacity: 0.1; }
+.sheet .hx-scene .art { width: 100%; }
+.sheet .hx-scene .art .pp { fill: transparent; }
+
+/* the template's own frame or watermark comes first */
+.sheet:not([data-frame="none"]) .hx-frame { display: none; }
+.sheet[data-frame="corners"] .hx .cn { display: none; }
+.sheet[data-watermark="on"] .hx-scene { display: none; }
+.sheet[data-frame="line"] .hx-band, .sheet[data-frame="double"] .hx-band { inset-inline: 0; }
+
+/* corner previews in the panel */
+.hs-cnp { position: relative; display: block; width: 30px; height: 30px; color: #7a5a2a; --ink: #3b2a17; --accent: #7a5a2a; --q1: #9a4a2a; --q3: #1f4a33; --q4: #2b3f63; }
+.hs-cnp .cn { position: absolute; top: 0; left: 0; width: 14mm; height: 14mm; transform-origin: top left; transform: scale(0.5); }
+.hs-art--edge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hs-art--edge .hs-tile__face { height: 34px; }
+.hs-art--edge .hs-tile__face .art--qatt { width: 100%; height: 14px; }
+.hs-art--edge .hs-tile__face { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hs-art--edge .hs-tile__face .art:not(.art--qatt) { width: 56px; height: auto; color: #7a5a2a; }
+.hs-art--corner .hs-tile__face { display: flex; align-items: center; justify-content: center; }
+.hs-cnp { width: 40px; height: 40px; }
+.hs-cnp .cn { transform: scale(0.7); }
