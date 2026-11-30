@@ -189,7 +189,7 @@ const templateFor = (conceptId) => PRESETS.find((p) => /^h-/.test(p.id) && p.fro
    and no name, price or column moves. A template's own frame or watermark
    takes precedence over the matching touch. */
 
-const TOUCH_OFF = { on: false, edge: "laurel", corners: "sprig", frame: "none", scene: "none", strength: 0.1, seed: 7 };
+const TOUCH_OFF = { on: false, edge: "laurel", corners: "sprig", frame: "none", scene: "none", strength: 0.1, seed: 7, from: null, palette: null, colours: "template", head: "orn", titles: true, mounts: false };
 const TOUCH_SETS = [
   { id: "terraces", name: "Terraces", t: { edge: "laurel", corners: "sprig", frame: "none", scene: "terraces", strength: 0.09 } },
   { id: "qatt", name: "Al Qatt", t: { edge: "band", corners: "stepped", frame: "none", scene: "none" } },
@@ -227,6 +227,40 @@ function handFrame(seed) {
   return svg;
 }
 
+/* Turn any heritage design (a concept, a kept design or the one being worked
+   on) into touches: its divider becomes the edge ornament, its corners and
+   frame carry over, its header drawings go in the template's header and
+   behind the menu, and its palette can colour the ornaments. */
+function touchFromDesign(d, label) {
+  const scene = (id) => (SCENES.some((x) => x.id === id) ? id : "none");
+  const divider = d.divider === "qatt" ? "band" : ORNAMENTS.some((o) => o.id === d.divider) ? d.divider : "laurel";
+  const headScene = scene(d.header && d.header.drinks);
+  const backScene = scene(d.header && d.header.desserts);
+  return {
+    on: true,
+    from: label,
+    edge: divider,
+    corners: CORNERS.some((c) => c.id === d.corners) ? d.corners : "none",
+    frame: d.frame === "ink" || d.frame === "brass" ? "hand" : "none",
+    scene: backScene === "qatt" ? "none" : backScene,
+    head: headScene === "none" ? "orn" : headScene,
+    palette: d.palette || null,
+    colours: "heritage",
+    titles: true,
+    mounts: ["arch", "tile", "stamp", "polaroid", "frieze"].includes(d.photo),
+    strength: 0.08,
+    seed: d.seed || touch().seed
+  };
+}
+
+const touchSources = () => [
+  ...CONCEPTS.map((c) => ({ id: `c:${c.id}`, name: c.name, design: { ...fromConcept(c.id), seed: touch().seed } })),
+  ...PRESETS.filter((p) => /^h-/.test(p.id) && p.heritage).map((p) => ({ id: `p:${p.id}`, name: p.name, design: p.heritage })),
+  ...(state.heritage ? [{ id: "w:heritage", name: `Working on: ${designLabel(state.heritage)}`, design: state.heritage }] : [])
+];
+
+const touchPalette = (t) => (t.colours === "heritage" && t.palette ? PALETTES.find((p) => p.id === t.palette) : null);
+
 function touchHtml() {
   const t = touch();
   if (!t.on) return "";
@@ -239,13 +273,244 @@ function touchHtml() {
     parts.push(`<span class="hx-edge hx-edge--top"><i></i>${o}<i></i></span><span class="hx-edge hx-edge--bottom"><i></i>${o}<i></i></span>`);
   }
   if (t.corners !== "none") parts.push(["tl", "tr", "bl", "br"].map((c) => `<span class="cn cn--${t.corners} cn--${c}"></span>`).join(""));
-  return parts.length ? `<div class="hx" aria-hidden="true">${parts.join("")}</div>` : "";
+  const pal = touchPalette(t);
+  const vars = pal ? ` data-hx-accent="${pal.accent}" data-css="--q1:${pal.q[0]};--q2:${pal.q[1]};--q3:${pal.q[2]};--q4:${pal.q[3]}"` : "";
+  return `<div class="hx" aria-hidden="true"${vars}>${parts.join("")}</div>`;
 }
 
 function withTouches(html) {
   const extra = touchHtml();
   return extra ? html.replace(/<\/article>/g, `${extra}</article>`) : html;
 }
+
+/* ---------------- touches that follow the template's own layout ----------------
+
+   After a sheet template is laid out, each place that can carry a drawing is
+   measured: the header, the page and section titles and the dessert photos.
+   A drawing goes only into empty space that is really there, sized from that
+   space, and coloured so it reads against whatever sits behind it. Nothing
+   is added to the flow, so pagination, names and prices never change. */
+
+const MM_PAPER = { a4: [210, 297], a5: [148, 210], phone: [118, 236] };
+
+function rgbOf(str) {
+  const m = String(str).match(/rgba?\(([^)]+)\)/);
+  if (!m) return null;
+  const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+  return { r, g, b, a };
+}
+function lum({ r, g, b }) {
+  const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+function contrast(a, b) {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+function hexRgb(hex) {
+  const h = hex.replace("#", "");
+  return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
+}
+function backdrop(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const c = rgbOf(getComputedStyle(n).backgroundColor);
+    if (c && c.a > 0.5) return { css: getComputedStyle(n).backgroundColor, rgb: c };
+  }
+  return { css: "#ffffff", rgb: { r: 255, g: 255, b: 255, a: 1 } };
+}
+
+/* the colour for a drawing in a slot: the heritage accent when it reads
+   well on that background, otherwise the template's own secondary text */
+function slotColour(slot, sample, accent) {
+  const bg = backdrop(slot);
+  const own = getComputedStyle(sample || slot).color;
+  let colour = own;
+  if (accent && contrast(hexRgb(accent), bg.rgb) >= 2.4) colour = accent;
+  return { colour, bg: bg.css };
+}
+
+/* text and pictures inside a slot, as boxes */
+function contentBoxes(slot) {
+  const out = [];
+  slot.querySelectorAll("*").forEach((el) => {
+    if (el.closest(".hxs")) return;
+    const media = /^(IMG|SVG|CANVAS|svg)$/.test(el.tagName);
+    const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!media && !text) return;
+    if (media && el.parentElement && el.parentElement.closest("svg")) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    out.push(r);
+  });
+  ["::before", "::after"].forEach((pseudo) => {
+    const cs = getComputedStyle(slot, pseudo);
+    if (cs.content && cs.content !== "none" && cs.content !== "normal" && cs.content !== '""' && cs.position !== "absolute") out.push(null);
+  });
+  return out;
+}
+
+/* the widest empty run between two pieces of content, on a shared line */
+function innerGap(slot) {
+  const boxes = contentBoxes(slot);
+  if (boxes.includes(null) && boxes.length < 3) { /* a pseudo element we cannot see may sit there */ }
+  const real = boxes.filter(Boolean);
+  if (real.length < 2) return null;
+  const sr = slot.getBoundingClientRect();
+  const spans = real.map((r) => [r.left, r.right, r.top, r.bottom]).sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const sp of spans) {
+    const last = merged[merged.length - 1];
+    if (last && sp[0] <= last[1]) { last[1] = Math.max(last[1], sp[1]); last[2] = Math.min(last[2], sp[2]); last[3] = Math.max(last[3], sp[3]); }
+    else merged.push([...sp]);
+  }
+  let best = null;
+  for (let i = 0; i < merged.length - 1; i++) {
+    const a = merged[i], b = merged[i + 1];
+    const w = b[0] - a[1];
+    // both sides must share a line, or the gap is not a real gap
+    const top = Math.max(a[2], b[2]), bottom = Math.min(a[3], b[3]);
+    if (bottom - top < 2) continue;
+    if (!best || w > best.w) best = { x0: a[1], x1: b[0], w, top: Math.min(a[2], b[2]), bottom: Math.max(a[3], b[3]), mid: (top + bottom) / 2 };
+  }
+  if (!best) return null;
+  return { ...best, sr };
+}
+
+function hostOf(slot) {
+  if (getComputedStyle(slot).position === "static") slot.classList.add("hxs-host");
+  return slot;
+}
+
+function putInGap(slot, gap, mmPx, html, wMm, hMm, colour, extra = "") {
+  const el = document.createElement("span");
+  el.className = `hxs ${extra}`.trim();
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML = html;
+  const sr = gap.sr;
+  const cx = (gap.x0 + gap.x1) / 2 - sr.left;
+  const cy = gap.mid - sr.top;
+  el.style.setProperty("left", `${(cx / sr.width) * 100}%`);
+  el.style.setProperty("top", `${(cy / sr.height) * 100}%`);
+  el.style.setProperty("width", `${wMm}mm`);
+  if (hMm) el.style.setProperty("height", `${hMm}mm`);
+  el.style.setProperty("color", colour.colour);
+  el.style.setProperty("--art-bg", colour.bg);
+  el.style.setProperty("--hx-bg", colour.bg);
+  hostOf(slot).append(el);
+  return el;
+}
+
+function placeTouchSlots(root) {
+  const t = touch();
+  root.querySelectorAll(".hxs").forEach((el) => el.remove());
+  if (!t.on) return;
+  const pal = touchPalette(t);
+  const accent = pal && pal.accent;
+  root.querySelectorAll(".sheet").forEach((sheet) => {
+    if (sheet.classList.contains("hp")) return;
+    const paper = MM_PAPER[sheet.dataset.paper] || MM_PAPER.a4;
+    const wide = sheet.dataset.orientation === "landscape" ? paper[1] : paper[0];
+    const rect = sheet.getBoundingClientRect();
+    if (!rect.width) return;
+    const mmPx = wide / rect.width;
+    const px = (mm) => mm / mmPx;
+
+    // overlay colour: the heritage accent if it reads on this paper
+    const hx = sheet.querySelector(".hx");
+    if (hx) {
+      const want = hx.dataset.hxAccent;
+      const bg = backdrop(sheet).rgb;
+      if (want && contrast(hexRgb(want), bg) >= 2.2) hx.style.setProperty("--hx-accent", want);
+      else hx.style.removeProperty("--hx-accent");
+    }
+
+    // header: a heritage drawing, or an ornament on a fine rule
+    const top = sheet.querySelector(".s-top");
+    const orn = t.edge === "band" || t.edge === "none" ? "diamond" : t.edge;
+    if (top && t.head !== "none") {
+      const gap = innerGap(top);
+      if (gap) {
+        const room = gap.w * mmPx - 10;
+        const tall = (gap.bottom - gap.top) * mmPx;
+        const colour = slotColour(top, top.querySelector(".s-kicker") || top, accent);
+        if (t.head !== "orn" && room >= 34 && tall >= 10) {
+          const w = Math.min(room, tall * 3.2, 84);
+          putInGap(top, gap, mmPx, draw("scene", t.head, t.seed, 1), w, 0, colour, "hxs--scene");
+        } else if (room >= 22) {
+          const w = Math.min(room, 70);
+          putInGap(top, gap, mmPx, `<i></i>${draw("orn", orn, t.seed, 1)}<i></i>`, w, 0, colour, "hxs--rule");
+        } else if (room >= 12) {
+          putInGap(top, gap, mmPx, draw("orn", orn, t.seed, 1), Math.min(room, 14), 0, colour, "hxs--orn");
+        }
+      }
+    }
+
+    // page and section titles: a small ornament between English and Arabic
+    if (t.titles) {
+      sheet.querySelectorAll(".s-duo-title, .s-cat-head").forEach((slot) => {
+        const gap = innerGap(slot);
+        if (!gap) return;
+        const room = gap.w * mmPx;
+        const tall = (gap.bottom - gap.top) * mmPx;
+        const big = slot.classList.contains("s-duo-title");
+        const sample = slot.querySelector("p, .s-ar-title") || slot;
+        const colour = slotColour(slot, sample, accent);
+        const ornW = Math.min(big ? 16 : 9, tall * 2.4, room - 6);
+        if (ornW < 5) return;
+        if (big && room >= 40) putInGap(slot, gap, mmPx, `<i></i>${draw("orn", orn, t.seed, 1)}<i></i>`, Math.min(room - 12, 110), 0, colour, "hxs--rule hxs--title");
+        else putInGap(slot, gap, mmPx, draw("orn", orn, t.seed, 1), ornW, 0, colour, "hxs--orn hxs--patch");
+      });
+    }
+
+    // dessert photos: small photo mounts on the corners of the picture
+    if (t.mounts) {
+      sheet.querySelectorAll(".s-duo-card").forEach((card) => {
+        const img = card.querySelector(".s-duo-photo");
+        if (!img) return;
+        const mount = () => {
+          card.querySelectorAll(".hxs--mount").forEach((m) => m.remove());
+          const cr = card.getBoundingClientRect();
+          const ir = img.getBoundingClientRect();
+          if (!cr.width || !ir.width) return;
+          let { left, top: tp, width, height } = ir;
+          if (getComputedStyle(img).objectFit === "contain" && img.naturalWidth) {
+            const s = Math.min(width / img.naturalWidth, height / img.naturalHeight);
+            const w = img.naturalWidth * s, h = img.naturalHeight * s;
+            left += (width - w) / 2; tp += (height - h) / 2; width = w; height = h;
+          }
+          const size = Math.min(px(4.2), width / 6, height / 6);
+          if (size < px(1.6)) return;
+          const colour = slotColour(card, card.querySelector(".s-name") || card, accent);
+          [["tl", 0, 0], ["tr", 1, 0], ["bl", 0, 1], ["br", 1, 1]].forEach(([k, fx, fy]) => {
+            const el = document.createElement("span");
+            el.className = `hxs hxs--mount hxs--${k}`;
+            el.setAttribute("aria-hidden", "true");
+            el.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path class="m" d="M0 0H10L0 10Z"/><path class="l" d="M10 0L0 10"/></svg>';
+            const x = left + fx * width - cr.left - (fx ? size : 0);
+            const y = tp + fy * height - cr.top - (fy ? size : 0);
+            el.style.setProperty("left", `${(x / cr.width) * 100}%`);
+            el.style.setProperty("top", `${(y / cr.height) * 100}%`);
+            el.style.setProperty("width", `${(size / cr.width) * 100}%`);
+            el.style.setProperty("aspect-ratio", "1");
+            el.style.setProperty("color", colour.colour);
+            el.style.setProperty("--hx-bg", colour.bg);
+            hostOf(card).append(el);
+          });
+        };
+        if (img.complete) mount();
+        else img.addEventListener("load", mount, { once: true });
+      });
+    }
+  });
+}
+
+let slotTimer = 0;
+function placeTouchesSoon(root) {
+  placeTouchSlots(root);
+  cancelAnimationFrame(slotTimer);
+  slotTimer = requestAnimationFrame(() => placeTouchSlots(root));
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => placeTouchSlots(byId("canvas")));
 
 /* ---------------- canvas ---------------- */
 
@@ -277,6 +542,7 @@ window.renderCanvas = function renderCanvas() {
   else {
     orig.renderCanvas();
     hydrate(byId("canvas"));
+    placeTouchesSoon(byId("canvas"));
   }
   renderPanels();
 };
@@ -461,6 +727,7 @@ function watchCompare() {
     if (!grid.querySelector(".hp, .hx")) return;
     hydrate(grid);
     fit(grid);
+    requestAnimationFrame(() => placeTouchSlots(grid));
   }).observe(grid, { childList: true });
 }
 
@@ -596,6 +863,21 @@ function touchPanel() {
   box.innerHTML = `<label class="hs-row hs-row--switch"><span>Heritage touches on the sheet templates</span><span class="switch"><input type="checkbox" data-htouch-on="1"${t.on ? " checked" : ""}><span></span></span></label>
     ${active() ? `<p class="note note--tight">Shown on the sheet designs. Use Back to sheet designs to see them on the canvas.</p>` : ""}
     <div class="hs-touch"${t.on ? "" : " hidden"}>
+      ${sub("Take from a heritage design")}
+      <div class="hs-src">${touchSources().map((x) => {
+        const d = x.design;
+        const p = PALETTES.find((q) => q.id === d.palette) || PALETTES[0];
+        const on = t.from === x.name;
+        return `<button type="button" class="hs-srcb${on ? " is-on" : ""}" data-htouch-from="${hesc(x.id)}" aria-pressed="${on}"><span class="hs-srcb__art" data-css="--paper:${p.paper};--ink:${p.ink};--accent:${p.accent};--panel:${p.panel};--q1:${p.q[0]};--q2:${p.q[1]};--q3:${p.q[2]};--q4:${p.q[3]};--art-bg:${p.paper}">${draw("scene", (d.header && d.header.drinks) || "towers", t.seed, 1)}</span><span class="hs-srcb__name">${hesc(x.name)}</span></button>`;
+      }).join("")}</div>
+      ${t.from ? `<p class="note note--tight">From ${hesc(t.from)}. Change any part below.</p>` : ""}
+      ${sub("Colours")}
+      <div class="hs-chips">${[["template", "Template colours"], ["heritage", "Heritage colours"]].map(([id, name]) => `<button type="button" class="hs-chip${t.colours === id ? " is-on" : ""}" data-htouch="colours" data-hval="${id}" aria-pressed="${t.colours === id}"${id === "heritage" && !t.palette ? " disabled" : ""}>${name}</button>`).join("")}</div>
+      ${sub("In the header")}
+      <div class="hs-chips">${[{ id: "none", name: "Nothing" }, { id: "orn", name: "Ornament" }, ...SCENES].map((o) => `<button type="button" class="hs-chip${t.head === o.id ? " is-on" : ""}" data-htouch="head" data-hval="${o.id}" aria-pressed="${t.head === o.id}">${hesc(o.name)}</button>`).join("")}</div>
+      <p class="note note--tight">It goes into the empty part of the template's header and is sized to fit. If a header has no room, nothing is added.</p>
+      <label class="hs-row hs-row--switch"><span>Ornaments between English and Arabic titles</span><span class="switch"><input type="checkbox" data-htouch-flag="titles"${t.titles ? " checked" : ""}><span></span></span></label>
+      <label class="hs-row hs-row--switch"><span>Photo mounts on dessert photos</span><span class="switch"><input type="checkbox" data-htouch-flag="mounts"${t.mounts ? " checked" : ""}><span></span></span></label>
       ${sub("Quick sets")}
       <div class="hs-chips">${TOUCH_SETS.map((x) => `<button type="button" class="hs-chip" data-htouch-set="${x.id}">${hesc(x.name)}</button>`).join("")}</div>
       ${sub("Top and bottom edge")}${tile("edge", EDGES, "edge")}
@@ -605,6 +887,7 @@ function touchPanel() {
       ${toggleTouch("Hand drawn page frame", t.frame === "hand")}
       <button type="button" class="btn hs-wide" data-htouch-redraw="1">Redraw by hand</button>
     </div>`;
+  hydrate(box);
 }
 
 function toggleTouch(label, on) {
@@ -843,7 +1126,12 @@ function onClick(e) {
   if (ds.htouch && ds.hval !== undefined) { setTouch({ [ds.htouch]: ds.hval }); return; }
   if (ds.htouchSet) {
     const set = TOUCH_SETS.find((x) => x.id === ds.htouchSet);
-    if (set) setTouch({ strength: 0.1, ...set.t, on: true }, `${set.name} touches on every sheet template. Undo goes back.`);
+    if (set) setTouch({ strength: 0.1, from: null, colours: "template", head: "orn", ...set.t, on: true }, `${set.name} touches on every sheet template. Undo goes back.`);
+    return;
+  }
+  if (ds.htouchFrom) {
+    const src = touchSources().find((x) => x.id === ds.htouchFrom);
+    if (src) setTouch(touchFromDesign(normal(clone(src.design)), src.name), `${src.name} now dresses the sheet templates, placed to fit each one.`);
     return;
   }
   if (ds.htouchRedraw) { setTouch({ seed: newSeed() }); return; }
@@ -910,6 +1198,7 @@ function onChange(e) {
     return;
   }
   if (ds.htouchOn) { setTouch({ on: el.checked }, el.checked ? "Heritage touches on. They sit in the margins and behind the menu, in each template's own colours." : "Heritage touches off."); return; }
+  if (ds.htouchFlag) { setTouch({ [ds.htouchFlag]: el.checked }); return; }
   if (ds.htouchFrame) { setTouch({ frame: el.checked ? "hand" : "none" }); return; }
   if (ds.htouchStrength) { setTouch({ strength: Number(el.value) }); return; }
   if (ds.hlock) { ui.locks[ds.hlock] = el.checked; saveUi(); return; }
