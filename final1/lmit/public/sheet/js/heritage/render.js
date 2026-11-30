@@ -106,7 +106,8 @@ function header(d, page, menu, uploads) {
   const heading = page === "desserts" && (menu.desserts.ar || menu.desserts.en)
     ? `<div class="hd-title"${Number.isInteger(menu.desserts.ci) ? ` data-h-cat="${menu.desserts.ci}" tabindex="0" role="button" aria-label="Edit dessert category"` : ""}>${orn(d)}<span class="hd-names"><span lang="ar" dir="rtl">${esc(menu.desserts.ar)}</span><span>${esc(menu.desserts.en)}</span></span>${orn(d, true)}</div>`
     : "";
-  return `<header class="hd hd--${esc(d.header.size)} hd--${page}">${sceneHtml}<div class="hd-brand" data-h-top tabindex="0" role="button" aria-label="Edit masthead"><span class="brand brand--${lock}" role="img" aria-label="LMIT, Light Moments Inspiration Taste"></span>${menu.tagline && (page === "desserts" || menu.customTagline) ? `<span class="hd-tag">${esc(menu.tagline)}</span>` : ""}</div>${heading}</header>`;
+  const logo = ["small", "large"].includes(d.header.logoSize) ? d.header.logoSize : "original";
+  return `<header class="hd hd--${esc(d.header.size)} hd--${page}" data-logo-size="${logo}">${sceneHtml}<div class="hd-brand" data-h-top tabindex="0" role="button" aria-label="Edit masthead"><span class="brand brand--${lock}" role="img" aria-label="LMIT, Light Moments Inspiration Taste"></span>${menu.tagline && (page === "desserts" || menu.customTagline) ? `<span class="hd-tag">${esc(menu.tagline)}</span>` : ""}</div>${heading}</header>`;
 }
 
 function background(d, uploads) {
@@ -131,7 +132,8 @@ function pageWrap(d, page, inner, uploads, menu) {
     d.corners && d.corners !== "none" ? "has-cn" : ""
   ].filter(Boolean).join(" ");
   const footer = menu.footer(page);
-  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads)}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${footer ? `<div class="hp-footer">${footer}</div>` : ""}</div></article>`;
+  const orientation = d.layout.orientation === "landscape" ? "landscape" : "portrait";
+  return `<article class="${cls}" data-page="${page}" data-paper="a4" data-orientation="${orientation}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads)}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${footer ? `<div class="hp-footer">${footer}</div>` : ""}</div></article>`;
 }
 
 function drinksPage(d, menu, uploads) {
@@ -184,8 +186,11 @@ function dessertsPage(d, menu, uploads) {
     return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(first.key)}">${g.photoHidden ? "" : `<div class="dc-photo" tabindex="0" role="button" aria-label="Edit photo for ${esc(first.en || first.ar)}">${photoTag(g.photo, uploads)}</div>`}<figcaption class="dc-cap${num ? " dc-cap--numbered" : ""}">${num}${names}</figcaption></figure>`;
   }).join("");
   const spot = d.layout.spotsOn ? art("spot", d.spots.desserts, d, uploads, "spot spot--desserts", spotEdit("desserts")) : "";
-  const photoHeight = [30, 34, 40].includes(d.layout.photoHeight) ? d.layout.photoHeight : 34;
-  const body = `<div class="body body--desserts" data-css="--cols:${Number(d.layout.dessertCols) || 3};--photo-h:${photoHeight}mm"><div class="grid">${cards}</div>${spot}</div>`;
+  const wide = d.layout.orientation === "landscape";
+  const photoHeight = [30, 34, 40].includes(d.layout.photoHeight) ? d.layout.photoHeight : wide ? 30 : 34;
+  const columns = wide ? d.layout.dessertColsWide : d.layout.dessertCols;
+  const cols = [2, 3, 4, 5, 6].includes(columns) ? columns : wide ? 5 : 3;
+  const body = `<div class="body body--desserts" data-css="--cols:${cols};--photo-h:${photoHeight}mm"><div class="grid">${cards}</div>${spot}</div>`;
   return pageWrap(d, "desserts", body, uploads, menu);
 }
 

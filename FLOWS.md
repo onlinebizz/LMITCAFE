@@ -2,6 +2,8 @@
 
 ## Menu Studio editor
 
+- On every Heritage concept, switch Page orientation above Preview between Vertical and Horizontal. Check that all products, photos, and QR codes fit, that Compare and saved designs use the chosen orientation, and that an exported PDF uses the matching A4 paper. Test original, small, and big logos on both pages; verify that other sheet templates keep their settings. On mobile, use All Heritage options to jump to Photos, Colours, or Items & prices.
+
 - Open Line Journey and use the visible Edit QR code button, or click a QR on the canvas. Edit the drinks destination, captions, size, shape, colour, position and centre mark. Hide it, reopen the editor from the toolbar, and show it again. Verify desserts and the standard sheet retain their own settings. Check both pages, Undo, reload, saved designs and print at desktop and phone widths.
 - Click a Heritage illustration, category heading, menu item and dessert photo. Confirm each opens the matching editor without modifying the original concept. Confirm editor tools do not print.
 

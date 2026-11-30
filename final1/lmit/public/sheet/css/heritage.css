@@ -38,6 +38,7 @@
 
 /* small page previews */
 .hs-pv { width: 210mm; height: 297mm; overflow: hidden; }
+.hs-pv:has(.hp[data-orientation="landscape"]) { width: 297mm; height: 210mm; }
 .hs-pv + .hs-pv { margin-top: 0; }
 
 /* ---------- swatches ---------- */
@@ -265,8 +266,25 @@ body.hs-on .hs-dim-note .btn { justify-self: start; min-height: 44px; }
 body.hs-on .fold.hs-dim > :not(summary):not(.hs-dim-note) { display: none; }
 body.hs-on .fold.hs-dim .fold__meta { opacity: 0.5; }
 body.hs-on .group.hs-sheet-only { display: none; }
-.heritage-edit-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
-.heritage-edit-tools span { font-size: 11px; color: var(--cream-dim); }
+.heritage-edit-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: end; gap: 7px 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
+.heritage-edit-tools__row { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; min-width: 0; }
+.heritage-edit-tools label { display: grid; gap: 3px; font-size: 11px; color: var(--cream-dim); }
+.heritage-edit-tools .hs-select, .heritage-edit-tools .btn { min-height: 35px; }
+.heritage-edit-tools__more { position: relative; }
+.heritage-edit-tools__more summary { list-style: none; cursor: pointer; }
+.heritage-edit-tools__more summary::-webkit-details-marker { display: none; }
+.heritage-edit-tools__more summary::after { content: " +"; }
+.heritage-edit-tools__more[open] summary::after { content: " −"; }
+.heritage-edit-tools__links { position: absolute; z-index: 22; top: calc(100% + 5px); inset-inline-end: 0; display: grid; gap: 4px; width: min(248px, 80vw); padding: 7px; background: var(--forest-950); border: 1px solid var(--line-strong); }
+.heritage-edit-tools__links .btn { text-align: start; white-space: normal; }
+.qbar__logo { display: flex; gap: 7px; align-items: center; color: var(--cream-dim); font-size: 11px; }
+.qbar__logo select { width: auto; color-scheme: dark; }
+@media screen and (max-width: 980px) {
+  .heritage-edit-tools .hs-select, .heritage-edit-tools .btn { min-height: 42px; }
+  .heritage-edit-tools__more { position: static; }
+  .heritage-edit-tools { position: relative; }
+  .heritage-edit-tools__links { inset-inline-end: 14px; }
+}
 .hs-qr-form { display: grid; gap: 8px; }
 .hs-qr-form label { display: grid; gap: 4px; font-size: 11px; min-width: 0; }
 .hs-qr-form .hs-qr-check { display: flex; align-items: center; }

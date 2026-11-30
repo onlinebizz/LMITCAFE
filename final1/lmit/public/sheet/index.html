@@ -9,8 +9,8 @@
 <link rel="icon" href="/brand/favicon.ico">
 <link rel="stylesheet" href="/sheet/css/studio.css?v=menu-fit">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
-<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=editable-art-2">
-<link rel="stylesheet" href="/sheet/css/heritage.css?v=editable-pages">
+<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-format">
+<link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-format">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -1019,11 +1019,34 @@
       </div>
     </div>
     <div id="heritageEditTools" class="heritage-edit-tools" hidden>
-      <button type="button" class="btn" data-heritage-edit-qr>Edit QR code</button>
-      <button type="button" class="btn" data-heritage-jump="heritage-look">Colours &amp; layout</button>
-      <button type="button" class="btn" data-heritage-jump="menu">Items &amp; prices</button>
-      <button type="button" class="btn" id="heritageSaveCopy">Save template copy</button>
-      <span>Tap text, artwork or a photo to edit it.</span>
+      <div class="heritage-edit-tools__row" role="group" aria-label="Heritage page and logo">
+        <label>Page orientation<select class="hs-select" id="heritageOrientation" data-hset="layout.orientation">
+          <option value="portrait">Vertical (portrait)</option>
+          <option value="landscape">Horizontal (landscape)</option>
+        </select></label>
+        <label>Logo size<select class="hs-select" id="heritageLogoSize" data-hset="header.logoSize">
+          <option value="small">Small</option>
+          <option value="original">Original</option>
+          <option value="large">Big</option>
+        </select></label>
+      </div>
+      <div class="heritage-edit-tools__row">
+        <button type="button" class="btn" data-heritage-edit-qr>Edit QR code</button>
+        <button type="button" class="btn" id="heritageSaveCopy">Save template copy</button>
+        <details class="heritage-edit-tools__more" id="heritageAllOptions">
+          <summary class="btn">All Heritage options</summary>
+          <div class="heritage-edit-tools__links">
+            <button type="button" class="btn" data-heritage-jump="heritage">Templates &amp; variations</button>
+            <button type="button" class="btn" data-heritage-jump="heritage-look" data-heritage-target="hsG-layout">Page layout &amp; languages</button>
+            <button type="button" class="btn" data-heritage-jump="heritage-look" data-heritage-target="hsG-palette">Colours</button>
+            <button type="button" class="btn" data-heritage-jump="heritage-look" data-heritage-target="hsG-type">Fonts, drawings &amp; frames</button>
+            <button type="button" class="btn" data-heritage-jump="heritage-look" data-heritage-target="hsG-photo">Dessert photo sizes &amp; frames</button>
+            <button type="button" class="btn" data-heritage-jump="heritage-pictures">Upload photos &amp; backgrounds</button>
+            <button type="button" class="btn" data-heritage-jump="menu">Items &amp; prices</button>
+            <button type="button" class="btn" data-heritage-jump="foot">Footer &amp; contact details</button>
+          </div>
+        </details>
+      </div>
     </div>
     <div class="checks" id="checks" role="dialog" aria-label="Design check" hidden></div>
     <div class="stage__scroll" id="canvas"></div>
@@ -1056,10 +1079,10 @@
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
 <script src="/sheet/js/app.js?v=editable-pages"></script>
-<script src="/sheet/js/quick.js?v=editable-pages"></script>
+<script src="/sheet/js/quick.js?v=heritage-format"></script>
 <script src="/sheet/js/panel.js?v=heritage-editor"></script>
-<script src="/sheet/js/check.js?v=editable-pages"></script>
+<script src="/sheet/js/check.js?v=heritage-format"></script>
 <script src="/sheet/js/mobile.js"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=editable-pages"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-format"></script>
 </body>
 </html>

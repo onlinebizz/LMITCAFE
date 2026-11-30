@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=editable-pages";
+import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=heritage-format";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -27,7 +27,6 @@ const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o)));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const newSeed = () => 1 + Math.floor(Math.random() * 9000);
-const A4_PX = 210 * (96 / 25.4);
 
 const TKEY = "lmit-sheet-heritage-v1";
 const UIKEY = "lmit-sheet-heritage-ui-v1";
@@ -124,11 +123,16 @@ function freshDesign(id = CONCEPTS[0].id) {
   return { ...fromConcept(id), seed: newSeed(), hidden: [], photos: {}, photoVisibility: {}, colours: {}, stickers: [], background: { upload: null, opacity: 0.18 }, pages: { drinks: true, desserts: true } };
 }
 
+const ORIENTATIONS = [{ id: "portrait", name: "Vertical (portrait)" }, { id: "landscape", name: "Horizontal (landscape)" }];
+const LOGO_SIZES = [{ id: "small", name: "Small" }, { id: "original", name: "Original" }, { id: "large", name: "Big" }];
+
 function normal(d) {
   const base = freshDesign(d && d.concept);
   const out = { ...base, ...(d || {}) };
   out.layout = { ...base.layout, ...(d && d.layout) };
   out.header = { ...base.header, ...(d && d.header) };
+  out.layout.orientation = out.layout.orientation === "landscape" ? "landscape" : "portrait";
+  if (!LOGO_SIZES.some(({ id }) => id === out.header.logoSize)) out.header.logoSize = "original";
   out.spots = { ...base.spots, ...(d && d.spots) };
   out.pages = { ...base.pages, ...(d && d.pages) };
   if (!out.pages.drinks && !out.pages.desserts) out.pages.drinks = true;
@@ -185,10 +189,8 @@ function designFor(id) {
   return state.heritage ? normal(state.heritage) : freshDesign();
 }
 
-/* Heritage pages carry data-paper so the sheet's zoom and compare read them
-   as A4 portrait pages. */
 function pagesHtml(d) {
-  return renderPages(d, menu(d), UPLOADS).replace(/<article class="hp/g, "<article data-paper=\"a4\" class=\"hp");
+  return renderPages(d, menu(d), UPLOADS);
 }
 
 /* ---------------- templates in Ready made designs ---------------- */
@@ -609,10 +611,14 @@ function renderHeritageCanvas() {
   const tight = fit(root, true);
   if (root !== canvas) canvas.replaceChildren(...root.children);
   const n = canvas.children.length;
-  byId("stageMeta").textContent = `A4 portrait · ${n} page${n === 1 ? "" : "s"} · ${designLabel(state.heritage)}`;
+  const wide = d.layout.orientation === "landscape";
+  const orientation = wide ? "landscape" : "portrait";
+  byId("heritageOrientation").value = orientation;
+  byId("heritageLogoSize").value = d.header.logoSize || "original";
+  byId("stageMeta").textContent = `A4 ${orientation} · ${n} page${n === 1 ? "" : "s"} · ${designLabel(state.heritage)}`;
   const hint = byId("printHint");
-  if (hint) hint.textContent = "Heritage design on A4 portrait. Save as PDF in A4 with margins set to None.";
-  [["a4Rule", "print"], ["a4WideRule", "not all"], ["a5Rule", "not all"], ["phoneRule", "not all"]].forEach(([id, media]) => {
+  if (hint) hint.textContent = `Heritage design on A4 ${orientation}. Save as PDF in A4 with margins set to None.`;
+  [["a4Rule", wide ? "not all" : "print"], ["a4WideRule", wide ? "print" : "not all"], ["a5Rule", "not all"], ["phoneRule", "not all"]].forEach(([id, media]) => {
     const rule = byId(id);
     if (rule) rule.media = media;
   });
@@ -739,6 +745,14 @@ function commit(mutate) {
   if (window.afterSync) window.afterSync();
 }
 
+window.setHeritageFormat = (key, value) => {
+  const options = { "layout.orientation": ORIENTATIONS, "header.logoSize": LOGO_SIZES };
+  if (!Object.hasOwn(options, key) || !options[key].some(({ id }) => id === value) || !active()) return false;
+  commit((d) => setPath(d, key, value));
+  saveEdits(true);
+  return true;
+};
+
 /* ---------------- generator ---------------- */
 
 const SPOT_POOL = {
@@ -795,6 +809,8 @@ function generate(count = 6) {
       if (unlocked.includes("spots")) randomGroup(d, "spots");
       if (unlocked.includes("header") && Math.random() < 0.5) randomGroup(d, "header");
     }
+    d.layout.orientation = base.layout.orientation;
+    d.header.logoSize = base.header.logoSize;
     return normal(d);
   });
   openVariations();
@@ -804,7 +820,7 @@ function generate(count = 6) {
 
 function mountPages(holder, d, pageWidthPx) {
   holder.innerHTML = pagesHtml(d).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="hs-pv">${c}</article></div>`).join("");
-  holder.querySelectorAll(".hs-pv").forEach((pv) => pv.style.setProperty("zoom", String(pageWidthPx / A4_PX)));
+  holder.querySelectorAll(".hs-pv").forEach((pv) => pv.style.setProperty("zoom", String(pageWidthPx / sheetWidthPx(pv.firstElementChild))));
   hydrate(holder);
   fit(holder);
 }
@@ -1020,14 +1036,17 @@ function lookPanels() {
     <div class="hs-colours">${colorFields}</div>${lowContrast ? '<p class="note note--tight">Choose a darker or lighter text colour for easier reading.</p>' : ""}
     ${Object.keys(d.colours).length ? '<button type="button" class="btn" data-hact="reset-colours">Reset to palette colours</button>' : ""}${tools("palette")}`;
   body("type").innerHTML = selectRow("English", "latin", FONTS_LATIN) + selectRow("Arabic", "arabic", FONTS_ARABIC) + tools("type");
-  body("header").innerHTML = `${sub("Drinks page")}${artPicker("header.drinks", "scene", SCENES)}${sub("Desserts page")}${artPicker("header.desserts", "scene", SCENES)}${selectRow("Drawing position", "header.size", [{ id: "tall", name: "Soft background behind the logo" }, { id: "compact", name: "Beside the logo" }])}${tools("header")}`;
+  body("header").innerHTML = `${selectRow("Logo size", "header.logoSize", LOGO_SIZES)}${sub("Drinks page")}${artPicker("header.drinks", "scene", SCENES)}${sub("Desserts page")}${artPicker("header.desserts", "scene", SCENES)}${selectRow("Drawing position", "header.size", [{ id: "tall", name: "Soft background behind the logo" }, { id: "compact", name: "Beside the logo" }])}${tools("header")}`;
   body("spots").innerHTML = `${toggleRow("Show section drawings", "layout.spotsOn")}${SLOTS.map((s) => `<details class="hs-slot"${s.id === "hot" ? " open" : ""}><summary>${hesc(s.name)}</summary>${artPicker(`spots.${s.id}`, "spot", SPOTS)}</details>`).join("")}${tools("spots")}`;
   body("frame").innerHTML = `${sub("Section frame")}${chips("frame", FRAMES)}${sub("Section title")}${chips("title", TITLES)}${tools("frame")}`;
   body("ornament").innerHTML = `${sub("Rule ornament")}${artPicker("divider", "orn", ORNAMENTS, { uploads: false })}${sub("Page corners")}${chips("corners", CORNERS)}${sub("Paper")}${chips("texture", TEXTURES)}${tools("ornament")}`;
   const ups = (cur) => [...UPLOADS.values()].map((u) => `<option value="${u.id}"${cur === u.id ? " selected" : ""}>${hesc(u.name)}</option>`).join("");
   const photoRows = menu().desserts.items.map((it) => `<label class="hs-row"><span>${hesc(it.en)}</span><select class="hs-select" data-hphoto="${hesc(it.key)}"><option value="">Original photo</option>${ups(d.photos[it.key] || "")}</select></label>`).join("");
-  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", "layout.dessertCols", [{ id: 2, name: "2" }, { id: 3, name: "3" }, { id: 4, name: "4" }], "num")}${selectRow("Photo size", "layout.photoHeight", [{ id: 34, name: "Standard" }, { id: 30, name: "Compact" }, { id: 40, name: "Larger" }], "num")}${toggleRow("Number the cards", "layout.numbers")}<p class="group__hint">Photos fit without cropping. Click a photo on the page to replace it.</p>${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
-  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
+  const wide = d.layout.orientation === "landscape";
+  const cols = (wide ? [5, 3, 4, 6] : [3, 2, 4]).map((id) => ({ id, name: String(id) }));
+  const photoSizes = (wide ? [30, 34, 40] : [34, 30, 40]).map((id) => ({ id, name: { 30: "Compact", 34: "Standard", 40: "Larger" }[id] }));
+  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", wide ? "layout.dessertColsWide" : "layout.dessertCols", cols, "num")}${selectRow("Photo size", "layout.photoHeight", photoSizes, "num")}${toggleRow("Number the cards", "layout.numbers")}<p class="group__hint">Photos fit without cropping. Click a photo on the page to replace it.</p>${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
+  body("layout").innerHTML = selectRow("Page orientation", "layout.orientation", ORIENTATIONS) + selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
   body("hand").innerHTML = `${chips("rough", ROUGH, "num")}<button type="button" class="btn hs-wide" data-hact="reseed">Redraw by hand</button>${tools("hand")}`;
 }
 
@@ -1327,6 +1346,7 @@ function onChange(e) {
   }
   if (ds.hset) {
     const v = ds.htype === "bool" ? el.checked : coerce(el.value, ds.htype);
+    if (window.setHeritageFormat(ds.hset, v)) return;
     if (!v && ds.hset.startsWith("pages.") && state.heritage &&
         !state.heritage.pages[ds.hset === "pages.drinks" ? "desserts" : "drinks"]) {
       el.checked = true;
@@ -1539,6 +1559,7 @@ function adoptSaved() {
 
 function wireOnce() {
   byId("heritageSaveCopy").addEventListener("click", openSaveCopy);
+  byId("heritageEditTools").addEventListener("change", onChange);
   $$(".hs-fold").forEach((f) => {
     f.addEventListener("click", onClick);
     f.addEventListener("change", onChange);

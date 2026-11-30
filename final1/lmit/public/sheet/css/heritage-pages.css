@@ -25,6 +25,7 @@
   padding: calc(8mm * var(--k)) 10mm calc(6mm * var(--k));
   overflow: hidden;
 }
+.hp[data-orientation="landscape"] { width: 297mm; height: 210mm; }
 .hp-in > * { flex-shrink: 0; }
 #canvas .hp-in { pointer-events: none; }
 #canvas .hp :is([data-h-item], [data-h-cat], [data-h-top], [data-h-art], .hp-footer, .dc-photo) { pointer-events: auto; }
@@ -125,8 +126,10 @@ body.hs-on #canvas .stk.hs-picked { outline: .5mm dashed var(--accent); outline-
 .hd-scene .art--scene { width: 100%; }
 img.hd-scene { width: 100%; object-fit: contain; border-radius: 1.5mm; }
 .brand { display: block; background: var(--ink); mask-repeat: no-repeat; mask-position: center; mask-size: contain; }
-.brand--lockup { width: calc(56mm * var(--k)); aspect-ratio: 1330 / 520; mask-image: url("/sheet/assets/brand/lockup-forest.png"); }
-.brand--mark { width: calc(10mm * var(--k)); aspect-ratio: 252 / 416; mask-image: url("/sheet/assets/brand/mark-forest.png"); }
+.hd[data-logo-size="small"] { --logo-scale: .73; }
+.hd[data-logo-size="large"] { --logo-scale: 1.35; }
+.brand--lockup { width: calc(56mm * var(--k) * var(--logo-scale, 1)); aspect-ratio: 1330 / 520; mask-image: url("/sheet/assets/brand/lockup-forest.png"); }
+.brand--mark { width: calc(10mm * var(--k) * var(--logo-scale, 1)); aspect-ratio: 252 / 416; mask-image: url("/sheet/assets/brand/mark-forest.png"); }
 .hd-brand { display: flex; flex-direction: column; align-items: center; gap: 1.2mm; }
 .hd-tag { font-size: calc(2.5mm * var(--k)); letter-spacing: .18em; text-transform: uppercase; }
 
@@ -272,6 +275,13 @@ img.spot { height: auto; }
 .body--journal .spot .art { height: 100%; }
 .body--journal .it-names { align-items: flex-start; }
 .body--journal .it-names > * { max-width: 100%; }
+.hp[data-orientation="landscape"] .hp-in { gap: calc(2.4mm * var(--k)); padding-block: calc(5mm * var(--k)); }
+.hp[data-orientation="landscape"] .items { gap: calc(.85mm * var(--k)); margin-top: calc(2.3mm * var(--k)); }
+.hp[data-orientation="landscape"] .body--stacked .it { margin-bottom: calc(.85mm * var(--k)); }
+.hp[data-orientation="landscape"] .body--journal .spot { height: calc(9mm * var(--k)); margin-bottom: calc(.9mm * var(--k)); }
+.hp[data-orientation="landscape"] .hd--desserts.hd--compact { flex-wrap: nowrap; }
+.hp[data-orientation="landscape"] .hd--desserts.hd--compact .hd-title { flex: 1; min-width: 0; }
+.hp[data-orientation="landscape"] .hd--desserts.hd--compact .hd-scene { position: static; order: 2; width: 28%; height: calc(14mm * var(--k)); }
 .body > .sec[hidden], .body[hidden] { display: none; }
 .body:not(.body--desserts):has(> .sec[hidden]) > .sec:not([hidden]) { grid-column: 1 / -1; }
 
@@ -284,6 +294,7 @@ img.spot { height: auto; }
 .sec--brew .st-num, .sec--brew .st-seal { display: none; }
 .sec--brew .st .st-names { padding-left: calc(4mm * var(--k)); padding-right: calc(4mm * var(--k)); }
 .sec--brew .st-en { font-size: calc(3.9mm * var(--k)); }
+.hp[data-orientation="landscape"] .sec--brew:not(.fr--none) { padding-block: calc(2mm * var(--k)); }
 .sec--brew .st-tri, .sec--brew .orn { display: none; }
 .sec--brew .st--stamp, .sec--brew .st--numeral { justify-content: center; text-align: center; }
 .sec--brew .st--stamp .st-names, .sec--brew .st--numeral .st-names { align-items: center; }

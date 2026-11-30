@@ -80,7 +80,11 @@ function qTopHTML() {
     </div>
     <div class="qbar__row qbar__row--wrap">
       <button class="qbar__b${state.tagline ? " is-on" : ""}" data-q="toggle" data-key="tagline">Tagline</button>
-      ${heritage ? "" : `<button class="qbar__b${state.head === "center" ? " is-on" : ""}" data-q="center">Centred</button>
+      ${heritage ? `<label class="qbar__logo">Logo size
+        <select class="qbar__in" id="quickHeritageLogo" aria-label="Logo size">
+          ${[["small", "Small"], ["original", "Original"], ["large", "Big"]].map(([value, label]) => `<option value="${value}"${(state.heritage.header.logoSize || "original") === value ? " selected" : ""}>${label}</option>`).join("")}
+        </select>
+      </label>` : `<button class="qbar__b${state.head === "center" ? " is-on" : ""}" data-q="center">Centred</button>
       <button class="qbar__b" data-q="logo">Logo ${esc({ s: "small", m: "standard", l: "large" }[state.logo])}</button>
       <button class="qbar__b${state.frame !== "none" ? " is-on" : ""}" data-q="frame">Border ${esc(state.frame === "none" ? "off" : state.frame)}</button>`}
     </div>`;
@@ -872,6 +876,7 @@ function wireQuick() {
   bar.addEventListener("input", onBarInput);
   bar.addEventListener("change", (e) => {
     if (e.target.matches("[data-placement]")) updateDessertPlacement(e.target);
+    if (e.target.id === "quickHeritageLogo") window.setHeritageFormat?.("header.logoSize", e.target.value);
     if (e.target.id === "heritageQrPage") {
       quick.qrPage = e.target.value;
       renderBar();
@@ -889,7 +894,21 @@ function wireQuick() {
       byId("heritageQrPage")?.focus();
     }
     const jump = e.target.closest("[data-heritage-jump]");
-    if (jump) window.goToFold?.(jump.dataset.heritageJump);
+    if (jump) {
+      byId("heritageAllOptions").open = false;
+      window.goToFold?.(jump.dataset.heritageJump);
+      const target = byId(jump.dataset.heritageTarget);
+      if (target) {
+        for (let p = target.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+        const heading = target.querySelector("h2");
+        if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+        const pinned = document.querySelector(".panel__nav").offsetHeight;
+        target.style.scrollMarginTop = `${pinned + 12}px`;
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    } else if (!e.target.closest("#heritageAllOptions")) {
+      byId("heritageAllOptions").open = false;
+    }
   });
 
   document.addEventListener("keydown", (e) => {
