@@ -259,11 +259,11 @@ img.spot { height: auto; }
 /* ---------- V60 and espresso ---------- */
 .brew { display: grid; grid-template-columns: 1fr 1fr; gap: calc(4.5mm * var(--k)); flex: none; }
 .sec--brew { display: grid; grid-template-columns: 1fr calc(24mm * var(--k)); align-items: center; column-gap: 3mm; }
-.sec--brew .st, .sec--brew .note { grid-column: 1; }
+.sec--brew .st, .sec--brew .hnote { grid-column: 1; }
 .sec--brew .spot { grid-column: 2; grid-row: 1 / span 2; width: 100%; margin: 0; padding: 0; align-self: center; }
-.note { text-align: center; margin-top: calc(2mm * var(--k)); }
-.note p { margin: 0; font-size: calc(3.2mm * var(--k)); line-height: 1.35; }
-.note p[lang="ar"] { font-size: calc(3.7mm * var(--k)); }
+.hnote { text-align: center; margin-top: calc(2mm * var(--k)); }
+.hnote p { margin: 0; font-size: calc(3.2mm * var(--k)); line-height: 1.35; }
+.hnote p[lang="ar"] { font-size: calc(3.7mm * var(--k)); }
 .sec--brew .st-num, .sec--brew .st-seal { display: none; }
 .sec--brew .st .st-names { padding-left: calc(4mm * var(--k)); padding-right: calc(4mm * var(--k)); }
 .sec--brew .st-en { font-size: calc(3.9mm * var(--k)); white-space: nowrap; }

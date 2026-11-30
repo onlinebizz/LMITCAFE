@@ -73,7 +73,7 @@ function section(d, sec, slot, index, uploads, extra = "") {
   const edges = d.frame === "qatt" ? `<span class="frs-qatt frs-qatt--top">${qattStrip(d.seed, 40)}</span><span class="frs-qatt frs-qatt--bottom">${qattStrip(d.seed + 1, 40)}</span>` : "";
   const spot = d.layout.spotsOn ? art("spot", d.spots[slot], d, uploads, "spot") : "";
   const body = sec.note !== undefined
-    ? `<div class="note"><p lang="ar" dir="rtl">${esc(sec.noteAr)}</p><p>${esc(sec.note)}</p></div>`
+    ? `<div class="hnote"><p lang="ar" dir="rtl">${esc(sec.noteAr)}</p><p>${esc(sec.note)}</p></div>`
     : `<ul class="items lines--${esc(d.layout.lines)}">${items.map((it, i) => itemRow(d, it, i)).join("")}</ul>`;
   return `<section class="sec sec--${slot} fr fr--${esc(d.frame)} ${extra}" data-slot="${slot}">${frame}${edges}${title(d, sec, index)}${body}${spot}</section>`;
 }
