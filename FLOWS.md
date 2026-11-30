@@ -195,3 +195,9 @@ from the original Node server. The existing application is the design baseline.
 - Touches with A5 and phone paper, a template frame, a watermark, Compare, undo and redo, reload.
 - Add to Ready made, remove it again; uploads placed and dragged survive reload.
 - No console errors other than the local `/api/menu` 404.
+
+## Heritage concept layout and editing
+- Open the seven concept cards in turn. Check both pages for clipped or overlapping labels, prices, photos, artwork and footer text; check A4 print and the phone-width editor.
+- Add enough items or long bilingual names to fill a page. Confirm that surplus rows and cards appear on a continuation page, without losing or duplicating products.
+- Edit an item and category on the canvas, change the concept colours, and verify Undo, reload, and Back to sheet designs. Check a kept design in Compare.
+- Turn on or edit the QR, opening hours, socials and note under Content. Check that footer content fits and the QR stays on an opaque, high-contrast tile.

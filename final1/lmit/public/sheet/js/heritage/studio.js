@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit } from "./render.js";
+import { renderPages, hydrate, fit } from "./render.js?v=heritage-fit";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -565,6 +565,7 @@ function renderHeritageCanvas() {
   const canvas = byId("canvas");
   canvas.innerHTML = pagesHtml(state.heritage).split("</article>").filter((c) => c.includes("class=\"hp")).map((c) => `<div class="sheet-wrap hs-wrap">${c}</article></div>`).join("");
   hydrate(canvas);
+  const tight = fit(canvas, true);
   const n = canvas.children.length;
   byId("stageMeta").textContent = `A4 portrait · ${n} page${n === 1 ? "" : "s"} · ${designLabel(state.heritage)}`;
   const hint = byId("printHint");
@@ -574,10 +575,15 @@ function renderHeritageCanvas() {
     if (rule) rule.media = media;
   });
   applyZoom();
-  const tight = fit(canvas);
   if (tight.length) byId("stageMeta").textContent += ` · ${tight.join(" and ")} page is very full`;
   saveEdits();
   if (window.afterRender) window.afterRender();
+  if (document.fonts?.status === "loading") {
+    const firstPage = canvas.firstElementChild;
+    document.fonts.ready.then(() => {
+      if (active() && canvas.firstElementChild === firstPage) renderHeritageCanvas();
+    });
+  }
 }
 
 window.renderCanvas = function renderCanvas() {

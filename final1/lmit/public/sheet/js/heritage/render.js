@@ -128,7 +128,7 @@ function drinksPage(d, menu, uploads) {
   const secs = order.map((slot, i) => section(d, menu[slot], slot, i + 1, uploads));
   let body;
   if (d.layout.drinks === "scroll") {
-    const col = ["hot", "cold"].map((s) => art("spot", d.spots[s], d, uploads, "col-art")).join("") + orn(d);
+    const col = d.layout.spotsOn ? ["hot", "cold"].map((s) => art("spot", d.spots[s], d, uploads, "col-art")).join("") + orn(d) : "";
     body = `<div class="body body--scroll">${secs[0]}<div class="col">${col}</div>${secs[1]}</div>`;
   } else {
     body = `<div class="body body--${esc(d.layout.drinks)}">${secs.join("")}</div>`;
@@ -193,20 +193,66 @@ export function hydrate(root) {
   });
 }
 
-/* Shrink type and spacing until each page fits its A4 box. Returns pages
-   that still overflow at the smallest step so the studio can say so. */
-export function fit(root) {
+const rowsOn = (pg) => Array.from(pg.querySelectorAll(".body .items > .it, .body .grid > .dc"));
+
+function hideEmptySections(pg) {
+  pg.querySelectorAll(".body > .sec").forEach((s) => (s.hidden = !s.querySelector(".it")));
+  pg.querySelector(".body").hidden = !rowsOn(pg).length;
+}
+
+function nextPage(pg) {
+  const next = pg.cloneNode(true);
+  next.dataset.continuation = "true";
+  // Placed pictures belong to the original page, not all continuations.
+  next.querySelectorAll(".stk, .brew, .it, .dc").forEach((el) => el.remove());
+  const wrap = pg.parentElement.cloneNode(false);
+  wrap.append(next);
+  pg.parentElement.after(wrap);
+  return next;
+}
+
+/* Keep a readable minimum, and move whole rows/cards rather than hiding the
+   bottom of a full fixed-size page. Thumbnails use the same fit calculation
+   but don't grow new pages inside the concept picker. */
+export function fit(root, paginate = false) {
   const tight = [];
-  root.querySelectorAll(".hp").forEach((pg) => {
+  const fitOne = (pg) => {
     const inner = pg.querySelector(".hp-in");
-    let k = 1;
-    pg.style.setProperty("--k", k);
-    while (inner.scrollHeight > inner.clientHeight + 1 && k > 0.62) {
-      k = Math.round((k - 0.03) * 100) / 100;
+    const overflows = () => inner.scrollHeight > inner.clientHeight + 1 || inner.scrollWidth > inner.clientWidth + 1;
+    for (const k of [1, .96, .92, .88, .84, .80]) {
       pg.style.setProperty("--k", k);
+      pg.dataset.k = k;
+      if (!overflows()) return true;
     }
-    pg.dataset.k = k;
-    if (inner.scrollHeight > inner.clientHeight + 1) { pg.dataset.tight = "true"; tight.push(pg.dataset.page); }
+    return false;
+  };
+  root.querySelectorAll(".hp").forEach((first) => {
+    let pg = first;
+    while (pg) {
+      hideEmptySections(pg);
+      delete pg.dataset.tight;
+      let next = null;
+      let moved = false;
+      if (paginate) {
+        while (!fitOne(pg)) {
+          const rows = rowsOn(pg);
+          const brew = pg.querySelector(".brew");
+          if (!rows.length || (!brew && rows.length === 1)) break;
+          next ||= nextPage(pg);
+          if (brew) next.querySelector(".body").after(brew);
+          else {
+            const row = rows.at(-1);
+            const slot = row.closest("[data-slot]")?.dataset.slot;
+            const target = slot ? next.querySelector(`[data-slot="${slot}"] .items`) : next.querySelector(".grid");
+            target.prepend(row);
+          }
+          moved = true;
+          hideEmptySections(pg);
+        }
+      }
+      if (!fitOne(pg)) { pg.dataset.tight = "true"; tight.push(pg.dataset.page); }
+      pg = moved ? next : null;
+    }
   });
   return tight;
 }
