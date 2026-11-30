@@ -62,10 +62,10 @@
         <button class="tab" id="tabContent" data-tab="content" role="tab" aria-selected="false" aria-controls="panelContent">Content</button>
       </div>
       <section class="group edit-scope" id="sectionEditor" hidden>
-        <h2 class="group__title" id="scopeLabel">Editing section</h2>
+        <h2 class="group__title" id="scopeLabel">Which section to edit</h2>
         <div class="seg" data-opt="editTarget" role="group" aria-labelledby="scopeLabel">
-          <button data-value="beverages">Beverages</button>
-          <button data-value="desserts">Desserts</button>
+          <button data-value="beverages">Edit beverages</button>
+          <button data-value="desserts">Edit desserts</button>
         </div>
       </section>
     </div>
@@ -90,12 +90,20 @@
       </section>
       <section class="group" id="sheetTemplates">
         <h2 class="group__title">Ready made designs</h2>
-        <p class="note note--tight">Choose a starting design, then make it your own.</p>
+        <p class="note note--tight">Choose the look of your menu. Use Page and spacing → Pages to show to choose which items appear.</p>
         <div class="presets" id="presets"></div>
+      </section>
+      <section class="group" id="styleScope">
+        <h2 class="group__title" id="styleScopeTitle">Template behavior</h2>
+        <p class="group__hint">Use one template when switching pages, or choose different templates for each section. Content and photo layouts are edited separately.</p>
+        <div class="seg" data-opt="styleTarget" role="group" aria-labelledby="styleScopeTitle">
+          <button type="button" data-value="both">Same template</button>
+          <button type="button" data-value="active">Separate templates</button>
+        </div>
       </section>
       <section class="group">
         <h2 class="group__title">Smart edits</h2>
-        <p class="group__hint">Fit the current section without removing items or switching paper. In Both, borrow the other section’s colors, fonts and treatments without copying its content or layout.</p>
+        <p class="group__hint">Fit the current section without removing items or switching paper. With separate templates, you can also borrow colors and fonts from the other section.</p>
         <div class="quick">
           <button class="quick__b" type="button" data-quick="fit">Smart fit</button>
           <button class="quick__b" type="button" data-quick="copyStyle" id="copyStyle" hidden>Copy other section’s style</button>
@@ -108,14 +116,6 @@
           <button class="quick__b" type="button" data-quick="layoutPages">Fewer pages</button>
           <button class="quick__b" type="button" data-quick="layoutRoom">More breathing room</button>
           <button class="quick__b" type="button" data-quick="layoutBilingual" id="layoutBilingual">Bilingual clarity</button>
-        </div>
-      </section>
-      <section class="group" id="styleScope" hidden>
-        <h2 class="group__title" id="styleScopeTitle">Preset and surprise scope</h2>
-        <p class="group__hint">Match both sections with one style, or change only the section you’re editing. Individual controls still edit one section at a time.</p>
-        <div class="seg" data-opt="styleTarget" role="group" aria-labelledby="styleScopeTitle">
-          <button type="button" data-value="both">Both sections</button>
-          <button type="button" data-value="active">Editing section</button>
         </div>
       </section>
       <section class="group">
@@ -141,10 +141,10 @@
       <p class="fold__hint">Paper size, columns, spacing and the border around the page.</p>
       <h3 class="fold__sub">Size and columns</h3>
       <section class="group">
-        <h2 class="group__title">Menu arrangement</h2>
-        <p class="group__hint">Keep your original menu, print one section on its own, or print beverages and desserts on separate pages.</p>
-        <div class="seg" data-opt="menuFormat" role="group" aria-label="Menu arrangement">
-          <button data-value="classic">Original</button>
+        <h2 class="group__title">Pages to show</h2>
+        <p class="group__hint">Show the full menu in one layout or give beverages and desserts their own pages. This does not choose a template.</p>
+        <div class="seg" data-opt="menuFormat" role="group" aria-label="Pages to show">
+          <button data-value="classic">Full menu</button>
           <button data-value="beverages">Beverages only</button>
           <button data-value="desserts">Desserts only</button>
           <button data-value="duo">Beverages + desserts</button>
@@ -1091,7 +1091,7 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=clear-switch"></script>
+<script src="/sheet/js/app.js?v=linked-templates"></script>
 <script src="/sheet/js/quick.js?v=heritage-format"></script>
 <script src="/sheet/js/panel.js?v=tool-groups"></script>
 <script src="/sheet/js/check.js?v=heritage-format"></script>

@@ -2,6 +2,8 @@
 
 ## Template switching and legibility
 
+- Choose Easy Read or a named saved template, then switch Pages to show through Full menu, Beverages only, Desserts only and Beverages + desserts. The active template, colours, fonts and QR settings should stay the same while the correct items and section-specific layouts appear. In the two-section view, Edit beverages and Edit desserts should change the editing target without changing the template or the pages shown. Check reload, Undo and phone preview.
+- Under Templates & quick edits, choose Separate templates, assign a different preset to each section, and verify those deliberate choices survive solo/two-section switches. Select Same template to use the currently displayed look on both sections again.
 - In Design → Page and spacing, choose Beverages + desserts. Enable both brew panels and a Heritage background drawing, then switch to Easy Read. Both languages in the green category headers must stay sharp, with no glow in Preview or Print. When drinks flow into a second column, it should have a readable category label and no dropped or repeated items.
 - Scroll deep into a design and open its item editor. Switch to a ready-made, Heritage, or saved template. The editor closes, the preview returns to page one and the active design name updates. On a phone, choosing a template shows Preview right away.
 - Apply a saved Heritage template, then switch to an original concept. The active name is the new concept, not the saved template. Check page orientation, logo, and QR edits, Undo and reopening the saved copy. Neither the original concepts nor the menu data may be overwritten.
@@ -20,7 +22,7 @@
 - Open Line Journey and use the visible Edit QR code button, or click a QR on the canvas. Edit the drinks destination, captions, size, shape, colour, position and centre mark. Hide it, reopen the editor from the toolbar, and show it again. Verify desserts and the standard sheet retain their own settings. Check both pages, Undo, reload, saved designs and print at desktop and phone widths.
 - Click a Heritage illustration, category heading, menu item and dessert photo. Confirm each opens the matching editor without modifying the original concept. Confirm editor tools do not print.
 
-- In Both, use Surprise me and a ready-made design. Verify both sections get the style without changing titles, items, paper sizes, or orientations. Undo once, then switch Preset and surprise scope to Editing section and verify the other section is not changed.
+- In Both, use Surprise me and a ready-made design. Verify both sections get the style without changing titles, items, paper sizes, or orientations. Undo once, then choose Separate templates and verify the other section is not changed by applying another design.
 - Preview dessert designs in portrait and landscape, Gallery and Tasting list, with long bilingual text. Confirm the layout gives captions room before breaking words and continues to a new page rather than clipping cards.
 - In Desserts and Both, click a dessert in the preview. Move it to position 1 and set Full row. Confirm the same controls appear under Placement in Content → Menu, and the draft retains order and width across layouts, Undo/Redo and reload without changing beverages or Original. Reset product positions and widths and check one Undo restores them.
 - In Dessert product placement, toggle Smart balance on a grid with a partial last row. Confirm cards fill that row without changing the product order or overriding manual widths. Check Gallery and Tasting list on desktop and the narrow Phone page.
@@ -35,11 +37,11 @@
 ## Optional beverages and desserts set
 
 - Open `/sheet` with a fresh draft. Confirm the original arrangement remains selected.
-- In Design → Page and spacing → Menu arrangement, select Beverages + desserts. Confirm hot and cold drinks share the first A4 page and desserts fill the second. Check product names, descriptions and prices against the original catalog.
+- In Design → Page and spacing → Pages to show, select Beverages + desserts. Confirm hot and cold drinks share the first A4 page and desserts fill the second. Check product names, descriptions and prices against the original catalog.
 - Switch between Gallery and Tasting list, and Fit photo and Fill frame. Confirm all dessert photos load, both cookie products share their original photo, and Tiramisu appears under its unchanged menu name.
 - Print to PDF with margins set to None. Check for two A4 pages on the supplied catalog, then reload and confirm the selected options persist. Switch back to Original and confirm its prior paper and column settings are restored.
 - For a larger catalog, check that continuation pages keep items visible rather than cutting them off.
-- Select Beverages only and confirm no desserts appear; select Desserts only and confirm no drinks appear. In Beverages + desserts, use Editing section to apply different titles, fonts, colors, spacing and page sizes. Test a mixed portrait/landscape PDF, and check the settings carry over to each solo arrangement.
+- Select Beverages only and confirm no desserts appear; select Desserts only and confirm no drinks appear. In Beverages + desserts, choose Separate templates to apply different fonts and colors, and use the pinned section selector to edit titles and page sizes independently. Test a mixed portrait/landscape PDF, and check the settings carry over to each solo arrangement.
 - In Content → Words on the page, change the bilingual page titles and toggle printed descriptions. Click an item or dessert photo to edit bilingual descriptions or hide/restore its photo. Check that drafts survive arrangement switches, reload, Undo/Redo and a saved-file round trip, without changing the live catalog.
 - At phone width, switch between Edit and Preview, tap a dessert card and check the editor and document fit the screen. Confirm Original still prints in its own paper size.
 - With both languages and “Beside, one line” selected, verify narrow dessert captions stack the names and keep prices separate. Check both leading languages, optional item numbers and dot leaders, and confirm beverage and Original columns still honor the beside setting.

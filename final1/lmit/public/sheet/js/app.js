@@ -8,7 +8,7 @@ const DUO_DEFAULTS = {
 };
 const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr", "dessertFeatEn", "dessertFeatAr"];
 const SCOPES = ["classic", "beverages", "desserts"];
-const SCOPE_LABEL = { classic: "Original", beverages: "Beverages", desserts: "Desserts" };
+const SCOPE_LABEL = { classic: "Full menu", beverages: "Beverages", desserts: "Desserts" };
 const state = {
   ...BASE_LOOK,
   ...BREW_DEFAULTS,
@@ -844,10 +844,11 @@ function applyPreset(id) {
 }
 
 function applyStyle(style) {
-  if (stylesBothSections()) {
-    const other = activeScope() === "beverages" ? "desserts" : "beverages";
-    const profile = profiles[other];
-    profiles[other] = { ...profile, design: { ...profile?.design, ...style } };
+  if (state.styleTarget === "both") {
+    SCOPES.filter((kind) => kind !== activeScope()).forEach((kind) => {
+      const profile = profiles[kind];
+      profiles[kind] = { ...profile, design: { ...profile?.design, ...style } };
+    });
   }
   Object.assign(state, style);
 }
@@ -977,11 +978,25 @@ const DESIGN_KEYS = [...Object.keys(BASE_LOOK), "preset", "templateName", "paper
   ...Object.keys(BREW_DEFAULTS), ...Object.keys(DUO_DEFAULTS), "editTarget"];
 const PROFILE_KEYS = DESIGN_KEYS.filter((key) => !["menuFormat", "editTarget"].includes(key));
 const PROFILE_DEFAULTS = Object.fromEntries(PROFILE_KEYS.map((key) => [key, state[key]]));
+// Keep page-fit settings and section content local, even when the visual template is linked.
+const LOCAL_LOOK_KEYS = new Set(["hotMode", "cols", "flow", "density", "catGap", "arpos", "translationGap", "logo", "itemTypeSize", "scale"]);
+const LINKED_LOOK_KEYS = [...Object.keys(BASE_LOOK).filter((key) => !LOCAL_LOOK_KEYS.has(key)),
+  "preset", "templateName", "approved", "lang", "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos"];
+const QR_TEXT_KEYS = ["qrUrl", "qrCapEn", "qrCapAr"];
 let profiles = {};
 const history = { past: [], future: [], last: null, busy: false };
 
 function captureProfile() {
   return { design: Object.fromEntries(PROFILE_KEYS.map((key) => [key, state[key]])), brand: { ...BRAND }, social: { ...SOCIAL } };
+}
+
+function linkedProfile(profile, current) {
+  if (state.styleTarget !== "both") return profile;
+  return {
+    ...profile,
+    design: { ...profile?.design, ...Object.fromEntries(LINKED_LOOK_KEYS.map((key) => [key, current.design[key]])) },
+    brand: { ...profile?.brand, ...Object.fromEntries(QR_TEXT_KEYS.map((key) => [key, current.brand[key]])) }
+  };
 }
 
 function availablePreset(id, heritage) {
@@ -1017,7 +1032,7 @@ function withProfile(kind, render) {
   if (kind === activeScope()) return render();
   const current = captureProfile();
   try {
-    applyProfile(profiles[kind]);
+    applyProfile(linkedProfile(profiles[kind], current));
     return render();
   } finally {
     applyProfile(current);
@@ -1026,13 +1041,16 @@ function withProfile(kind, render) {
 
 function switchEditor(format, target = state.editTarget) {
   if (state.menuFormat === format && state.editTarget === target) return;
+  saveEdits(true);
   if (typeof closeBar === "function") closeBar();
-  profiles[activeScope()] = captureProfile();
+  const current = captureProfile();
+  profiles[activeScope()] = current;
   state.menuFormat = format;
   state.editTarget = target;
-  applyProfile(profiles[activeScope()]);
+  applyProfile(linkedProfile(profiles[activeScope()], current));
   state.zoom = null;
   refreshAll();
+  saveEdits(true);
 }
 
 function snapshot() {
@@ -1196,7 +1214,7 @@ function currentLook() {
     "dessertBalance", "dessertFit", "beveragePhotos", "contHead", "duoDescriptions", "itemDescriptions",
     "qr", "qrLook", "qrLogo", "qrSize", "qrColor", "qrCap", "qrPos"];
   const look = Object.fromEntries(keys.map((key) => [key, state[key]]));
-  look.qrText = Object.fromEntries(["qrUrl", "qrCapEn", "qrCapAr"].map((key) => [key, BRAND[key]]));
+  look.qrText = Object.fromEntries(QR_TEXT_KEYS.map((key) => [key, BRAND[key]]));
   return look;
 }
 
@@ -1212,7 +1230,7 @@ function applySavedLook(look, name = null) {
   state.templateName = name;
   state.approved = false;
   if (!Object.hasOwn(PAPER, state.paper)) state.paper = "a4";
-  for (const key of ["qrUrl", "qrCapEn", "qrCapAr"]) {
+  for (const key of QR_TEXT_KEYS) {
     if (typeof look.qrText?.[key] === "string") BRAND[key] = look.qrText[key];
   }
 }
@@ -1696,11 +1714,10 @@ function wireContent() {
 
 function syncSegments() {
   const scope = activeScope();
-  byId("sectionEditor").hidden = state.menuFormat !== "duo";
-  byId("styleScope").hidden = state.menuFormat !== "duo";
+  byId("sectionEditor").hidden = state.menuFormat !== "duo" || heritageDesignOn();
   byId("layoutBilingual").hidden = state.lang !== "both";
   const copyStyle = byId("copyStyle");
-  copyStyle.hidden = state.menuFormat !== "duo";
+  copyStyle.hidden = state.menuFormat !== "duo" || state.styleTarget !== "active";
   copyStyle.textContent = `Copy style from ${scope === "desserts" ? "Beverages" : "Desserts"}`;
   byId("duoOptions").hidden = !usesPhotoPages();
   byId("orientationOptions").hidden = state.paper !== "a4";
@@ -1760,7 +1777,7 @@ function syncUI() {
   byId("hotMode").checked = state.hotMode;
   syncSocialSwitches();
   const activeDesign = state.templateName || window.templateDisplayName?.() || PRESETS.find((p) => p.id === state.preset).name;
-  byId("barTitle").textContent = `${state.menuFormat === "duo" && !heritageDesignOn() ? `${SCOPE_LABEL[activeScope()]} · ` : ""}${activeDesign}`;
+  byId("barTitle").textContent = `${state.menuFormat === "duo" && state.styleTarget === "active" && !heritageDesignOn() ? `${SCOPE_LABEL[activeScope()]} · ` : ""}${activeDesign}`;
   byId("approveBtn").textContent = state.approved ? "Approved" : "Approve design";
   byId("approveBtn").classList.toggle("is-approved", state.approved);
   renderCanvas();
@@ -1780,6 +1797,21 @@ function wire() {
           return switchEditor(b.dataset.value, target);
         }
         if (seg.dataset.opt === "editTarget") return switchEditor("duo", b.dataset.value);
+        if (seg.dataset.opt === "styleTarget") {
+          if (state.styleTarget === b.dataset.value) return;
+          saveEdits(true);
+          // Start with the same visible template in every section when splitting; later edits are independent.
+          if (b.dataset.value === "active") {
+            const current = captureProfile();
+            SCOPES.filter((kind) => kind !== activeScope()).forEach((kind) => {
+              profiles[kind] = linkedProfile(profiles[kind], current);
+            });
+          }
+          state.styleTarget = b.dataset.value;
+          syncUI();
+          saveEdits(true);
+          return;
+        }
         const immediate = seg.dataset.opt === "dessertBalance";
         if (immediate) saveEdits(true);
         if (seg.dataset.opt === "duoOrientation" || seg.dataset.opt === "paper") state.zoom = null;
