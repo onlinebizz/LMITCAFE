@@ -32,14 +32,20 @@ See [Durable Objects code updates](https://developers.cloudflare.com/durable-obj
   Beverages + desserts. The two photo arrangements support vertical and
   horizontal A4, keeping Original's paper and column settings intact.
   Edit names, prices and other item details as usual. Click a printed item
-  to edit its English and Arabic descriptions, or a dessert photo to open
-  its item editor and hide or restore the photo. Change the page titles and
-  description visibility in Content → Words on the page. These edits affect
-  the print draft only, not the dashboard catalog.
+  to edit its English and Arabic descriptions. Click a dessert photo and
+  choose **Change photo** to use your own image, or **Original photo** to
+  restore the menu photo. Change the page titles and description visibility
+  in Content → Words on the page. These edits affect the print draft only,
+  not the dashboard catalog. Replacement photos stay in the current browser
+  and are included when you export the design.
+- Under Design → Heritage designs, choose a two-page illustrated design for
+  drinks and desserts, or enable **Heritage touches on the sheet templates**
+  to add artwork to an existing layout. Use **Take from a heritage design**
+  to pick the artwork. The old `/heritage` address now opens `/sheet`.
 - `/sheet` is the print and phone designer for the menu. It reads `/api/menu`,
-  so a price changed in the dashboard shows up on the sheet, and it prints one
-  A4 page (three columns) or one phone page. The two Italiano drinks are added
-  in front of the hot list because the owner specified them and they are not
+  so a price changed in the dashboard shows up on the sheet. The Original
+  template supports A4 and phone layouts. The two Italiano drinks are added in
+  front of the hot list because the owner specified them and they are not
   catalog products.
 - The page lives in `final1/lmit/public/sheet/` and is served by the Worker, so
   it uses the site's own headers and needs no separate host. Edits are kept in
