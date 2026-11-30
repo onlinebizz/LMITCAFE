@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=menu-fit";
+import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=editable-pages";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -99,7 +99,10 @@ function menu(d) {
     tagline: state.tagline ? state.taglineText || TAGLINE : "",
     customTagline: Boolean(state.taglineText),
     feature: d ? featureHTML() : "",
-    footer: d ? footer({ contact: d.layout.footer, showQr: d.layout.qr ?? true, editable: true }) : ""
+    footer: (page) => {
+      const qrSettings = heritageQr(d, page);
+      return footer({ contact: d.layout.footer, showQr: qrSettings.enabled, editable: true, qrSettings });
+    }
   };
 }
 
@@ -131,6 +134,16 @@ function normal(d) {
   if (!out.pages.drinks && !out.pages.desserts) out.pages.drinks = true;
   out.background = { ...base.background, ...(d && d.background) };
   out.layout.qr ??= true;
+  out.qrPages = Object.fromEntries(["drinks", "desserts"].flatMap((page) => {
+    const q = out.qrPages?.[page];
+    if (!q || typeof q !== "object") return [];
+    const clean = {};
+    for (const k of ["qrUrl", "qrCapEn", "qrCapAr"]) if (typeof q[k] === "string") clean[k] = q[k];
+    for (const k of ["enabled", "qrLogo", "qrCap"]) if (typeof q[k] === "boolean") clean[k] = q[k];
+    const options = { qrLook: ["square", "soft", "dots"], qrColor: ["ink", "eyes", "accent"], qrSize: ["s", "m", "l"], qrPos: ["start", "mid", "end"] };
+    for (const [k, values] of Object.entries(options)) if (values.includes(q[k])) clean[k] = q[k];
+    return [[page, clean]];
+  }));
   out.colours = out.colours && typeof out.colours === "object" && !Array.isArray(out.colours) ? out.colours : {};
   if (!Array.isArray(out.hidden)) out.hidden = [];
   if (!Array.isArray(out.stickers)) out.stickers = [];
@@ -142,6 +155,7 @@ function normal(d) {
 function applyLook(look, d) {
   const keep = {};
   CONTENT_KEYS.forEach((k) => (keep[k] = d[k]));
+  if (look.concept === d.concept) keep.qrPages = d.qrPages;
   Object.keys(d).forEach((k) => delete d[k]);
   Object.assign(d, clone(look), keep);
 }
@@ -612,6 +626,8 @@ function renderHeritageCanvas() {
 window.renderCanvas = function renderCanvas() {
   const on = active();
   document.body.classList.toggle("hs-on", on);
+  byId("heritageEditTools").hidden = !on;
+  byId("heritageQrSection").hidden = !on;
   if (on) renderHeritageCanvas();
   else {
     orig.renderCanvas();
@@ -879,7 +895,8 @@ function choosePanel() {
        <div class="hs-chips">
          <button type="button" class="btn" data-hjump="heritage-look">Colours &amp; layout</button>
          <button type="button" class="btn" data-hjump="menu">Items &amp; prices</button>
-         <button type="button" class="btn" data-hjump="foot">QR &amp; contact</button>
+         <button type="button" class="btn" data-heritage-edit-qr>Edit QR code</button>
+         <button type="button" class="btn" data-hjump="foot">Footer &amp; contact</button>
          <button type="button" class="btn" data-hact="save-copy">Save as my design</button>
          <button type="button" class="btn" data-hact="back">Back to sheet designs</button>
        </div>`
@@ -899,7 +916,7 @@ function choosePanel() {
         <p class="hs-card__note">${hesc(c.note)}</p>
         <div class="hs-card__sw">${sw}</div>
         <div class="hs-card__acts">
-          <button type="button" class="quick__b" data-hconcept="${c.id}">${isOn ? "Start this concept again" : "Show on the canvas"}</button>
+          <button type="button" class="quick__b" data-hconcept="${c.id}">${isOn ? "Reset to original concept" : "Edit this template"}</button>
           <button type="button" class="quick__b" data-htpl-concept="${c.id}" aria-pressed="${Boolean(added)}">${added ? "In Ready made designs" : "Add to Ready made designs"}</button>
         </div>
       </div>
@@ -1009,8 +1026,8 @@ function lookPanels() {
   body("ornament").innerHTML = `${sub("Rule ornament")}${artPicker("divider", "orn", ORNAMENTS, { uploads: false })}${sub("Page corners")}${chips("corners", CORNERS)}${sub("Paper")}${chips("texture", TEXTURES)}${tools("ornament")}`;
   const ups = (cur) => [...UPLOADS.values()].map((u) => `<option value="${u.id}"${cur === u.id ? " selected" : ""}>${hesc(u.name)}</option>`).join("");
   const photoRows = menu().desserts.items.map((it) => `<label class="hs-row"><span>${hesc(it.en)}</span><select class="hs-select" data-hphoto="${hesc(it.key)}"><option value="">Original photo</option>${ups(d.photos[it.key] || "")}</select></label>`).join("");
-  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", "layout.dessertCols", [{ id: 2, name: "2" }, { id: 3, name: "3" }, { id: 4, name: "4" }], "num")}${toggleRow("Number the cards", "layout.numbers")}${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
-  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Show QR code", "layout.qr") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
+  body("photo").innerHTML = `${sub("Photo frame")}${chips("photo", PHOTO_FRAMES)}${selectRow("Cards per row", "layout.dessertCols", [{ id: 2, name: "2" }, { id: 3, name: "3" }, { id: 4, name: "4" }], "num")}${selectRow("Photo size", "layout.photoHeight", [{ id: 34, name: "Standard" }, { id: 30, name: "Compact" }, { id: 40, name: "Larger" }], "num")}${toggleRow("Number the cards", "layout.numbers")}<p class="group__hint">Photos fit without cropping. Click a photo on the page to replace it.</p>${sub("Replace a photo with your own")}${UPLOADS.size ? photoRows : `<p class="note note--tight">Add pictures in Heritage pictures to use them here.</p>`}${tools("photo")}`;
+  body("layout").innerHTML = selectRow("Drinks layout", "layout.drinks", DRINK_LAYOUTS) + selectRow("First list", "layout.first", [{ id: "hot", name: "Hot drinks first" }, { id: "cold", name: "Cold drinks first" }]) + selectRow("Item lines", "layout.lines", LINES) + selectRow("Languages", "layout.lang", LANG) + selectRow("Prices", "layout.price", PRICE) + toggleRow("Item descriptions", "layout.descriptions") + toggleRow("V60 and Espresso panels", "layout.brew") + toggleRow("Show contact details", "layout.footer") + toggleRow("Drinks page", "pages.drinks") + toggleRow("Desserts page", "pages.desserts") + tools("layout");
   body("hand").innerHTML = `${chips("rough", ROUGH, "num")}<button type="button" class="btn hs-wide" data-hact="reseed">Redraw by hand</button>${tools("hand")}`;
 }
 
@@ -1171,19 +1188,20 @@ function keepInMine(design, label) {
   toast(`${name} kept in My designs, in Start here.`);
 }
 
+function openSaveCopy() {
+  window.goToFold?.("start");
+  const name = byId("mineName");
+  name.value = `${designLabel(state.heritage)} copy`.slice(0, 40);
+  name.focus();
+  name.select();
+}
+
 function onClick(e) {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
   const ds = b.dataset;
   if (ds.hjump) { window.goToFold?.(ds.hjump); return; }
-  if (ds.hact === "save-copy") {
-    window.goToFold?.("start");
-    const name = byId("mineName");
-    name.value = designLabel(state.heritage).slice(0, 40);
-    name.focus();
-    name.select();
-    return;
-  }
+  if (ds.hact === "save-copy") { openSaveCopy(); return; }
   if (ds.hact === "reset-colours") { commit((d) => (d.colours = {})); return; }
   if (ds.hset !== undefined && ds.hval !== undefined) {
     const v = coerce(ds.hval, ds.htype || (ds.hset === "rough" ? "num" : ""));
@@ -1520,6 +1538,7 @@ function adoptSaved() {
 }
 
 function wireOnce() {
+  byId("heritageSaveCopy").addEventListener("click", openSaveCopy);
   $$(".hs-fold").forEach((f) => {
     f.addEventListener("click", onClick);
     f.addEventListener("change", onChange);

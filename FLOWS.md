@@ -2,6 +2,9 @@
 
 ## Menu Studio editor
 
+- Open Line Journey and use the visible Edit QR code button, or click a QR on the canvas. Edit the drinks destination, captions, size, shape, colour, position and centre mark. Hide it, reopen the editor from the toolbar, and show it again. Verify desserts and the standard sheet retain their own settings. Check both pages, Undo, reload, saved designs and print at desktop and phone widths.
+- Click a Heritage illustration, category heading, menu item and dessert photo. Confirm each opens the matching editor without modifying the original concept. Confirm editor tools do not print.
+
 - In Both, use Surprise me and a ready-made design. Verify both sections get the style without changing titles, items, paper sizes, or orientations. Undo once, then switch Preset and surprise scope to Editing section and verify the other section is not changed.
 - Preview dessert designs in portrait and landscape, Gallery and Tasting list, with long bilingual text. Confirm the layout gives captions room before breaking words and continues to a new page rather than clipping cards.
 - In Desserts and Both, click a dessert in the preview. Move it to position 1 and set Full row. Confirm the same controls appear under Placement in Content → Menu, and the draft retains order and width across layouts, Undo/Redo and reload without changing beverages or Original. Reset product positions and widths and check one Undo restores them.

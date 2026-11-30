@@ -98,7 +98,7 @@ function qFootHTML() {
       <button class="qbar__b${state.showPlace ? " is-on" : ""}" data-q="toggle" data-key="showPlace">Address</button>
       <button class="qbar__b${state.socialIG ? " is-on" : ""}" data-q="toggle" data-key="socialIG">Instagram</button>
       <button class="qbar__b${state.socialTT ? " is-on" : ""}" data-q="toggle" data-key="socialTT">TikTok</button>
-      <button class="qbar__b${boolValue("qr") ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>
+      ${heritageDesignOn() ? '<button class="qbar__b" data-q="heritageQr">Edit QR code</button>' : `<button class="qbar__b${boolValue("qr") ? " is-on" : ""}" data-q="toggle" data-key="qr">QR code</button>`}
       <button class="qbar__b${state.showHours ? " is-on" : ""}" data-q="toggle" data-key="showHours">Hours</button>
     </div>`;
 }
@@ -109,6 +109,63 @@ const QR_LABEL = {
   qrColor: { ink: "ink", eyes: "accent corners", accent: "accent" },
   qrPos: { start: "start", mid: "middle", end: "end" }
 };
+
+const HERITAGE_QR_PAGES = { drinks: "Drinks", desserts: "Desserts" };
+
+function openHeritageQr(page) {
+  const pages = state.heritage?.pages;
+  if (!heritageDesignOn() || !pages) return;
+  quick.qrPage = page && pages[page] ? page : pages.drinks ? "drinks" : "desserts";
+  openBar("qr");
+}
+
+function qHeritageQrHTML() {
+  const q = heritageQr(state.heritage, quick.qrPage);
+  const field = (key, label, extra = "") => `<label>${label}<input class="qbar__in" name="${key}" value="${esc(q[key] || "")}" ${extra}></label>`;
+  const select = (key, label) => `<label>${label}<select class="qbar__in" name="${key}" aria-label="${label}">${Object.entries(QR_LABEL[key]).map(([id, name]) =>
+    `<option value="${id}"${q[key] === id ? " selected" : ""}>${name}</option>`).join("")}</select></label>`;
+  const toggle = (key, label) => `<label class="hs-qr-check"><input type="checkbox" name="${key}"${q[key] ? " checked" : ""}>${label}</label>`;
+  return `<div class="qbar__head"><span>Edit Heritage QR code</span><button type="button" class="qbar__x" data-q="close" aria-label="Close">×</button></div>
+    <form class="hs-qr-form" id="heritageQrForm">
+      <div class="qbar__fields">
+        <label>Menu page<select class="qbar__in" id="heritageQrPage" aria-label="Menu page">${Object.entries(HERITAGE_QR_PAGES).map(([id, name]) =>
+          `<option value="${id}"${quick.qrPage === id ? " selected" : ""}${state.heritage.pages[id] ? "" : " disabled"}>${name}</option>`).join("")}</select></label>
+        ${toggle("enabled", "Show QR on this page")}
+      </div>
+      ${field("qrUrl", "Destination link", 'type="url" inputmode="url" dir="ltr" maxlength="400"')}
+      <div class="qbar__fields">
+        ${field("qrCapEn", "English caption", 'maxlength="100"')}${field("qrCapAr", "Arabic caption", 'dir="rtl" maxlength="100"')}
+      </div>
+      <div class="qbar__fields">${select("qrLook", "Shape")}${select("qrColor", "Colour")}</div>
+      <div class="qbar__fields">${select("qrSize", "Size")}${select("qrPos", "Position")}</div>
+      <div class="qbar__row qbar__row--wrap">${toggle("qrCap", "Show caption")}${toggle("qrLogo", "Show LMIT centre mark")}</div>
+      <div class="hs-qr-error" role="alert" hidden></div>
+      <div class="qbar__row qbar__row--wrap">
+        <button type="submit" class="btn btn--solid">Apply QR changes</button>
+        <button type="button" class="qbar__b" data-q="heritageQrReset">Use default</button>
+      </div>
+    </form>`;
+}
+
+function applyHeritageQr(form) {
+  const data = new FormData(form);
+  const q = Object.fromEntries(data);
+  for (const key of ["enabled", "qrCap", "qrLogo"]) q[key] = data.has(key);
+  q.qrUrl = q.qrUrl.trim();
+  if (q.enabled && (!/^https?:\/\//i.test(q.qrUrl) || !QR.svg(q.qrUrl, { look: q.qrLook, logo: q.qrLogo }))) {
+    const error = form.querySelector(".hs-qr-error");
+    error.hidden = false;
+    error.textContent = "Enter a valid, shorter https:// or http:// link, or turn off the QR for this page.";
+    form.elements.qrUrl.focus();
+    return;
+  }
+  state.heritage.qrPages ??= {};
+  state.heritage.qrPages[quick.qrPage] = q;
+  renderCanvas();
+  saveEdits(true);
+  renderBar();
+  toast(`${HERITAGE_QR_PAGES[quick.qrPage]} QR updated.`);
+}
 
 function qQrHTML() {
   const cyc = (key, title) =>
@@ -137,6 +194,11 @@ function targetEl() {
   if (heritageDesignOn()) {
     if (quick.kind === "item") return c.querySelector(`[data-h-item][data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
     if (quick.kind === "cat") return c.querySelector(`[data-h-cat="${quick.ci}"]`);
+    if (quick.kind === "qr") {
+      const code = c.querySelector(`.hp[data-page="${quick.qrPage}"] .s-qr`);
+      const r = code?.getBoundingClientRect();
+      return r && r.bottom > 0 && r.top < window.innerHeight ? code : byId("heritageEditTools");
+    }
     const sheet = c.querySelectorAll(".hp")[quick.page] || c;
     return sheet.querySelector({ top: "[data-h-top]", foot: ".hp-footer", qr: ".s-qr" }[quick.kind] || ".hp");
   }
@@ -179,6 +241,7 @@ function renderBar(focusField) {
     html = qCatHTML(cat, quick.ci);
   } else if (quick.kind === "top") html = qTopHTML();
   else if (quick.kind === "foot") html = qFootHTML();
+  else if (quick.kind === "qr" && heritageDesignOn()) html = qHeritageQrHTML();
   else if (quick.kind === "qr" && boolValue("qr")) html = qQrHTML();
   else return closeBar();
   // a way from the bar to every related setting in the panel
@@ -226,6 +289,13 @@ function onBarClick(e) {
   const it = list[quick.ii];
 
   switch (q) {
+    case "heritageQr":
+      return openHeritageQr(targetEl()?.closest(".hp")?.dataset.page);
+    case "heritageQrReset":
+      if (state.heritage?.qrPages) delete state.heritage.qrPages[quick.qrPage];
+      renderCanvas();
+      saveEdits(true);
+      return renderBar();
     case "price": {
       it.price = money((hasPrice(it) ? Number(it.price) : 0) + Number(b.dataset.step));
       return afterQuick();
@@ -754,7 +824,17 @@ function wireQuick() {
       const title = e.target.closest("[data-h-cat]");
       if (row) return openBar("item", +row.dataset.ci, +row.dataset.ii);
       if (title) return openBar("cat", +title.dataset.hCat);
-      if (e.target.closest(".s-qr")) return openBar("qr");
+      if (e.target.closest(".s-qr")) return openHeritageQr(heritagePage.dataset.page);
+      const artwork = e.target.closest("[data-h-art]");
+      if (artwork) {
+        closeBar();
+        window.goToFold?.("heritage-look");
+        const field = [...document.querySelectorAll("[data-hset]")].find((el) => el.dataset.hset === artwork.dataset.hArt);
+        for (let p = field?.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+        field?.focus({ preventScroll: true });
+        field?.scrollIntoView({ block: "center", behavior: "instant" });
+        return;
+      }
       if (e.target.closest(".hp-footer")) return openBar("foot");
       if (e.target.closest(".hd")) return openBar("top");
       return closeBar();
@@ -781,10 +861,10 @@ function wireQuick() {
     else closeBar();
   });
   canvas.addEventListener("keydown", (e) => {
-    if (!["Enter", " "].includes(e.key) || !e.target.matches("[data-h-item], [data-h-cat], [data-h-top], .hp-footer [tabindex]")) return;
+    if (!["Enter", " "].includes(e.key) || !e.target.matches("[data-h-item], [data-h-cat], [data-h-top], [data-h-art], .dc-photo, .hp-footer [tabindex]")) return;
     e.preventDefault();
     e.target.click();
-    byId("qbar").querySelector("input, button")?.focus();
+    if (!byId("qbar").hidden) byId("qbar").querySelector("input, button")?.focus();
   });
 
   const bar = byId("qbar");
@@ -792,6 +872,24 @@ function wireQuick() {
   bar.addEventListener("input", onBarInput);
   bar.addEventListener("change", (e) => {
     if (e.target.matches("[data-placement]")) updateDessertPlacement(e.target);
+    if (e.target.id === "heritageQrPage") {
+      quick.qrPage = e.target.value;
+      renderBar();
+      byId("heritageQrPage")?.focus();
+    }
+  });
+  bar.addEventListener("submit", (e) => {
+    if (e.target.id !== "heritageQrForm") return;
+    e.preventDefault();
+    applyHeritageQr(e.target);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-heritage-edit-qr]")) {
+      openHeritageQr();
+      byId("heritageQrPage")?.focus();
+    }
+    const jump = e.target.closest("[data-heritage-jump]");
+    if (jump) window.goToFold?.(jump.dataset.heritageJump);
   });
 
   document.addEventListener("keydown", (e) => {

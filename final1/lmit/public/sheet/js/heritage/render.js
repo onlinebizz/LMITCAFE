@@ -38,14 +38,16 @@ function vars(d) {
   return Object.entries(v).map(([k, val]) => `${k}:${val}`).join(";");
 }
 
-function art(kind, value, d, uploads, cls) {
+function art(kind, value, d, uploads, cls, edit = "") {
   if (!value || value === "none") return "";
   if (String(value).startsWith("up:")) {
     const u = uploads.get(value.slice(3));
-    return u ? `<img class="${cls} up-art" src="${u.src}" alt="">` : "";
+    return u ? `<img class="${cls} up-art" src="${u.src}" alt=""${edit}>` : "";
   }
-  return `<div class="${cls}">${draw(kind, value, d.seed, d.rough)}</div>`;
+  return `<div class="${cls}"${edit}>${draw(kind, value, d.seed, d.rough)}</div>`;
 }
+
+const spotEdit = (slot) => ` data-h-art="spots.${slot}" tabindex="0" role="button" aria-label="Edit section illustration"`;
 
 function orn(d, flip = false) {
   if (!d.divider || d.divider === "none") return "";
@@ -85,7 +87,7 @@ function section(d, sec, slot, index, uploads, extra = "") {
   const items = (sec.items || []).filter((it) => !d.hidden.includes(it.key));
   const frame = d.frame === "ink" ? `<span class="frs-ink">${frameSvg(d.seed + index, d.rough)}</span>` : "";
   const edges = d.frame === "qatt" ? `<span class="frs-qatt frs-qatt--top">${qattStrip(d.seed, 40)}</span><span class="frs-qatt frs-qatt--bottom">${qattStrip(d.seed + 1, 40)}</span>` : "";
-  const spot = d.layout.spotsOn ? art("spot", d.spots[slot], d, uploads, "spot") : "";
+  const spot = d.layout.spotsOn ? art("spot", d.spots[slot], d, uploads, "spot", spotEdit(slot)) : "";
   const body = sec.note !== undefined
     ? `<div class="hnote"><p lang="ar" dir="rtl">${esc(sec.noteAr)}</p><p>${esc(sec.note)}</p></div>`
     : `<ul class="items lines--${esc(d.layout.lines)}">${items.map((it) => itemRow(d, it)).join("")}</ul>`;
@@ -100,7 +102,7 @@ function corners(d) {
 function header(d, page, menu, uploads) {
   const scene = d.header[page];
   const lock = page === "drinks" ? "lockup" : "mark";
-  const sceneHtml = art("scene", scene, d, uploads, "hd-scene");
+  const sceneHtml = art("scene", scene, d, uploads, "hd-scene", ` data-h-art="header.${page}" tabindex="0" role="button" aria-label="Edit ${page} illustration"`);
   const heading = page === "desserts" && (menu.desserts.ar || menu.desserts.en)
     ? `<div class="hd-title"${Number.isInteger(menu.desserts.ci) ? ` data-h-cat="${menu.desserts.ci}" tabindex="0" role="button" aria-label="Edit dessert category"` : ""}>${orn(d)}<span class="hd-names"><span lang="ar" dir="rtl">${esc(menu.desserts.ar)}</span><span>${esc(menu.desserts.en)}</span></span>${orn(d, true)}</div>`
     : "";
@@ -128,7 +130,8 @@ function pageWrap(d, page, inner, uploads, menu) {
     `lay-${d.layout.drinks}`, `lang-${d.layout.lang}`, `rough-${d.rough}`,
     d.corners && d.corners !== "none" ? "has-cn" : ""
   ].filter(Boolean).join(" ");
-  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads)}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${menu.footer ? `<div class="hp-footer">${menu.footer}</div>` : ""}</div></article>`;
+  const footer = menu.footer(page);
+  return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads)}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${page === "drinks" ? menu.feature : ""}${inner}${footer ? `<div class="hp-footer">${footer}</div>` : ""}</div></article>`;
 }
 
 function drinksPage(d, menu, uploads) {
@@ -136,7 +139,7 @@ function drinksPage(d, menu, uploads) {
   const secs = order.map((slot, i) => section(d, menu[slot], slot, i + 1, uploads));
   let body;
   if (d.layout.drinks === "scroll") {
-    const col = d.layout.spotsOn ? ["hot", "cold"].map((s) => art("spot", d.spots[s], d, uploads, "col-art")).join("") + orn(d) : "";
+    const col = d.layout.spotsOn ? ["hot", "cold"].map((s) => art("spot", d.spots[s], d, uploads, "col-art", spotEdit(s))).join("") + orn(d) : "";
     body = `<div class="body body--scroll">${secs[0]}<div class="col">${col}</div>${secs[1]}</div>`;
   } else {
     body = `<div class="body body--${esc(d.layout.drinks)}">${secs.join("")}</div>`;
@@ -177,10 +180,12 @@ function dessertsPage(d, menu, uploads) {
   const cards = groups.map((g, i) => {
     const names = g.items.map((it) => `<div class="dc-row" ${editItem(it)}><span class="dc-names"><span class="dc-ar" lang="ar" dir="rtl">${esc(it.ar)}${it.tagAr ? `<small class="hp-badge">${esc(it.tagAr)}</small>` : ""}</span><span class="dc-en">${esc(it.en)}${it.tagEn ? `<small class="hp-badge">${esc(it.tagEn)}</small>` : ""}</span>${it.description}</span><span class="dc-pr">${money(it.price, d.layout.price)}</span></div>`).join("");
     const num = d.layout.numbers ? `<b class="dc-num">${pad(i + 1)}</b>` : "";
-    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(g.items[0].key)}">${num}${g.photoHidden ? "" : `<div class="dc-photo">${photoTag(g.photo, uploads)}</div>`}<figcaption class="dc-cap">${names}</figcaption></figure>`;
+    const first = g.items[0];
+    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(first.key)}">${g.photoHidden ? "" : `<div class="dc-photo" tabindex="0" role="button" aria-label="Edit photo for ${esc(first.en || first.ar)}">${photoTag(g.photo, uploads)}</div>`}<figcaption class="dc-cap${num ? " dc-cap--numbered" : ""}">${num}${names}</figcaption></figure>`;
   }).join("");
-  const spot = d.layout.spotsOn ? art("spot", d.spots.desserts, d, uploads, "spot spot--desserts") : "";
-  const body = `<div class="body body--desserts" data-css="--cols:${Number(d.layout.dessertCols) || 3}"><div class="grid">${cards}</div>${spot}</div>`;
+  const spot = d.layout.spotsOn ? art("spot", d.spots.desserts, d, uploads, "spot spot--desserts", spotEdit("desserts")) : "";
+  const photoHeight = [30, 34, 40].includes(d.layout.photoHeight) ? d.layout.photoHeight : 34;
+  const body = `<div class="body body--desserts" data-css="--cols:${Number(d.layout.dessertCols) || 3};--photo-h:${photoHeight}mm"><div class="grid">${cards}</div>${spot}</div>`;
   return pageWrap(d, "desserts", body, uploads, menu);
 }
 

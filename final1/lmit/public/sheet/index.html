@@ -9,8 +9,8 @@
 <link rel="icon" href="/brand/favicon.ico">
 <link rel="stylesheet" href="/sheet/css/studio.css?v=menu-fit">
 <link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
-<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=menu-fit">
-<link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-editor">
+<link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=editable-pages">
+<link rel="stylesheet" href="/sheet/css/heritage.css?v=editable-pages">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -943,7 +943,7 @@
           <label class="switch"><input type="checkbox" data-bool="showHours"><span></span></label>
         </div>
       </section>
-      <section class="group">
+      <section class="group hs-sheet-only">
         <h2 class="group__title">QR code</h2>
         <p class="note note--tight">A code in the foot that opens the café on Google Maps. It takes the colours of the design and stays dark on light so it always scans. Click it on the sheet for quick changes.</p>
         <div class="group--row group--row--flat">
@@ -995,6 +995,11 @@
           <label class="switch"><input type="checkbox" data-bool="qrCap"><span></span></label>
         </div>
       </section>
+      <section class="group" id="heritageQrSection" hidden>
+        <h2 class="group__title">Heritage QR code</h2>
+        <p class="group__hint">Change or restore the code on either page of this design.</p>
+        <button type="button" class="btn" data-heritage-edit-qr>Edit QR code</button>
+      </section>
       </details>
 
     </div>
@@ -1012,6 +1017,13 @@
         <span id="zoomLabel">Fit</span>
         <button id="zoomIn" aria-label="Zoom in">+</button>
       </div>
+    </div>
+    <div id="heritageEditTools" class="heritage-edit-tools" hidden>
+      <button type="button" class="btn" data-heritage-edit-qr>Edit QR code</button>
+      <button type="button" class="btn" data-heritage-jump="heritage-look">Colours &amp; layout</button>
+      <button type="button" class="btn" data-heritage-jump="menu">Items &amp; prices</button>
+      <button type="button" class="btn" id="heritageSaveCopy">Save template copy</button>
+      <span>Tap text, artwork or a photo to edit it.</span>
     </div>
     <div class="checks" id="checks" role="dialog" aria-label="Design check" hidden></div>
     <div class="stage__scroll" id="canvas"></div>
@@ -1043,11 +1055,11 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=menu-fit"></script>
-<script src="/sheet/js/quick.js?v=heritage-editor"></script>
+<script src="/sheet/js/app.js?v=editable-pages"></script>
+<script src="/sheet/js/quick.js?v=editable-pages"></script>
 <script src="/sheet/js/panel.js?v=heritage-editor"></script>
-<script src="/sheet/js/check.js?v=menu-fit"></script>
+<script src="/sheet/js/check.js?v=editable-pages"></script>
 <script src="/sheet/js/mobile.js"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=menu-fit"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=editable-pages"></script>
 </body>
 </html>

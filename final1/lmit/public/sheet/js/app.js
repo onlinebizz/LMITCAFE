@@ -239,7 +239,15 @@ function setBool(key, value) {
   else state[key] = value;
 }
 
-function footer({ contact = true, showQr = state.qr, editable = false } = {}) {
+function heritageQr(d, page) {
+  return {
+    enabled: d?.layout?.qr ?? true, qrUrl: BRAND.qrUrl, qrLook: state.qrLook, qrLogo: state.qrLogo,
+    qrSize: state.qrSize, qrColor: state.qrColor, qrPos: state.qrPos, qrCap: state.qrCap,
+    qrCapEn: BRAND.qrCapEn, qrCapAr: BRAND.qrCapAr, ...d?.qrPages?.[page]
+  };
+}
+
+function footer({ contact = true, showQr = state.qr, editable = false, qrSettings = { ...BRAND, ...state } } = {}) {
   const place = contact && state.showPlace
     ? `<span class="s-foot-place">${ICON.pin}<span class="s-foot-place-text">${esc(BRAND.place)} <i class="s-dot">·</i> <span class="s-ar-inline">${esc(BRAND.placeAr)}</span></span></span>`
     : "";
@@ -258,15 +266,13 @@ function footer({ contact = true, showQr = state.qr, editable = false } = {}) {
           BRAND.noteEn && BRAND.noteAr ? `<i class="s-dot s-note-dot">·</i>` : ""
         }${BRAND.noteAr ? `<span class="s-ar-inline s-note-ar">${esc(BRAND.noteAr)}</span>` : ""}</p>`
       : "";
-  const qr =
-    showQr && BRAND.qrUrl && typeof QR !== "undefined"
-      ? `<span class="s-qr"${editable ? ' tabindex="0" role="button" aria-label="Edit QR code"' : ""} data-size="${state.qrSize}" data-color="${state.qrColor}" data-pos="${state.qrPos}">${QR.svg(BRAND.qrUrl, {
-          look: state.qrLook,
-          logo: state.qrLogo
-        })}${
-          state.qrCap && (BRAND.qrCapEn || BRAND.qrCapAr)
-            ? `<span class="s-qr-cap">${BRAND.qrCapEn ? `<span class="s-qr-en">${esc(BRAND.qrCapEn)}</span>` : ""}${
-                BRAND.qrCapAr ? `<span class="s-ar-inline s-qr-ar">${esc(BRAND.qrCapAr)}</span>` : ""
+  const q = qrSettings;
+  const svg = showQr && q.qrUrl && typeof QR !== "undefined" ? QR.svg(q.qrUrl, { look: q.qrLook, logo: q.qrLogo }) : "";
+  const qr = svg
+      ? `<span class="s-qr"${editable ? ' tabindex="0" role="button" aria-label="Edit QR code"' : ""} data-size="${esc(q.qrSize)}" data-color="${esc(q.qrColor)}" data-pos="${esc(q.qrPos)}">${svg}${
+          q.qrCap && (q.qrCapEn || q.qrCapAr)
+            ? `<span class="s-qr-cap">${q.qrCapEn ? `<span class="s-qr-en">${esc(q.qrCapEn)}</span>` : ""}${
+                q.qrCapAr ? `<span class="s-ar-inline s-qr-ar">${esc(q.qrCapAr)}</span>` : ""
               }</span>`
             : ""
         }</span>`

@@ -111,7 +111,7 @@
       if (labels.some((el) => el.textContent.trim() && contrastOf(el) < 3)) {
         add("warn", "Low contrast on Heritage text", "Choose a darker text colour on light paper, or a lighter text colour on dark paper.");
       } else add("ok", "No low-contrast item or category text found", "");
-      if (state.heritage?.layout.qr && heritage.some((p) => !p.querySelector(".s-qr svg"))) {
+      if (heritage.some((p) => heritageQr(state.heritage, p.dataset.page).enabled && !p.querySelector(".s-qr svg"))) {
         add("warn", "QR code is missing", "Set a short, valid menu URL in the footer.");
       }
       return res;

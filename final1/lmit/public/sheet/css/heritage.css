@@ -265,6 +265,15 @@ body.hs-on .hs-dim-note .btn { justify-self: start; min-height: 44px; }
 body.hs-on .fold.hs-dim > :not(summary):not(.hs-dim-note) { display: none; }
 body.hs-on .fold.hs-dim .fold__meta { opacity: 0.5; }
 body.hs-on .group.hs-sheet-only { display: none; }
+.heritage-edit-tools:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.heritage-edit-tools span { font-size: 11px; color: var(--cream-dim); }
+.hs-qr-form { display: grid; gap: 8px; }
+.hs-qr-form label { display: grid; gap: 4px; font-size: 11px; min-width: 0; }
+.hs-qr-form .hs-qr-check { display: flex; align-items: center; }
+.hs-qr-form .qbar__fields { margin: 0; }
+.hs-qr-form select { color-scheme: dark; }
+.hs-qr-error { color: #ffc3a2; font-size: 11px; }
+@media print { .heritage-edit-tools { display: none !important; } }
 
 .hs-fold .fold__num { color: var(--brass); }
 .hs-colours { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
