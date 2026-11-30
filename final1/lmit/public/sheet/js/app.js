@@ -4,7 +4,7 @@ const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcon
 const DUO_DEFAULTS = {
   menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true, dessertFeature: false,
   dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview", dessertBalance: "off", dessertFit: "pages",
-  sectionColumns: "auto", beveragePhotos: false
+  sectionColumns: "auto", beveragePhotos: false, contHead: "once"
 };
 const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr", "dessertFeatEn", "dessertFeatAr"];
 const SCOPES = ["classic", "beverages", "desserts"];
@@ -270,12 +270,17 @@ function footer() {
 
 function catSection(cat, continuation) {
   const card = isHot(cat) && state.hotMode ? ` data-card="true"` : "";
-  const cont = continuation ? `<span class="s-cont">continued</span>` : "";
+  // "once": a category that runs on keeps one heading. In the next column on
+  // the same page the heading keeps its space but is not shown, so the rows
+  // line up with the first column. On a new page it shows, without a label.
+  const repeat = state.contHead === "repeat";
+  const cont = continuation && repeat ? `<span class="s-cont">continued</span>` : "";
   const sec = document.createElement("section");
   sec.className = "s-cat";
   sec.setAttribute("data-cat", cat.id);
   sec.setAttribute("data-ci", String(CATEGORIES.indexOf(cat)));
   if (card) sec.setAttribute("data-card", "true");
+  if (continuation === "same" && !repeat) sec.setAttribute("data-cont", "quiet");
   const n = String(CATEGORIES.indexOf(cat) + 1).padStart(2, "0");
   sec.innerHTML = `<div class="s-cat-head" data-n="${n}"><h2>${esc(cat.en)}</h2>${cont}<span class="s-ar-title">${esc(cat.ar)}</span></div>
     <div class="s-items"></div>`;
@@ -376,7 +381,7 @@ function buildPages(fit = 1) {
         target = nextColumn(cat);
         if (!page.section || page.section.cat !== cat) {
           // a heading left alone at the foot of a column moves on with its first item
-          sec = catSection(cat, !empty);
+          sec = catSection(cat, !empty && (page.col === 0 ? "page" : "same"));
           target.appendChild(sec);
           page.section = { cat, sec };
           if (short) placed.forEach((node) => sec.querySelector(".s-items").appendChild(node));
@@ -588,13 +593,15 @@ function paginateDuo(kind, compact = false) {
         row.remove();
         if (!list.children.length) list.parentElement.remove();
         snug(content.children[col], content);
+        let where = "same";
         if (col < lastCol) {
           col += 1;
         } else {
           col = firstCol;
           content = drinkPage(++index);
+          where = "page";
         }
-        list = section(true);
+        list = section(where);
         list.append(row);
         fitDrinkCaption(row);
         if (!fits(content)) snug(content.children[col], content);
@@ -1087,7 +1094,7 @@ function writeMine() {
 }
 function currentLook() {
   const look = { preset: state.preset, paper: state.paper, lang: state.lang, numbers: state.numbers };
-  [...Object.keys(BASE_LOOK), "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality", "dessertFit", "beveragePhotos"]
+  [...Object.keys(BASE_LOOK), "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality", "dessertFit", "beveragePhotos", "contHead"]
     .forEach((k) => (look[k] = state[k]));
   return look;
 }

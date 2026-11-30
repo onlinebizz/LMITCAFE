@@ -189,7 +189,7 @@ const templateFor = (conceptId) => PRESETS.find((p) => /^h-/.test(p.id) && p.fro
    and no name, price or column moves. A template's own frame or watermark
    takes precedence over the matching touch. */
 
-const TOUCH_OFF = { on: false, edge: "laurel", corners: "sprig", frame: "none", scene: "none", strength: 0.1, seed: 7, from: null, palette: null, colours: "template", head: "orn", titles: true, icons: "theme", skip: "", mounts: false };
+const TOUCH_OFF = { on: false, edge: "laurel", corners: "sprig", frame: "none", scene: "none", strength: 0.1, seed: 7, from: null, palette: null, colours: "template", head: "orn", titles: true, icons: "theme", skip: "", bevSpot: "orn", dessertSpot: "orn", mounts: false };
 const TOUCH_SETS = [
   { id: "terraces", name: "Terraces", t: { edge: "laurel", corners: "sprig", frame: "none", scene: "terraces", strength: 0.09 } },
   { id: "qatt", name: "Al Qatt", t: { edge: "band", corners: "stepped", frame: "none", scene: "none" } },
@@ -407,8 +407,9 @@ const SPOT_RULES = [
   [/tiramisu|تيراميسو/i, "tiramisu"],
   [/cookie|كوكيز/i, "cookies"],
   [/dessert|cake|sweet|حلو|كيك/i, "cake"],
-  [/beverage|drink|coffee|مشروب|قهوة/i, "dallah"]
 ];
+// Drawings offered for the Beverages and Desserts page titles.
+const PAGE_SPOTS = ["cup", "espresso", "v60", "iced", "finjan", "dallah", "cake", "cookies", "tiramisu"];
 // Which kind of title a slot is, so each kind can be switched off on its own.
 const TITLE_KINDS = [["page", "Page titles"], ["hot", "Hot drinks"], ["cold", "Cold drinks"], ["desserts", "Desserts"], ["other", "Other categories"]];
 function titleKind(slot, sheet) {
@@ -417,10 +418,15 @@ function titleKind(slot, sheet) {
   return spot === "cup" ? "hot" : spot === "iced" ? "cold" : ["cake", "cookies", "tiramisu"].includes(spot) || sheet.dataset.duo === "desserts" ? "desserts" : "other";
 }
 function themeSpot(slot, sheet) {
+  // the page titles take the ornament unless a drawing is picked for them
+  if (slot.classList.contains("s-duo-title") && titleKind(slot, sheet) === "page") {
+    const t = touch();
+    const id = sheet.dataset.duo === "desserts" ? t.dessertSpot : t.bevSpot;
+    return id && id !== "orn" && SPOTS.some((x) => x.id === id) ? id : null;
+  }
   const sec = slot.closest(".s-cat");
   const text = `${sec ? sec.dataset.cat || "" : ""} ${slot.querySelector("h1, h2")?.textContent || ""} ${slot.querySelector("p, .s-ar-title")?.textContent || ""}`;
   for (const [re, id] of SPOT_RULES) if (re.test(text)) return id;
-  if (slot.classList.contains("s-duo-title")) return sheet.dataset.duo === "desserts" ? "cake" : sheet.dataset.duo === "beverages" ? "dallah" : null;
   return null;
 }
 
@@ -472,6 +478,7 @@ function placeTouchSlots(root) {
     // page and section titles: a small ornament between English and Arabic
     if (t.titles) {
       sheet.querySelectorAll(".s-duo-title, .s-cat-head").forEach((slot) => {
+        if (slot.closest('[data-cont="quiet"]')) return;
         if (String(t.skip || "").split(",").includes(titleKind(slot, sheet))) return;
         const gap = innerGap(slot);
         if (!gap) return;
@@ -916,7 +923,8 @@ function touchPanel() {
       <p class="note note--tight">It goes into the empty part of the template's header and is sized to fit. If a header has no room, nothing is added.</p>
       <label class="hs-row hs-row--switch"><span>Ornaments between English and Arabic titles</span><span class="switch"><input type="checkbox" data-htouch-flag="titles"${t.titles ? " checked" : ""}><span></span></span></label>
       ${t.titles ? `<div class="hs-chips">${[["theme", "Drawings that match each title"], ["orn", "The same ornament everywhere"]].map(([id, name]) => `<button type="button" class="hs-chip${(t.icons || "theme") === id ? " is-on" : ""}" data-htouch="icons" data-hval="${id}" aria-pressed="${(t.icons || "theme") === id}">${name}</button>`).join("")}</div>
-      <p class="note note--tight">Matching drawings: a cup for hot drinks, an iced cup for cold drinks, a dallah for Beverages and cake drawings for desserts. Other titles keep the ornament.</p>
+      <p class="note note--tight">Matching drawings: a cup for hot drinks, an iced cup for cold drinks and cake drawings for dessert categories. Other titles keep the ornament.</p>
+      ${(t.icons || "theme") === "theme" ? [["bevSpot", "Beverages title"], ["dessertSpot", "Desserts title"]].map(([key, label]) => `${sub(label)}<div class="hs-chips">${[{ id: "orn", name: "Ornament" }, ...SPOTS.filter((x) => PAGE_SPOTS.includes(x.id))].map((o) => `<button type="button" class="hs-chip${(t[key] || "orn") === o.id ? " is-on" : ""}" data-htouch="${key}" data-hval="${o.id}" aria-pressed="${(t[key] || "orn") === o.id}">${hesc(o.name)}</button>`).join("")}</div>`).join("") : ""}
       ${sub("Show them on")}
       <div class="hs-chips">${TITLE_KINDS.map(([id, name]) => { const on = !String(t.skip || "").split(",").includes(id); return `<button type="button" class="hs-chip${on ? " is-on" : ""}" data-htouch-skip="${id}" aria-pressed="${on}">${name}</button>`; }).join("")}</div>` : ""}
       <label class="hs-row hs-row--switch"><span>Photo mounts on dessert photos</span><span class="switch"><input type="checkbox" data-htouch-flag="mounts"${t.mounts ? " checked" : ""}><span></span></span></label>

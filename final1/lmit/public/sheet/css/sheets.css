@@ -1185,3 +1185,7 @@
 .sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2 { flex: none; gap: 1.6mm; }
 .sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2::before,
 .sheet[data-duo][data-cat-style="ornament"] .s-cat-head:is([data-head="stack"], [data-head="wrap"]) h2::after { width: 3mm; }
+
+/* One heading per category: a category that runs into the next column keeps
+   the heading's space there (so the rows line up) but does not repeat it. */
+.sheet .s-cat[data-cont="quiet"] > .s-cat-head { visibility: hidden; }
