@@ -16,7 +16,7 @@
 
 import { CONCEPTS, PALETTES, FONTS_LATIN, FONTS_ARABIC, FRAMES, TITLES, PHOTO_FRAMES, CORNERS, TEXTURES, DRINK_LAYOUTS, LINES, LANG, PRICE, ROUGH, SLOTS, GROUPS } from "./concepts.js";
 import { SCENES, SPOTS, ORNAMENTS, draw, frameSvg, qattStrip } from "./art.js";
-import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=heritage-format";
+import { renderPages, hydrate, fit, heritagePalette } from "./render.js?v=photo-frame";
 import { rng } from "./pen.js";
 import { uploadsAll, uploadPut, uploadDelete, readImage } from "./store.js";
 
@@ -68,7 +68,8 @@ function photoInfo(it, ii, d) {
   const own = it.sheetUpload && window.sheetUploadSrc?.(it.sheetUpload);
   const productId = catalogProductId(it);
   const live = catalogFullPhotos.has(productId) ? catalogFullPhotos.get(productId) : itemPhoto(it);
-  return { key, custom, src: UPLOADS.get(custom)?.src || own || live || "", hidden: d?.photoVisibility?.[key] ?? Boolean(it.sheetPhotoHidden) };
+  return { key, custom, src: UPLOADS.get(custom)?.src || own || live || "", hidden: d?.photoVisibility?.[key] ?? Boolean(it.sheetPhotoHidden),
+    frame: Object.hasOwn(d?.photoEdits || {}, key) ? d.photoEdits[key] : null };
 }
 
 function section(find, photos, d) {
@@ -85,7 +86,7 @@ function section(find, photos, d) {
       en: it.en || "", ar: it.ar || "", price: it.price, variant: it.variant,
       tagAr: TAGS[it.tag]?.ar, tagEn: TAGS[it.tag]?.en, description,
       img: photo && !photo.hidden ? photo.src : "",
-      photoHidden: Boolean(photo?.hidden)
+      photoHidden: Boolean(photo?.hidden), photoFrame: photo?.frame
     }];
   });
   return { en: cat.en || "", ar: cat.ar || "", ci, items };
@@ -109,7 +110,7 @@ function menu(d) {
 
 /* ---------------- designs ---------------- */
 
-const CONTENT_KEYS = ["hidden", "photos", "photoVisibility", "stickers", "background", "pages"];
+const CONTENT_KEYS = ["hidden", "photos", "photoVisibility", "photoEdits", "stickers", "background", "pages"];
 const GROUP_KEYS = {
   palette: ["palette"], type: ["latin", "arabic"], header: ["header"], spots: ["spots"],
   frame: ["frame", "title"], ornament: ["divider", "corners", "texture"], photo: ["photo"],
@@ -155,6 +156,10 @@ function normal(d) {
   if (!Array.isArray(out.stickers)) out.stickers = [];
   if (!out.photos || typeof out.photos !== "object") out.photos = {};
   if (!out.photoVisibility || typeof out.photoVisibility !== "object") out.photoVisibility = {};
+  out.photoEdits = Object.fromEntries(Object.entries(out.photoEdits || {}).flatMap(([key, edit]) => {
+    const frame = normalizePhotoFrame(edit);
+    return photoFrameChanged(frame) ? [[key, frame]] : [];
+  }));
   return out;
 }
 
@@ -1494,6 +1499,12 @@ async function addFiles(files) {
    uploads, and Export carries it along. */
 window.sheetUploadSrc = (id) => UPLOADS.get(id)?.src || "";
 window.heritagePhotoInfo = (it, ii) => photoInfo(it, ii, state.heritage);
+window.setHeritagePhotoFrame = (it, ii, frame) => {
+  const edits = ensureDesign().photoEdits;
+  const key = itemKey(it, ii);
+  if (frame) edits[key] = frame;
+  else delete edits[key];
+};
 window.setHeritagePhotoVisible = (it, ii, visible) => {
   const d = ensureDesign();
   d.photoVisibility[itemKey(it, ii)] = !visible;

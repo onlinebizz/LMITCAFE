@@ -728,7 +728,7 @@ function paginateDuo(kind, compact = false) {
       if (photo) {
         const source = state.dessertQuality === "large" && photo.startsWith(DUO_ASSETS)
           ? photo.replace(/\.webp$/, "-3840px.webp") : photo;
-        card.innerHTML = `<img class="s-duo-photo" src="${esc(source)}" alt="">`;
+        card.innerHTML = `<div class="s-duo-photo" data-photo-item="${CATEGORIES.indexOf(cat)}:${first.index}"${photoFrameAttrs(first.it.sheetPhotoFrame)}><img src="${esc(source)}" alt="">${photoFrameEditButton}</div>`;
       }
       card.insertAdjacentHTML("beforeend", `<div class="s-duo-label">${rows(cat, group)}</div>`);
       body.append(card);
@@ -1856,7 +1856,7 @@ function wire() {
   });
   document.addEventListener("keydown", (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
-    if (e.target.closest("input, textarea, select")) return; // fields keep their own undo
+    if (e.target.closest("input, textarea, select, #photoFrameDialog")) return;
     e.preventDefault();
     stepHistory(e.shiftKey ? 1 : -1);
   });

@@ -183,7 +183,10 @@ function dessertsPage(d, menu, uploads) {
     const names = g.items.map((it) => `<div class="dc-row" ${editItem(it)}><span class="dc-names"><span class="dc-ar" lang="ar" dir="rtl">${esc(it.ar)}${it.tagAr ? `<small class="hp-badge">${esc(it.tagAr)}</small>` : ""}</span><span class="dc-en">${esc(it.en)}${it.tagEn ? `<small class="hp-badge">${esc(it.tagEn)}</small>` : ""}</span>${it.description}</span><span class="dc-pr">${money(it.price, d.layout.price)}</span></div>`).join("");
     const num = d.layout.numbers ? `<b class="dc-num">${pad(i + 1)}</b>` : "";
     const first = g.items[0];
-    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(first.key)}">${g.photoHidden ? "" : `<div class="dc-photo" tabindex="0" role="button" aria-label="Edit photo for ${esc(first.en || first.ar)}">${photoTag(g.photo, uploads)}</div>`}<figcaption class="dc-cap${num ? " dc-cap--numbered" : ""}">${num}${names}</figcaption></figure>`;
+    const photo = photoTag(g.photo, uploads);
+    const edit = g.photo && photo ? `data-photo-item="${Number(first.ci)}:${Number(first.ii)}"${photoFrameAttrs(first.photoFrame)}` :
+      `tabindex="0" role="button" aria-label="Add photo for ${esc(first.en || first.ar)}"`;
+    return `<figure class="dc ph ph--${esc(d.photo)}" data-key="${esc(first.key)}">${g.photoHidden ? "" : `<div class="dc-photo" ${edit}>${photo}${g.photo && photo ? photoFrameEditButton : ""}</div>`}<figcaption class="dc-cap${num ? " dc-cap--numbered" : ""}">${num}${names}</figcaption></figure>`;
   }).join("");
   const spot = d.layout.spotsOn ? art("spot", d.spots.desserts, d, uploads, "spot spot--desserts", spotEdit("desserts")) : "";
   const wide = d.layout.orientation === "landscape";

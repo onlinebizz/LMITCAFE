@@ -8,9 +8,10 @@
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
 <link rel="stylesheet" href="/sheet/css/studio.css?v=tool-groups">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=sizes-fit">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=photo-frame">
 <link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-format">
 <link rel="stylesheet" href="/sheet/css/heritage.css?v=clear-switch">
+<link rel="stylesheet" href="/sheet/css/photo-frame.css?v=1">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
 <link rel="stylesheet" href="/sheet/css/print-a4.css" media="print" id="a4Rule">
 <link rel="stylesheet" href="/sheet/css/print-a4-wide.css" media="print not all" id="a4WideRule">
@@ -1079,6 +1080,32 @@
 
 <div class="qbar" id="qbar" role="dialog" aria-label="Quick edit" hidden></div>
 
+<dialog class="photo-dialog" id="photoFrameDialog" aria-labelledby="photoFrameTitle">
+  <form method="dialog">
+    <div class="photo-dialog__head">
+      <div><h2 id="photoFrameTitle">Edit photo in frame</h2><p id="photoFrameProduct"></p></div>
+      <button class="btn" type="submit" value="cancel" aria-label="Close photo editor">Close</button>
+    </div>
+    <div class="photo-frame__preview" id="photoFramePreview"></div>
+    <div class="photo-dialog__controls">
+      <div class="photo-dialog__row" role="group" aria-label="Rotation">
+        <button class="btn" type="button" data-photo-action="left">Rotate left</button>
+        <output id="photoFrameAngle" aria-label="Rotation angle">0°</output>
+        <button class="btn" type="button" data-photo-action="right">Rotate right</button>
+      </div>
+      <label class="photo-dialog__fit"><span>Framing</span><select name="fit"><option value="default">Template default</option><option value="whole">Whole photo</option><option value="fill">Fill frame</option></select></label>
+      <label class="photo-dialog__range"><span>Zoom</span><input name="zoom" type="range" min="100" max="250" step="5"><output id="photoFrame-zoom">100%</output></label>
+      <label class="photo-dialog__range"><span>Left / right</span><input name="x" type="range" min="-50" max="50" step="1"><output id="photoFrame-x">0%</output></label>
+      <label class="photo-dialog__range"><span>Up / down</span><input name="y" type="range" min="-50" max="50" step="1"><output id="photoFrame-y">0%</output></label>
+    </div>
+    <div class="photo-dialog__foot">
+      <button class="btn" type="button" data-photo-action="replace">Change photo</button>
+      <button class="btn" type="button" data-photo-action="reset">Reset framing</button>
+      <button class="btn btn--solid" type="submit" value="apply">Apply changes</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="probe" id="probe" aria-hidden="true"></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1091,11 +1118,12 @@
 <script src="/sheet/js/data.js?v=sizes-fit"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=linked-templates"></script>
-<script src="/sheet/js/quick.js?v=heritage-format"></script>
+<script src="/sheet/js/photo-frame.js?v=1"></script>
+<script src="/sheet/js/app.js?v=photo-frame"></script>
+<script src="/sheet/js/quick.js?v=photo-frame"></script>
 <script src="/sheet/js/panel.js?v=tool-groups"></script>
 <script src="/sheet/js/check.js?v=heritage-format"></script>
 <script src="/sheet/js/mobile.js?v=tool-groups"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=clear-switch"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=photo-frame"></script>
 </body>
 </html>

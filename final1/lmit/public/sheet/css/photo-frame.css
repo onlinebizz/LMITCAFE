@@ -1,0 +1,104 @@
+.s-duo-photo > img, .photo-frame__sample:not(.dc-photo) > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--photo-object, contain);
+  object-position: var(--photo-align, center);
+}
+.photo-frame__button { display: none; }
+@media screen {
+  #canvas [data-photo-item] { cursor: pointer; }
+  #canvas .photo-frame__button {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    inset: auto 0 0;
+    margin: auto;
+    max-width: 100%;
+    min-height: 44px;
+    padding: .3rem .55rem;
+    border: 0;
+    border-radius: .3rem .3rem 0 0;
+    background: #123426;
+    color: #fff6e6;
+    font: 600 13px/1.2 system-ui, sans-serif;
+    opacity: 0;
+    cursor: pointer;
+    pointer-events: none;
+  }
+  #canvas [data-photo-item]:is(:hover, :focus-within) > .photo-frame__button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Fit rotated images using the swapped axes before applying zoom and pan.
+   The original frame is still the clipping boundary and sizes the card. */
+[data-photo-edit] { container-type: size; }
+.ph--arch .dc-photo { --photo-box-w: .68; --photo-box-h: .91; --photo-top: 54.5%; }
+.ph--circle .dc-photo { --photo-box-w: .7; --photo-box-h: .7; }
+:is(.s-duo-photo, .dc-photo, .photo-frame__sample)[data-photo-edit] > img {
+  position: absolute;
+  box-sizing: border-box;
+  inset: auto;
+  left: calc(50% + var(--photo-x, 0%));
+  top: calc(var(--photo-top, 50%) + var(--photo-y, 0%));
+  width: calc(100cqw * var(--photo-box-w, 1));
+  height: calc(100cqh * var(--photo-box-h, 1));
+  object-fit: var(--photo-object, contain);
+  object-position: center;
+  transform: translate(-50%, -50%) rotate(var(--photo-turn, 0deg)) scale(var(--photo-zoom, 1));
+}
+:is(.s-duo-photo, .dc-photo, .photo-frame__sample)[data-photo-edit][data-photo-quarter] > img {
+  width: calc(100cqh * var(--photo-box-h, 1));
+  height: calc(100cqw * var(--photo-box-w, 1));
+}
+[data-photo-edit="whole"] > img { --photo-object: contain; }
+[data-photo-edit="fill"] > img { --photo-object: cover; }
+
+.photo-dialog {
+  width: min(34rem, calc(100% - 1.25rem));
+  max-height: min(94dvh, 46rem);
+  padding: 1rem;
+  border: 1px solid var(--brass);
+  border-radius: .75rem;
+  background: var(--forest-950);
+  color: var(--cream);
+  overflow: auto;
+}
+.photo-dialog::backdrop { background: rgb(4 19 13 / 72%); }
+.photo-dialog form, .photo-dialog__controls { display: grid; gap: .55rem; }
+.photo-dialog__head, .photo-dialog__foot, .photo-dialog__row, .photo-dialog__fit {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.photo-dialog h2 { margin: 0; font-size: 1.15rem; }
+.photo-dialog p { margin: .2rem 0 0; color: var(--cream-dim); }
+.photo-dialog button, .photo-dialog select, .photo-dialog input[type="range"] { min-height: 44px; }
+.photo-dialog select { background: var(--forest-900); color: var(--cream); padding: .35rem; }
+.photo-dialog__range { display: grid; align-items: center; grid-template-columns: 6rem minmax(0, 1fr) 3rem; gap: .5rem; }
+.photo-dialog__range output { text-align: end; }
+.photo-dialog output { color: var(--cream-dim); font-variant-numeric: tabular-nums; }
+.photo-dialog input[type="range"] { width: 100%; accent-color: var(--brass); }
+.photo-frame__preview { display: grid; place-items: center; min-width: 0; padding: .4rem; background: var(--forest-900); border-radius: .4rem; }
+.photo-frame__preview .photo-frame__sample {
+  position: relative;
+  margin: 0;
+  border: 0;
+  width: min(100%, calc(var(--sample-height) * var(--sample-ratio)));
+  height: auto;
+  aspect-ratio: var(--sample-ratio);
+  overflow: hidden;
+}
+.photo-dialog__foot { border-top: 1px solid rgb(255 255 255 / 15%); padding-top: .65rem; }
+.photo-dialog__foot [value="apply"] { margin-inline-start: auto; }
+@media (max-width: 480px) {
+  .photo-dialog { font-size: .9rem; padding: .75rem; }
+  .photo-frame__preview .photo-frame__sample { width: min(100%, calc(min(25dvh, var(--sample-height)) * var(--sample-ratio))); }
+}
+@media print {
+  .photo-dialog, .photo-frame__button { display: none !important; }
+}

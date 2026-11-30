@@ -23,6 +23,7 @@ function qItemHTML(it, ci, ii) {
     { src: itemPhoto(it), hidden: it.sheetPhotoHidden, custom: it.sheetUpload };
   const photoControl = !photoPage ? "" : (photo.src
     ? `<button class="qbar__b${photo.hidden ? "" : " is-on"}" data-q="itemPhoto" aria-pressed="${!photo.hidden}">${heritageDesignOn() && !photo.hidden ? "Hide photo" : "Show photo"}</button>` : "") +
+    (photo.src && !photo.hidden && isDesserts(CATEGORIES[ci]) ? `<button class="qbar__b" data-q="photoFrame">Edit photo in frame</button>` : "") +
     (window.pickItemPhoto ? `<button class="qbar__b" data-q="itemUpload">${photo.src ? "Change photo" : "Add photo"}</button>` : "") +
     (photo.custom ? `<button class="qbar__b" data-q="itemUploadClear">Original photo</button>` : "");
   return `<div class="qbar__head"><span>${esc(CATEGORIES[ci].en)}</span><button class="qbar__x" data-q="close" aria-label="Close">×</button></div>
@@ -314,6 +315,11 @@ function onBarClick(e) {
       if (heritageDesignOn()) window.setHeritagePhotoVisible?.(it, quick.ii, window.heritagePhotoInfo?.(it, quick.ii)?.hidden);
       else it.sheetPhotoHidden = !it.sheetPhotoHidden;
       return afterQuick();
+    case "photoFrame": {
+      const root = byId("canvas");
+      const row = root.querySelector(`.dc-row[data-ci="${quick.ci}"][data-ii="${quick.ii}"], .s-duo-card .s-item[data-ci="${quick.ci}"][data-ii="${quick.ii}"]`);
+      return openPhotoFrame(row?.closest(".dc, .s-duo-card")?.querySelector("[data-photo-item]"));
+    }
     case "itemUpload":
       if (window.pickItemPhoto) window.pickItemPhoto(it, afterQuick, heritageDesignOn() ? quick.ii : null);
       return;
@@ -821,6 +827,8 @@ const QUICK = {
 function wireQuick() {
   const canvas = byId("canvas");
   canvas.addEventListener("click", (e) => {
+    const photoFrame = e.target.closest("[data-photo-item]");
+    if (photoFrame) return openPhotoFrame(photoFrame);
     const heritagePage = e.target.closest(".hp");
     if (heritagePage) {
       quick.page = Array.from(canvas.querySelectorAll(".hp")).indexOf(heritagePage);
@@ -868,7 +876,7 @@ function wireQuick() {
     if (!["Enter", " "].includes(e.key) || !e.target.matches("[data-h-item], [data-h-cat], [data-h-top], [data-h-art], .dc-photo, .hp-footer [tabindex]")) return;
     e.preventDefault();
     e.target.click();
-    if (!byId("qbar").hidden) byId("qbar").querySelector("input, button")?.focus();
+    if (!byId("qbar").hidden && !byId("photoFrameDialog").open) byId("qbar").querySelector("input, button")?.focus();
   });
 
   const bar = byId("qbar");
