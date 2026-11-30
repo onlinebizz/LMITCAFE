@@ -3,7 +3,7 @@
 const BREW_DEFAULTS = { v60: false, espresso: false, brewStyle: "rule", brewIcons: true };
 const DUO_DEFAULTS = {
   menuFormat: "classic", duoOrientation: "portrait", duoDescriptions: true, dessertFeature: false,
-  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview", dessertBalance: "off",
+  dessertLayout: "gallery", dessertFraming: "whole", dessertQuality: "preview", dessertBalance: "off", dessertFit: "pages",
   sectionColumns: "auto", beveragePhotos: false
 };
 const DUO_TITLE_FIELDS = ["beveragesTitleEn", "beveragesTitleAr", "dessertsTitleEn", "dessertsTitleAr", "dessertFeatEn", "dessertFeatAr"];
@@ -410,9 +410,27 @@ function buildDuoPages(kind) {
   const regular = paginateDuo(kind);
   if (kind !== "desserts" || (regular.count === 1 && !regular.spill)) return regular.html;
   const compact = paginateDuo(kind, true);
-  return (!compact.spill && regular.spill) || (compact.spill === regular.spill && compact.count < regular.count)
-    ? compact.html : regular.html;
+  const chosen = (!compact.spill && regular.spill) || (compact.spill === regular.spill && compact.count < regular.count)
+    ? compact : regular;
+  if (state.dessertFit !== "one") return chosen.html;
+  // Fit on fewer pages: lower only the photo frames, a millimetre at a time,
+  // until the last products join the page. Text, prices and widths stay as
+  // they are. The tallest frame that saves a page wins.
+  const floor = CATEGORIES.filter((cat) => !cat.hidden && isDesserts(cat) && cat.items.some(onDessertPage)).length || 1;
+  if (chosen.count <= floor) return chosen.html;
+  const tryH = (h) => paginateDuo(kind, h);
+  const low = tryH(DESSERT_FIT_MIN);
+  if (low.count >= chosen.count) return chosen.html;
+  let lo = DESSERT_FIT_MIN, hi = DESSERT_FIT_MAX, best = low;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    const out = tryH(mid);
+    if (out.count <= low.count && !out.spill) { lo = mid; best = out; } else hi = mid;
+  }
+  return best.html;
 }
+const DESSERT_FIT_MIN = 14;
+const DESSERT_FIT_MAX = 38;
 
 const onDessertPage = (it) => !it.off && Boolean(String(it.en || "").trim() || String(it.ar || "").trim());
 const dessertOrder = (cat) => cat.items.map((it, index) => ({ it, index })).sort((a, b) =>
@@ -489,7 +507,10 @@ function paginateDuo(kind, compact = false) {
     art.dataset.orientation = isLandscape() ? "landscape" : "portrait";
     art.dataset.dessertLayout = state.dessertLayout;
     art.dataset.dessertFraming = state.dessertFraming;
-    if (compact) art.dataset.dessertFit = "compact";
+    if (typeof compact === "number") {
+      art.dataset.dessertFit = "tight";
+      art.dataset.photoH = String(compact);
+    } else if (compact) art.dataset.dessertFit = "compact";
     if (state.paper === "a4") art.dataset.sectionColumns = state.sectionColumns;
     const label = kind === "beverages" ? ["Beverages", "المشروبات"] :
       [cat?.en || "Desserts", cat?.ar || "الحلويات"];
@@ -1022,7 +1043,7 @@ function writeMine() {
 }
 function currentLook() {
   const look = { preset: state.preset, paper: state.paper, lang: state.lang, numbers: state.numbers };
-  [...Object.keys(BASE_LOOK), "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality", "beveragePhotos"]
+  [...Object.keys(BASE_LOOK), "duoOrientation", "sectionColumns", "dessertLayout", "dessertFraming", "dessertQuality", "dessertFit", "beveragePhotos"]
     .forEach((k) => (look[k] = state[k]));
   return look;
 }

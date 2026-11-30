@@ -193,6 +193,9 @@
   background: color-mix(in srgb, var(--accent) 6%, var(--paper));
 }
 .sheet[data-dessert-framing="fill"] .s-duo-photo { object-fit: cover; }
+/* Whole photo: nothing is cropped and no empty tint shows around it. Every
+   photo shares the frame height, so rows stay level. */
+.sheet[data-dessert-framing="whole"] .s-duo-photo { background: none; object-position: center bottom; }
 .s-duo-label { min-width: 0; padding: 0.5mm 0.8mm; container: dessert-label / inline-size; }
 .s-duo-card .s-item { column-gap: 1.4mm; row-gap: 0.25mm; padding-block: calc(var(--gap) * 0.25); }
 .s-duo-card .s-item :is(.s-name, .s-ar),
@@ -260,6 +263,34 @@
 .sheet[data-dessert-fit="compact"][data-dessert-layout="list"] .s-duo-card { min-height: 25mm; }
 .sheet[data-dessert-fit="compact"][data-dessert-layout="list"] .s-duo-photo { height: 21mm; }
 .sheet[data-duo="desserts"] .s-duo-card:not(:has(.s-duo-photo)) { min-height: 0; }
+/* Fit on fewer pages: only the photo frame height changes, in 1mm steps. */
+.sheet[data-dessert-fit="tight"] .s-duo-card { min-height: 0; }
+.sheet[data-dessert-fit="tight"][data-photo-h="14"] .s-duo-photo { height: 14mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="15"] .s-duo-photo { height: 15mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="16"] .s-duo-photo { height: 16mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="17"] .s-duo-photo { height: 17mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="18"] .s-duo-photo { height: 18mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="19"] .s-duo-photo { height: 19mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="20"] .s-duo-photo { height: 20mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="21"] .s-duo-photo { height: 21mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="22"] .s-duo-photo { height: 22mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="23"] .s-duo-photo { height: 23mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="24"] .s-duo-photo { height: 24mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="25"] .s-duo-photo { height: 25mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="26"] .s-duo-photo { height: 26mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="27"] .s-duo-photo { height: 27mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="28"] .s-duo-photo { height: 28mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="29"] .s-duo-photo { height: 29mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="30"] .s-duo-photo { height: 30mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="31"] .s-duo-photo { height: 31mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="32"] .s-duo-photo { height: 32mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="33"] .s-duo-photo { height: 33mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="34"] .s-duo-photo { height: 34mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="35"] .s-duo-photo { height: 35mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="36"] .s-duo-photo { height: 36mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="37"] .s-duo-photo { height: 37mm; }
+.sheet[data-dessert-fit="tight"][data-photo-h="38"] .s-duo-photo { height: 38mm; }
+.sheet[data-dessert-fit="tight"][data-dessert-layout="list"] .s-duo-card { grid-template-columns: minmax(0, min(32mm, 34%)) minmax(0, 1fr); }
 
 /* The photo page has a section heading rather than a .s-cat heading. Apply
    the same settings there without changing the Original or beverage columns. */

@@ -476,7 +476,7 @@ function placeTouchSlots(root) {
           if (getComputedStyle(img).objectFit === "contain" && img.naturalWidth) {
             const s = Math.min(width / img.naturalWidth, height / img.naturalHeight);
             const w = img.naturalWidth * s, h = img.naturalHeight * s;
-            left += (width - w) / 2; tp += (height - h) / 2; width = w; height = h;
+            left += (width - w) / 2; tp += getComputedStyle(img).objectPosition.includes("100%") ? height - h : (height - h) / 2; width = w; height = h;
           }
           const size = Math.min(px(4.2), width / 6, height / 6);
           if (size < px(1.6)) return;

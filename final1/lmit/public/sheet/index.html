@@ -8,7 +8,7 @@
 <title>Menu sheet | لميت</title>
 <link rel="icon" href="/brand/favicon.ico">
 <link rel="stylesheet" href="/sheet/css/studio.css?v=dessert-placement">
-<link rel="stylesheet" href="/sheet/css/sheets.css?v=dessert-placement">
+<link rel="stylesheet" href="/sheet/css/sheets.css?v=fit-page">
 <link rel="stylesheet" href="/sheet/css/heritage-pages.css?v=heritage-1">
 <link rel="stylesheet" href="/sheet/css/heritage.css?v=heritage-3">
 <link rel="stylesheet" href="/sheet/css/print-common.css?v=section-designs" media="print">
@@ -169,9 +169,17 @@
           <button class="btn btn--wide" type="button" data-quick="resetDessertPlacement">Reset product positions and widths</button>
         </section>
         <section class="group">
+          <h2 class="group__title">Last products on the page</h2>
+          <div class="seg" data-opt="dessertFit" role="group" aria-label="Last products on the page">
+            <button data-value="pages">Keep page breaks</button>
+            <button data-value="one">Fit on fewer pages</button>
+          </div>
+          <p class="group__hint">Fit on fewer pages lowers only the photo frames, just enough for the last products to join the page. Names, prices and text stay the same size. If they cannot fit, the page break stays.</p>
+        </section>
+        <section class="group">
           <h2 class="group__title">Dessert photo framing</h2>
           <div class="seg" data-opt="dessertFraming" role="group" aria-label="Dessert photo framing">
-            <button data-value="whole">Fit photo</button>
+            <button data-value="whole">Whole photo</button>
             <button data-value="fill">Fill frame</button>
           </div>
           <p class="group__hint">To use your own picture, click a dessert on the sheet and press Change photo. Original photo puts the menu photo back. Your pictures stay in this browser; Export includes them.</p>
@@ -1017,11 +1025,11 @@
 <script src="/sheet/js/data.js?v=editor-tools"></script>
 <script src="/sheet/js/heritage/hook.js?v=heritage-1"></script>
 <script src="/sheet/js/qr.js"></script>
-<script src="/sheet/js/app.js?v=own-photos"></script>
+<script src="/sheet/js/app.js?v=fit-page"></script>
 <script src="/sheet/js/quick.js?v=own-photos"></script>
 <script src="/sheet/js/panel.js?v=smart-edits"></script>
 <script src="/sheet/js/check.js?v=section-designs"></script>
 <script src="/sheet/js/mobile.js"></script>
-<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-3"></script>
+<script type="module" src="/sheet/js/heritage/studio.js?v=heritage-4"></script>
 </body>
 </html>
