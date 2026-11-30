@@ -115,6 +115,7 @@
 }
 
 /* ---------- header ---------- */
+.has-cn .hd { padding-left: 9mm; padding-right: 9mm; }
 .hd { position: relative; display: flex; flex-direction: column; align-items: center; flex: none; }
 .hd-scene { width: 100%; color: var(--ink); }
 .hd-scene .art--scene { width: 100%; }

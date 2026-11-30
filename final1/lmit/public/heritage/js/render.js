@@ -117,8 +117,9 @@ function stickers(d, page, uploads, layer) {
 function pageWrap(d, page, inner, uploads, menu) {
   const cls = [
     "hp", `hp--${page}`, `c-${d.concept}`, `pal-${d.palette}`, `fr-${d.frame}`, `ti-${d.title}`, `ph-${d.photo}`,
-    `lay-${d.layout.drinks}`, `lang-${d.layout.lang}`, `rough-${d.rough}`
-  ].join(" ");
+    `lay-${d.layout.drinks}`, `lang-${d.layout.lang}`, `rough-${d.rough}`,
+    d.corners && d.corners !== "none" ? "has-cn" : ""
+  ].filter(Boolean).join(" ");
   return `<article class="${cls}" data-page="${page}" data-css="${vars(d)};--k:1">${background(d, uploads)}${stickers(d, page, uploads, "below")}${corners(d)}<div class="hp-in">${header(d, page, menu, uploads)}${inner}${footer(d, menu)}</div>${stickers(d, page, uploads, "above")}</article>`;
 }
 
