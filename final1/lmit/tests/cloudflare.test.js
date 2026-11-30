@@ -198,15 +198,11 @@ test('Cloudflare runtime preserves the public site and owner dashboard', { timeo
         assert.equal(inside.headers.get('cache-control'), 'no-store');
       }
     });
-    await t.test('The Heritage Studio is only open to a signed in owner', async () => {
+    await t.test('The old Heritage Studio address forwards to the menu sheet', async () => {
       for (const url of ['/heritage', '/heritage/', '/heritage/index.html']) {
         const out = await fetch(base + url, { redirect: 'manual' });
         assert.equal(out.status, 302, url);
-        assert.equal(out.headers.get('location'), '/admin/?next=heritage');
-        const inside = await fetch(base + url, { redirect: 'manual', headers: { cookie } });
-        assert.equal(inside.status, 200, url);
-        assert.match(await inside.text(), /id="hsStage"/);
-        assert.equal(inside.headers.get('cache-control'), 'no-store');
+        assert.equal(out.headers.get('location'), '/sheet/');
       }
     });
     await t.test('Price and availability changes are reflected in the customer menu', async () => {

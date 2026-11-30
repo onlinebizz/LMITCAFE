@@ -93,9 +93,12 @@ export class Cafe extends DurableObject {
       if (url.pathname.startsWith('/media/')) return await this.media(request, res);
       // The menu sheet is a static page. Serve it from the asset binding so the
       // same headers apply, and let /sheet and /sheet/ both resolve.
-      // The Heritage Studio menu generator follows the same owner only rule.
-      const studio = ['/sheet', '/sheet/', '/sheet/index.html'].includes(url.pathname) ? 'sheet'
-        : ['/heritage', '/heritage/', '/heritage/index.html'].includes(url.pathname) ? 'heritage' : '';
+      // The heritage designs now live inside the menu sheet, so the old
+      // studio address forwards there and keeps its owner only rule.
+      if (['/heritage', '/heritage/', '/heritage/index.html'].includes(url.pathname)) {
+        return new Response(null, { status: 302, headers: { ...headers, Location: '/sheet/', 'Cache-Control': 'no-store' } });
+      }
+      const studio = ['/sheet', '/sheet/', '/sheet/index.html'].includes(url.pathname) ? 'sheet' : '';
       if (studio) {
         // The menu studio is for the owner only. Without a dashboard session
         // the visitor is sent to the sign in page, which returns here after.

@@ -16,11 +16,11 @@ Backup: Dashboard, Account, Download backup. Also copy the DATA_DIR folder regul
 - Hours, phone, map link, social links, hero text, promotions, announcement bar: Website.
 - Photos: Photos, Upload. Images are resized automatically.
 
-## Heritage menu studio
-- Open `/heritage` while signed in as owner (Dashboard menu: Heritage menu studio).
-- Concepts: seven illustrated directions. Start from one, or press Generate for six variations within a concept or mixed across all concepts. Nothing is chosen for you.
-- Design: change colour, lettering, header drawings, section drawings, frames, title style, photo shape, corners, texture, layout and line character. "Take from" copies one part from another concept. "Keep when generating" protects a part from Generate.
-- Uploads: add any picture. Place it on a page and drag it, use it as a header, page background, section drawing or dessert photo. Pictures stay in this browser; use Save file for a backup you can open on another device.
-- Shortlist: save designs, compare up to three, and approve one. Approval always asks first and can be withdrawn.
-- Previous menus: the old drinks and dessert menus, kept unchanged for reference.
-- Print or PDF prints the two A4 pages. Names and prices come from the live menu; the studio never edits them.
+## Heritage designs in the menu sheet
+- Open `/sheet` while signed in as owner. The old `/heritage` address forwards there. The heritage tools are three extra folds in Design: Heritage designs, Heritage look and Heritage pictures. The other sheet folds and the ready made templates are unchanged.
+- Heritage designs: seven illustrated concepts. Pick one, or press Generate for variations within a concept or mixed across all of them. Nothing is chosen for you. "Add to Ready made" puts a heritage design in the Ready made list next to the existing templates; it can be removed again.
+- Heritage touches: optional ornaments for every existing sheet template (edge ornament or painted band, page corners, a hand drawn frame, a faint drawing behind the menu). They use the template's own colours and sit in the margins and behind the menu, so names, prices and layout stay where the template puts them. A template's own frame or watermark takes precedence. Quick sets, Redraw by hand and Undo are available; it is off by default.
+- Heritage look: colour, lettering, header and section drawings, frames, ornament, photo shape, layout and line character, with locks that Generate respects.
+- Heritage pictures: upload any picture, place and drag it on a page, or use it as a header, background, section drawing or dessert photo. Pictures stay in this browser; Export includes them.
+- Reference: the previous drinks and dessert menus, kept unchanged.
+- Print gives the two A4 heritage pages. Names and prices come from the live menu and are never edited.

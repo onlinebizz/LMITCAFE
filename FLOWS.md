@@ -187,3 +187,11 @@ from the original Node server. The existing application is the design baseline.
 - Save two designs, compare them, approve one after the confirm prompt, withdraw it.
 - Print or PDF gives exactly two A4 pages. Product names and prices match `/api/menu`.
 - Phone width 390: tabs scroll to the controls; previews fit the screen.
+
+## Heritage in the menu sheet, 2026-11-30
+- `/heritage` returns 302 to `/sheet/`; signed out, `/sheet/` still sends to `/admin/?next=sheet`.
+- Design fold Heritage designs: start a concept, canvas shows two heritage A4 pages; Back to sheet designs returns to the previous template.
+- Heritage touches on, each quick set, all 34 ready made templates: ornaments stay in the margins or behind the menu, no text covered, dark grounds use the template accent.
+- Touches with A5 and phone paper, a template frame, a watermark, Compare, undo and redo, reload.
+- Add to Ready made, remove it again; uploads placed and dragged survive reload.
+- No console errors other than the local `/api/menu` 404.
