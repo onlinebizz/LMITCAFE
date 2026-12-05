@@ -12,15 +12,15 @@ body[data-page="screen"] > #main { margin: 0; padding: 0; max-width: none; }
 #screen-categories { display: grid; gap: 12px; }
 .screen-category { width: 100%; min-height: 44px; padding: 14px 16px; border: 0; border-radius: 8px; background: none; color: var(--cream-200); text-align: start; font: 500 clamp(18px, 1.9vw, 30px)/1.4 var(--font-body); cursor: pointer; }
 .screen-category[aria-current] { color: var(--brass-300); background: rgba(201,162,87,.1); }
-.screen-sign { margin-top: auto; padding-top: 24px; display: grid; gap: clamp(16px, 2.4vh, 26px); }
+.screen-sign { margin-top: auto; padding-top: clamp(12px, 2.4vh, 24px); display: grid; gap: clamp(12px, 2.2vh, 26px); }
 /* Sidebar QR codes: Menu Studio's soft LMIT code on a cream tile. One code
    sits beside its caption; two codes share the width, caption under each. */
-.screen-qrs { display: grid; gap: 14px; padding-top: clamp(14px, 2vh, 22px); border-top: 1px solid rgba(201,162,87,.2); }
+.screen-qrs { display: grid; gap: 14px; padding-top: clamp(12px, 2vh, 22px); border-top: 1px solid rgba(201,162,87,.2); }
 .screen-qrs[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .screen-qr { margin: 0; display: flex; align-items: center; gap: 14px; min-width: 0; }
 .screen-qrs[data-count="2"] .screen-qr { flex-direction: column; align-items: stretch; gap: 8px; }
-.screen-qr-code { display: block; flex: none; width: clamp(78px, 6.4vw, 118px); height: auto; aspect-ratio: 1; border-radius: 10px; }
-.screen-qrs[data-count="2"] .screen-qr-code { width: 100%; max-width: 118px; }
+.screen-qr-code { display: block; flex: none; width: min(clamp(78px, 6.4vw, 118px), 13vh); height: auto; aspect-ratio: 1; border-radius: 10px; }
+.screen-qrs[data-count="2"] .screen-qr-code { width: min(100%, 118px, 11.5vh); }
 .screen-qr-code .qr-tile, .screen-qr-code .qr-hole { fill: var(--cream-50); }
 .screen-qr-code .qr-mod { fill: var(--forest-950); }
 .screen-qr-code .qr-eye, .screen-qr-code .qr-eye-core { fill: var(--forest-800); }
@@ -32,6 +32,10 @@ body[data-page="screen"] > #main { margin: 0; padding: 0; max-width: none; }
 .screen-brand-line { margin: 0; display: flex; flex-direction: column; gap: 2px; font: 500 clamp(19px, 1.7vw, 27px)/1.3 var(--font-body); letter-spacing: .01em; text-align: start; padding-bottom: 6px; }
 .screen-brand-line span:first-child { color: var(--cream-100); }
 .screen-brand-line span:last-child { color: var(--brass-300); }
+/* Smaller displays: with two codes the sidebar is too narrow for both
+   languages, so each caption keeps the screen's language only. */
+@media (max-width: 1500px), (max-height: 820px) { .screen-qrs[data-count="2"] .screen-qr-sub { display: none; } }
+@media (max-height: 760px) { .screen-brand-line { padding-bottom: 0; } }
 @media (max-height: 640px) { .screen-qrs { display: none; } }
 .screen-language { flex: none; min-height: 44px; display: grid; place-items: center; color: var(--cream-200); font-size: 14px; text-decoration: none; }
 .screen-main { position: relative; min-height: 0; overflow-y: scroll; overscroll-behavior: contain; scrollbar-width: none; padding: 8px 3vw 36px; }
