@@ -58,8 +58,19 @@ test('Counter display renders all products, without links/status or default auto
   const products = Array.from({ length: 11 }, (_, index) => ({ id: index + 1, name_ar: `صنف ${index + 1}`, name_en: `Item ${index + 1}`, price: 10, available: true }));
   const categories = [{ id: 1, name_ar: 'ساخن', name_en: 'Hot', products }, { id: 2, name_ar: 'فارغ', products: [] }];
   const markup = displayGallery(categories, 'ar');
-  assert.equal((markup.match(/class="screen-card"/g) || []).length, 11);
+  assert.equal((markup.match(/class="screen-row"/g) || []).length, 11);
   assert.equal((markup.match(/data-screen-product=/g) || []).length, 11);
+  assert.doesNotMatch(markup, /screen-photo|has-no-photo|logo-mark/);
+  const image = { key: 'k', w: 800, h: 600, widths: [], ext: 'webp' };
+  const mixed = [{ id: 1, slug: 'hot-drinks', name_ar: 'ساخن', products: [{ ...products[0], image }, products[1]] },
+    { id: 2, slug: 'desserts', name_ar: 'الحلويات', products: [{ ...products[2], id: 30, image }, { ...products[3], id: 31 }] }];
+  const off = displayGallery(mixed, 'ar');
+  assert.equal((off.match(/class="screen-card"/g) || []).length, 1, 'only the dessert photo shows when drink photos are off');
+  assert.equal((off.match(/class="screen-row"/g) || []).length, 3);
+  const on = displayGallery(mixed, 'ar', { drink_photos: true });
+  assert.equal((on.match(/class="screen-card"/g) || []).length, 2);
+  assert.equal((on.match(/class="screen-row"/g) || []).length, 2);
+  assert.doesNotMatch(on, /has-no-photo|logo-mark/);
   assert.match(markup, /ريال سعودي/);
   assert.doesNotMatch(markup, /data-add|cart-bar/);
   assert.match(displayGallery([], 'ar'), /القائمة تحت التحديث/);

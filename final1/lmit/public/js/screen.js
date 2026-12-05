@@ -11,6 +11,7 @@ document.addEventListener('pointerdown', markPointerUse, { capture: true, passiv
 document.addEventListener('mousedown', markPointerUse, { capture: true, passive: true });
 document.addEventListener('keydown', () => document.documentElement.classList.remove('using-pointer'), { capture: true });
 let categories = boot.categories || [];
+let screenSettings = boot.site?.screen || {};
 const panel = document.getElementById('screen-panel');
 const nav = document.getElementById('screen-categories');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,7 +123,8 @@ start((data) => {
     autoEnabled = enabled;
     setPaused(!enabled || motion.matches);
   }
-  panel.innerHTML = displayGallery(categories, lang);
+  screenSettings = data.site.screen || {};
+  panel.innerHTML = displayGallery(categories, lang, screenSettings);
   nav.innerHTML = displayNav(categories, Number(active), lang);
   panel.scrollTop = oldTop;
   watchGroups();

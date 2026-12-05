@@ -44,6 +44,7 @@ const fail = (path, message) => Object.assign(new Error(message), { path });
 // The counter is manual by default; only an owner can enable automatic motion.
 function screenSettings(body, s) {
   let enabled = s.screen?.auto_scroll === true;
+  let drinkPhotos = s.screen?.drink_photos === true;
   let touch = () => {};
   const sf = settingsForm({}, [
     h('section', { class: 'pf-sec' },
@@ -51,8 +52,11 @@ function screenSettings(body, s) {
       h('p', { class: 'hint' }, t('screen_scroll_hint')),
       toggle({ checked: enabled, label: t('screen_auto_scroll'), showLabel: true,
         onChange: (value) => { enabled = value; touch(); } }),
+      h('p', { class: 'hint' }, t('screen_drink_photos_hint')),
+      toggle({ checked: drinkPhotos, label: t('screen_drink_photos'), showLabel: true,
+        onChange: (value) => { drinkPhotos = value; touch(); } }),
       h('a', { class: 'btn', href: lang() === 'ar' ? '/screen' : '/en/screen', target: '_blank', rel: 'noopener' }, t('open_screen'))),
-  ], () => ({ screen: { auto_scroll: enabled } }));
+  ], () => ({ screen: { auto_scroll: enabled, drink_photos: drinkPhotos } }));
   touch = sf.touch;
   body.append(sf.form);
 }
