@@ -12,6 +12,7 @@ const imageId = (v, field) => {
 
 export const normalizers = {
   screen: (v) => ({ auto_scroll: !!vBool(v.auto_scroll), drink_photos: !!vBool(v.drink_photos), design: v.design === 'classic' ? 'classic' : 'menu',
+    qr_menu: v.qr_menu === undefined ? true : !!vBool(v.qr_menu), qr_rate: v.qr_rate === undefined ? true : !!vBool(v.qr_rate),
     pin: v.pin === undefined || v.pin === null || v.pin === '' ? '1234' : (/^\d{4,8}$/.test(String(v.pin)) ? String(v.pin) : (() => { throw bad400('screen.pin', 'invalid', 'Use 4 to 8 digits.'); })()) }),
   business: (v) => ({
     name_ar: vStr(v.name_ar, 'name_ar', { max: 80, req: true }),

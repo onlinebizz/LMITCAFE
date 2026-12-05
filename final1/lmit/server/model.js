@@ -120,7 +120,7 @@ export function publicSite() {
     business: s.business || {}, hero, values: s.values || [], gallery, social: s.social || {},
     hours: s.hours || [], announcement: s.announcement || { active: false },
     orders: s.orders || { enabled: false }, seo: s.seo || {},
-    screen: { auto_scroll: s.screen?.auto_scroll === true, drink_photos: s.screen?.drink_photos === true, design: s.screen?.design === 'classic' ? 'classic' : 'menu', pin_hash: pinHash(s.screen?.pin) },
+    screen: { auto_scroll: s.screen?.auto_scroll === true, drink_photos: s.screen?.drink_photos === true, design: s.screen?.design === 'classic' ? 'classic' : 'menu', pin_hash: pinHash(s.screen?.pin), qr_menu: s.screen?.qr_menu !== false, qr_rate: s.screen?.qr_rate !== false },
     promotions: listPromotions({ onlyLive: true }),
   };
 }

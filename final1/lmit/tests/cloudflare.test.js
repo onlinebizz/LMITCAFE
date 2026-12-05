@@ -9,7 +9,7 @@ import crypto from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { createServer } from 'node:net';
 import { t as text, renderHours } from '../public/js/view.js';
-import { displayGallery, renderScreen } from '../public/js/display-view.js';
+import { signMarkup, displayGallery, renderScreen } from '../public/js/display-view.js';
 import { counterDetailMarkup } from '../public/js/counter-detail.js';
 
 function png(width = 1, height = 1, random = false) {
@@ -75,6 +75,11 @@ test('Counter display renders all products, without links/status or default auto
   assert.equal((classic.match(/class="screen-card"/g) || []).length, 4, 'previous design shows every item as a photo card');
   assert.equal((classic.match(/has-no-photo/g) || []).length, 2);
   assert.doesNotMatch(classic, /screen-row/);
+  assert.equal((signMarkup({}, 'ar').match(/class="screen-qr"/g) || []).length, 2, 'both QR codes show by default');
+  assert.match(signMarkup({}, 'ar'), /امسح الرمز لفتح القائمة على جهازك[\s\S]*Scan to open the menu on your device/);
+  assert.equal((signMarkup({ qr_menu: false }, 'en').match(/class="screen-qr"/g) || []).length, 1);
+  assert.doesNotMatch(signMarkup({ qr_menu: false, qr_rate: false }, 'en'), /screen-qr/);
+  assert.match(signMarkup({ qr_menu: false, qr_rate: false }, 'en'), /better days/);
   assert.match(markup, /ريال سعودي/);
   assert.doesNotMatch(markup, /data-add|cart-bar/);
   assert.match(displayGallery([], 'ar'), /القائمة تحت التحديث/);

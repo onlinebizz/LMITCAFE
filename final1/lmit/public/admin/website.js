@@ -46,6 +46,8 @@ function screenSettings(body, s) {
   let enabled = s.screen?.auto_scroll === true;
   let drinkPhotos = s.screen?.drink_photos === true;
   let design = s.screen?.design === 'classic' ? 'classic' : 'menu';
+  let qrMenu = s.screen?.qr_menu !== false;
+  let qrRate = s.screen?.qr_rate !== false;
   let touch = () => {};
   const reg = {};
   const pin = F(reg, 'screen.pin', { label: t('screen_pin'), name: 'screen_pin', type: 'text', inputmode: 'numeric', autocomplete: 'off', max: 8, dir: 'ltr', hint: t('screen_pin_hint'), value: /^\d{4,8}$/.test(String(s.screen?.pin ?? '')) ? s.screen.pin : '1234' });
@@ -62,12 +64,15 @@ function screenSettings(body, s) {
       h('p', { class: 'hint' }, t('screen_drink_photos_hint')),
       toggle({ checked: drinkPhotos, label: t('screen_drink_photos'), showLabel: true,
         onChange: (value) => { drinkPhotos = value; touch(); } }),
+      h('p', { class: 'hint' }, t('screen_qr_hint')),
+      toggle({ checked: qrMenu, label: t('screen_qr_menu'), showLabel: true, onChange: (value) => { qrMenu = value; touch(); } }),
+      toggle({ checked: qrRate, label: t('screen_qr_rate'), showLabel: true, onChange: (value) => { qrRate = value; touch(); } }),
       pin.el,
       h('a', { class: 'btn', href: lang() === 'ar' ? '/screen' : '/en/screen', target: '_blank', rel: 'noopener' }, t('open_screen'))),
   ], () => {
     const code = pin.input.value.trim();
     if (!/^\d{4,8}$/.test(code)) throw fail('screen.pin', t('screen_pin_invalid'));
-    return { screen: { auto_scroll: enabled, drink_photos: drinkPhotos, design, pin: code } };
+    return { screen: { auto_scroll: enabled, drink_photos: drinkPhotos, design, pin: code, qr_menu: qrMenu, qr_rate: qrRate } };
   });
   touch = sf.touch;
   body.append(sf.form);

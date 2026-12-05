@@ -1,6 +1,6 @@
 // Shared server/browser markup for the customer-facing counter display.
 import { esc, names, imgHtml, priceHtml } from './view.js';
-import { RATE_QR_SVG } from './rate-qr.js';
+import { RATE_QR_SVG, MENU_AR_QR_SVG, MENU_EN_QR_SVG } from './screen-qr.js';
 
 // Desserts stay photo-led. Every other category is treated as a drink menu.
 const PHOTO_LED = /dessert|sweet|cake|bakery|pastr|حلو|كيك/i;
@@ -82,16 +82,28 @@ export function displayGallery(categories, lang, screen = {}) {
   }).join('');
 }
 
+const QR_TEXT = {
+  menu: { ar: 'امسح الرمز لفتح القائمة على جهازك', en: 'Scan to open the menu on your device' },
+  rate: { ar: 'امسح الرمز لتقييمنا', en: 'Scan the QR to rate us' },
+};
+// Sidebar foot: optional QR codes (owner toggles) and the brand line.
+export function signMarkup(screen = {}, lang = 'ar') {
+  const other = lang === 'ar' ? 'en' : 'ar';
+  const codes = [];
+  if (screen?.qr_menu !== false) codes.push(['menu', lang === 'ar' ? MENU_AR_QR_SVG : MENU_EN_QR_SVG]);
+  if (screen?.qr_rate !== false) codes.push(['rate', RATE_QR_SVG]);
+  const qr = codes.map(([key, svg]) => `<figure class="screen-qr" data-qr="${key}">${svg}<figcaption><span class="screen-qr-title">${QR_TEXT[key][lang]}</span><span class="screen-qr-sub" lang="${other}" dir="${other === 'ar' ? 'rtl' : 'ltr'}">${QR_TEXT[key][other]}</span></figcaption></figure>`).join('');
+  return `${qr ? `<div class="screen-qrs" data-count="${codes.length}">${qr}</div>` : ''}
+        <p class="screen-brand-line" lang="en" dir="ltr"><span>Good coffee,</span><span>better days.</span></p>`;
+}
+
 export function renderScreen(site, categories, lang) {
   const otherLang = lang === 'ar' ? 'en' : 'ar';
   const first = categories.find((category) => category.products?.length);
   return `<div class="counter-screen">
     <header class="screen-header"><img src="/brand/logo-lockup-cream.png" width="240" height="97" alt="LMIT"><a class="screen-language" href="${otherLang === 'ar' ? '/screen' : '/en/screen'}" lang="${otherLang}" dir="${otherLang === 'ar' ? 'rtl' : 'ltr'}">${otherLang === 'en' ? 'English' : 'العربية'}</a></header>
     <div class="screen-layout"><div class="screen-main" id="screen-panel" tabindex="0" role="region" aria-label="${lang === 'ar' ? 'قائمة لميت، مرّر لعرض المنتجات' : 'LMIT menu, scroll to browse products'}">${displayGallery(categories, lang, site?.screen)}</div>
-      <aside class="screen-sidebar"><p class="screen-kicker">${lang === 'ar' ? 'قائمتنا' : 'OUR MENU'}</p><nav id="screen-categories" aria-label="${lang === 'ar' ? 'الأقسام' : 'Categories'}">${displayNav(categories, first?.id, lang)}</nav><div class="screen-sign">
-        <figure class="screen-rate">${RATE_QR_SVG}<figcaption><span class="screen-rate-title">${lang === 'ar' ? 'امسح الرمز لتقييمنا' : 'Scan the QR to rate us'}</span><span class="screen-rate-sub" lang="${otherLang}" dir="${otherLang === 'ar' ? 'rtl' : 'ltr'}">${lang === 'ar' ? 'Scan the QR to rate us' : 'امسح الرمز لتقييمنا'}</span></figcaption></figure>
-        <p class="screen-brand-line" lang="en" dir="ltr"><span>Good coffee,</span><span>better days.</span></p>
-      </div></aside></div>
+      <aside class="screen-sidebar"><p class="screen-kicker">${lang === 'ar' ? 'قائمتنا' : 'OUR MENU'}</p><nav id="screen-categories" aria-label="${lang === 'ar' ? 'الأقسام' : 'Categories'}">${displayNav(categories, first?.id, lang)}</nav><div class="screen-sign">${signMarkup(site?.screen, lang)}</div></aside></div>
     <footer class="screen-footer"><button type="button" id="screen-fullscreen">${lang === 'ar' ? 'ملء الشاشة' : 'Fullscreen'}</button></footer>
   </div>`;
 }

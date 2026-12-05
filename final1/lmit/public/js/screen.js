@@ -1,5 +1,5 @@
 import { start } from './shell.js';
-import { displayGallery, displayNav } from './display-view.js';
+import { displayGallery, displayNav, signMarkup } from './display-view.js';
 import { openCounterDetail, counterDetailMarkup } from './counter-detail.js';
 
 const lang = document.documentElement.lang;
@@ -247,6 +247,9 @@ start((data) => {
   boot.site = data.site;
   screenSettings = data.site.screen || {};
   panel.innerHTML = displayGallery(categories, lang, screenSettings);
+  const sign = document.querySelector('.screen-sign');
+  const nextSign = signMarkup(screenSettings, lang);
+  if (sign && sign.dataset.markup !== nextSign) { sign.innerHTML = nextSign; sign.dataset.markup = nextSign; }
   nav.innerHTML = displayNav(categories, Number(active), lang);
   panel.scrollTop = oldTop;
   watchGroups();
