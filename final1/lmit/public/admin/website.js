@@ -47,7 +47,9 @@ function screenSettings(body, s) {
   let drinkPhotos = s.screen?.drink_photos === true;
   let design = s.screen?.design === 'classic' ? 'classic' : 'menu';
   let touch = () => {};
-  const sf = settingsForm({}, [
+  const reg = {};
+  const pin = F(reg, 'screen.pin', { label: t('screen_pin'), name: 'screen_pin', type: 'text', inputmode: 'numeric', autocomplete: 'off', max: 8, dir: 'ltr', hint: t('screen_pin_hint'), value: /^\d{4,8}$/.test(String(s.screen?.pin ?? '')) ? s.screen.pin : '1234' });
+  const sf = settingsForm(reg, [
     h('section', { class: 'pf-sec' },
       h('h2', { class: 'sec-title' }, t('ws_screen')),
       h('p', { class: 'hint' }, t('screen_scroll_hint')),
@@ -60,8 +62,13 @@ function screenSettings(body, s) {
       h('p', { class: 'hint' }, t('screen_drink_photos_hint')),
       toggle({ checked: drinkPhotos, label: t('screen_drink_photos'), showLabel: true,
         onChange: (value) => { drinkPhotos = value; touch(); } }),
+      pin.el,
       h('a', { class: 'btn', href: lang() === 'ar' ? '/screen' : '/en/screen', target: '_blank', rel: 'noopener' }, t('open_screen'))),
-  ], () => ({ screen: { auto_scroll: enabled, drink_photos: drinkPhotos, design } }));
+  ], () => {
+    const code = pin.input.value.trim();
+    if (!/^\d{4,8}$/.test(code)) throw fail('screen.pin', t('screen_pin_invalid'));
+    return { screen: { auto_scroll: enabled, drink_photos: drinkPhotos, design, pin: code } };
+  });
   touch = sf.touch;
   body.append(sf.form);
 }

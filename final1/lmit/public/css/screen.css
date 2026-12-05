@@ -12,12 +12,24 @@ body[data-page="screen"] > #main { margin: 0; padding: 0; max-width: none; }
 #screen-categories { display: grid; gap: 12px; }
 .screen-category { width: 100%; min-height: 44px; padding: 14px 16px; border: 0; border-radius: 8px; background: none; color: var(--cream-200); text-align: start; font: 500 clamp(18px, 1.9vw, 30px)/1.4 var(--font-body); cursor: pointer; }
 .screen-category[aria-current] { color: var(--brass-300); background: rgba(201,162,87,.1); }
-.screen-brand-line { margin-top: auto; padding-top: 32px; color: var(--brass-300); font: 400 clamp(20px, 2.2vw, 34px)/1.15 var(--font-display); text-align: start; padding-bottom: 8px; }
+.screen-sign { margin-top: auto; padding-top: 24px; display: grid; gap: clamp(16px, 2.4vh, 26px); }
+/* Rate-us QR: the same soft LMIT code as the printed menu, on a cream tile. */
+.screen-rate { margin: 0; display: flex; align-items: center; gap: 14px; padding-top: clamp(14px, 2vh, 22px); border-top: 1px solid rgba(201,162,87,.2); }
+.screen-qr-code { display: block; flex: none; width: clamp(78px, 6.4vw, 118px); height: auto; aspect-ratio: 1; border-radius: 10px; }
+.screen-qr-code .qr-tile, .screen-qr-code .qr-hole { fill: var(--cream-50); }
+.screen-qr-code .qr-mod { fill: var(--forest-950); }
+.screen-qr-code .qr-eye, .screen-qr-code .qr-eye-core { fill: var(--forest-800); }
+.screen-rate figcaption { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.screen-rate-title { color: var(--cream-100); font: 500 clamp(14px, 1.1vw, 18px)/1.4 var(--font-body); }
+.screen-rate-sub { color: var(--cream-300); font: 400 clamp(12px, .85vw, 14px)/1.4 var(--font-body); }
+.screen-brand-line { margin: 0; display: flex; flex-direction: column; gap: 2px; font: 500 clamp(19px, 1.7vw, 27px)/1.3 var(--font-body); letter-spacing: .01em; text-align: start; padding-bottom: 6px; }
+.screen-brand-line span:first-child { color: var(--cream-100); }
+.screen-brand-line span:last-child { color: var(--brass-300); }
+@media (max-height: 640px) { .screen-rate { display: none; } }
 .screen-language { flex: none; min-height: 44px; display: grid; place-items: center; color: var(--cream-200); font-size: 14px; text-decoration: none; }
 .screen-main { position: relative; min-height: 0; overflow-y: scroll; overscroll-behavior: contain; scrollbar-width: none; padding: 8px 3vw 36px; }
 .screen-main::-webkit-scrollbar, .screen-sidebar::-webkit-scrollbar, #screen-categories::-webkit-scrollbar, .counter-detail::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .screen-sidebar, #screen-categories, .counter-detail { scrollbar-width: none; }
-.screen-brand-line[lang="ar"] { font-family: var(--font-ar-display); line-height: 1.5; }
 .screen-group { max-width: none; margin: 0; padding: 12px 0 40px; scroll-margin-top: 8px; }
 .screen-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; margin: 0 0 20px; }
 .screen-title h1 { margin: 0; color: var(--cream-50); font: 500 clamp(25px, 2.8vw, 42px)/1.4 var(--font-body); }
@@ -108,7 +120,7 @@ html.using-pointer .counter-detail-footer button:focus-visible { outline: none; 
   .screen-language { margin-inline-start: auto; }
   .screen-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .screen-sidebar { grid-column: 1; grid-row: 1; padding: 0 16px 8px; border: 0; overflow: hidden; }
-  .screen-kicker, .screen-brand-line { display: none; }
+  .screen-kicker, .screen-sign { display: none; }
   #screen-categories { display: flex; overflow-x: auto; gap: 8px; }
   .screen-category { flex: none; width: auto; }
   .screen-main { grid-column: 1; grid-row: 2; }
@@ -137,3 +149,26 @@ html.using-pointer .counter-detail-footer button:focus-visible { outline: none; 
   .counter-detail-footer { padding: 12px 18px 18px; }
   .counter-detail-footer button { width: 100%; font-size: 17px; }
 }
+
+/* Staff PIN pad for the locked counter screen. */
+.screen-pin { width: min(380px, calc(100vw - 32px)); max-height: calc(100svh - 24px); margin: auto; padding: 0; border: 1px solid rgba(201,162,87,.25); border-radius: 18px; background: var(--forest-950); color: var(--cream-50); box-shadow: 0 24px 80px rgba(0,0,0,.5); overflow: auto; scrollbar-width: none; }
+.screen-pin::backdrop { background: rgba(1,16,10,.94); }
+.pin-inner { display: grid; justify-items: center; gap: 10px; padding: 28px 24px 22px; text-align: center; }
+.pin-mark { width: 26px; height: auto; opacity: .85; }
+.screen-pin h2 { margin: 4px 0 0; font: 500 22px/1.4 var(--font-body); color: var(--cream-50); }
+.pin-hint { margin: 0; color: var(--cream-300); font-size: 14px; line-height: 1.5; }
+.pin-dots { display: flex; gap: 14px; margin: 10px 0 0; min-height: 16px; }
+.pin-dots span { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--brass-300); }
+.pin-dots span.is-on { background: var(--brass-300); }
+.pin-dots.is-wrong { animation: pin-shake .35s; }
+@keyframes pin-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .pin-dots.is-wrong { animation: none; } }
+.pin-error { margin: 0; min-height: 1.5em; color: #f0b6a4; font-size: 14px; }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+.pin-key { width: 72px; height: 64px; border: 1px solid rgba(243,236,220,.12); border-radius: 14px; background: rgba(255,255,255,.04); color: var(--cream-50); font: 500 24px/1 var(--font-body); cursor: pointer; font-variant-numeric: tabular-nums; }
+.pin-key:hover { background: rgba(201,162,87,.12); }
+.pin-key:active { background: rgba(201,162,87,.22); }
+.pin-del { font-size: 20px; color: var(--cream-200); }
+.pin-leave { margin-top: 8px; min-height: 44px; padding: 8px 16px; border: 0; background: none; color: var(--brass-300); font: 500 15px var(--font-body); cursor: pointer; }
+.screen-pin button:focus-visible { outline: 2px solid var(--brass-300); outline-offset: 2px; }
+html.using-pointer .screen-pin button:focus-visible { outline: none; }

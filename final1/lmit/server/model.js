@@ -1,6 +1,10 @@
 import { all, one, run, allSettings, toSar } from './db.js';
 import { mediaObject } from './images.js';
 import { TIMEZONE } from './config.js';
+import { createHash } from 'node:crypto';
+
+// The counter screen only receives a hash of its PIN, never the digits.
+const pinHash = (pin) => createHash('sha256').update(`lmit-screen:${/^\d{4,8}$/.test(String(pin ?? '')) ? pin : '1234'}`).digest('hex');
 
 const IMG = `m.id AS img_id, m.key AS img_key, m.w AS img_w, m.h AS img_h, m.widths AS img_widths, m.ext AS img_ext,
   m.purpose AS img_purpose, m.alt_ar AS img_alt_ar, m.alt_en AS img_alt_en, m.bytes AS img_bytes, m.created_at AS img_created`;
@@ -116,7 +120,7 @@ export function publicSite() {
     business: s.business || {}, hero, values: s.values || [], gallery, social: s.social || {},
     hours: s.hours || [], announcement: s.announcement || { active: false },
     orders: s.orders || { enabled: false }, seo: s.seo || {},
-    screen: { auto_scroll: s.screen?.auto_scroll === true, drink_photos: s.screen?.drink_photos === true, design: s.screen?.design === 'classic' ? 'classic' : 'menu' },
+    screen: { auto_scroll: s.screen?.auto_scroll === true, drink_photos: s.screen?.drink_photos === true, design: s.screen?.design === 'classic' ? 'classic' : 'menu', pin_hash: pinHash(s.screen?.pin) },
     promotions: listPromotions({ onlyLive: true }),
   };
 }
