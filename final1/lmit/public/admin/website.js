@@ -45,6 +45,7 @@ const fail = (path, message) => Object.assign(new Error(message), { path });
 function screenSettings(body, s) {
   let enabled = s.screen?.auto_scroll === true;
   let drinkPhotos = s.screen?.drink_photos === true;
+  let design = s.screen?.design === 'classic' ? 'classic' : 'menu';
   let touch = () => {};
   const sf = settingsForm({}, [
     h('section', { class: 'pf-sec' },
@@ -52,11 +53,15 @@ function screenSettings(body, s) {
       h('p', { class: 'hint' }, t('screen_scroll_hint')),
       toggle({ checked: enabled, label: t('screen_auto_scroll'), showLabel: true,
         onChange: (value) => { enabled = value; touch(); } }),
+      selectField({ label: t('screen_design'), name: 'screen_design', value: design,
+        options: [{ value: 'menu', label: t('screen_design_menu') }, { value: 'classic', label: t('screen_design_classic') }],
+        onChange: (value) => { design = value; touch(); } }).el,
+      h('p', { class: 'hint' }, t('screen_design_hint')),
       h('p', { class: 'hint' }, t('screen_drink_photos_hint')),
       toggle({ checked: drinkPhotos, label: t('screen_drink_photos'), showLabel: true,
         onChange: (value) => { drinkPhotos = value; touch(); } }),
       h('a', { class: 'btn', href: lang() === 'ar' ? '/screen' : '/en/screen', target: '_blank', rel: 'noopener' }, t('open_screen'))),
-  ], () => ({ screen: { auto_scroll: enabled, drink_photos: drinkPhotos } }));
+  ], () => ({ screen: { auto_scroll: enabled, drink_photos: drinkPhotos, design } }));
   touch = sf.touch;
   body.append(sf.form);
 }

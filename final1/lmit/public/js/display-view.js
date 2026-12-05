@@ -39,7 +39,31 @@ function row(product, lang) {
   </li>`;
 }
 
+export const SCREEN_DESIGNS = ['menu', 'classic'];
+
+// Previous photo-grid design, kept as a backup the owner can switch back to.
+function classicGallery(categories, lang) {
+  const groups = categories.filter((category) => category.products?.length);
+  if (!groups.length) return `<div class="screen-empty">${lang === 'ar' ? 'القائمة تحت التحديث. أهلاً بكم في لميت.' : 'Our menu is being updated. Welcome to LMIT.'}</div>`;
+  return groups.map((category) => {
+    const n = names(category, lang);
+    return `<section class="screen-group" id="screen-cat-${category.id}" data-category="${category.id}" aria-labelledby="screen-heading-${category.id}">
+      <header class="screen-title"><h1 id="screen-heading-${category.id}">${esc(n.p)}</h1>${n.s ? `<p lang="${n.sl}" dir="${n.sl === 'ar' ? 'rtl' : 'ltr'}">${esc(n.s)}</p>` : ''}</header>
+      <div class="screen-grid">${category.products.map((product) => {
+        const pn = names(product, lang);
+        return `<article class="screen-card${product.available ? '' : ' is-sold-out'}">
+          <button type="button" class="screen-product" data-screen-product="${product.id}" aria-haspopup="dialog" aria-label="${esc(lang === 'ar' ? `عرض صورة وتفاصيل ${pn.p}` : `View photo and details for ${pn.p}`)}">
+            <span class="screen-photo${product.image ? '' : ' has-no-photo'}">${product.image ? imgHtml(product.image, { lang, sizes: '(min-width:1600px) 450px, (min-width:760px) 350px, 48vw' }) : '<img class="screen-photo-mark" src="/brand/logo-mark-cream.png" alt="" width="80" height="80">'}</span>
+            <span class="screen-card-body"><span class="screen-card-names"><span class="screen-product-name" role="heading" aria-level="2">${esc(pn.p)}</span>${pn.s ? `<span class="screen-product-secondary" lang="${pn.sl}" dir="${pn.sl === 'ar' ? 'rtl' : 'ltr'}">${esc(pn.s)}</span>` : ''}</span>${priceHtml(product.price, lang)}${!product.available ? `<span class="screen-sold-out">${lang === 'ar' ? 'غير متوفر' : 'Sold out'}</span>` : ''}</span>
+          </button>
+        </article>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
 export function displayGallery(categories, lang, screen = {}) {
+  if (screen?.design === 'classic') return classicGallery(categories, lang);
   const drinkPhotos = screen?.drink_photos === true;
   const groups = categories.filter((category) => category.products?.length);
   if (!groups.length) return `<div class="screen-empty">${lang === 'ar' ? 'القائمة تحت التحديث. أهلاً بكم في لميت.' : 'Our menu is being updated. Welcome to LMIT.'}</div>`;

@@ -71,6 +71,10 @@ test('Counter display renders all products, without links/status or default auto
   assert.equal((on.match(/class="screen-card"/g) || []).length, 2);
   assert.equal((on.match(/class="screen-row"/g) || []).length, 2);
   assert.doesNotMatch(on, /has-no-photo|logo-mark/);
+  const classic = displayGallery(mixed, 'ar', { design: 'classic', drink_photos: false });
+  assert.equal((classic.match(/class="screen-card"/g) || []).length, 4, 'previous design shows every item as a photo card');
+  assert.equal((classic.match(/has-no-photo/g) || []).length, 2);
+  assert.doesNotMatch(classic, /screen-row/);
   assert.match(markup, /ريال سعودي/);
   assert.doesNotMatch(markup, /data-add|cart-bar/);
   assert.match(displayGallery([], 'ar'), /القائمة تحت التحديث/);
