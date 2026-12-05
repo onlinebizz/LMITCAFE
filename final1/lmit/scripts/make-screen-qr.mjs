@@ -7,8 +7,8 @@ const root = new URL('..', import.meta.url);
 const SITE = 'https://l.lmitcafe.workers.dev';
 const codes = {
   RATE: 'https://maps.app.goo.gl/Wo3iYXSmp9XaVnyAA',
-  MENU_AR: `${SITE}/menu`,
-  MENU_EN: `${SITE}/en/menu`,
+  MENU_AR: `${SITE}/screen`,
+  MENU_EN: `${SITE}/en/screen`,
 };
 const ctx = { TextEncoder };
 vm.runInNewContext(`${fs.readFileSync(new URL('public/sheet/js/qr.js', root), 'utf8')}\nthis.QR = QR;`, ctx);
